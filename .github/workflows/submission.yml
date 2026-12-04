@@ -46,6 +46,8 @@ jobs:
         id: cli
         if: env.GATES == 'pass'
         uses: ./lib/.github/actions/build-cli
+        with:
+          token: ${{ secrets.FREQSHOW_SOURCE_TOKEN }}
       - name: Library gate and preview
         run: |
           if [ "${{ steps.cli.outputs.status }}" = "built" ]; then
