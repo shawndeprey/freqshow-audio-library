@@ -309,7 +309,7 @@ def ucs_for(kinds, target):
 
 
 def place(lib, target, sound, exe=None):
-    """Writes the Sound, family.json and registry entry for a new family into lib. Returns the file path."""
+    """Writes the Sound, the registry entry for a new family, and family.json when the folder has none. Returns the path."""
     reg_path = os.path.join(lib, "categories.json")
     reg, kinds = registry_kinds(lib)
     fdir = os.path.join(lib, target["kind"], target["category"], target["family"])
@@ -321,12 +321,23 @@ def place(lib, target, sound, exe=None):
             {"ucs": ucs} if target["kind"] == "sounds" else {}
         with open(reg_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
-        fj = {"kind": target["kind"], "category": target["category"], "family": target["family"], "ucs": ucs,
-              "title": target["family_title"].strip(), "pattern": "", "description": target["family_description"].strip()}
-        fjp = os.path.join(fdir, "family.json")
-        if not os.path.exists(fjp):
-            with open(fjp, "w", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps(fj, indent=1, ensure_ascii=False) + "\n")
+    fjp = os.path.join(fdir, "family.json")
+    if not os.path.exists(fjp):
+        # A new family: title and description from the submission. A planned family (in categories.json, no folder
+        # yet): the registry's ucs, a title from the folder name and a generic line, as the app stages it
+        # (fq_submit.gd stage()), so the full gate's P2 does not fail on something the submitter cannot change.
+        cat, fam = target["category"], target["family"]
+        if target["family_new"]:
+            ucs, title, desc = ucs_for(kinds, target), target["family_title"], target["family_description"]
+        else:
+            entry = (kinds.get(target["kind"], {}).get(cat) or {}).get("families", {}).get(fam) or {}
+            ucs = entry.get("ucs", ucs_for(kinds, target))
+            title = " ".join(w.capitalize() for w in fam.split("_") if w)
+            desc = "A family of %s %s Sounds." % (cat.replace("_", " "), fam.replace("_", " "))
+        fj = {"kind": target["kind"], "category": cat, "family": fam, "ucs": ucs,
+              "title": title.strip(), "pattern": "", "description": desc.strip()}
+        with open(fjp, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(fj, indent=1, ensure_ascii=False) + "\n")
     fp = os.path.join(fdir, target["name"] + ".freq")
     with open(fp, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(with_library_keys(sound, target["id"]), indent=2, ensure_ascii=False) + "\n")

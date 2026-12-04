@@ -187,6 +187,27 @@ def main():
         manifest.update(lib)
         check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new family")
 
+        # a planned family (in categories.json, no folder yet) gets a family.json as the app stages it, registry untouched
+        check(not os.path.exists(os.path.join(lib, "sounds/ambience/restaurant_and_bar")), "the planned family has no folder")
+        reg0 = open(os.path.join(lib, "categories.json"), encoding="utf-8").read()
+        sub = sub_of(category="ambience", family="restaurant_and_bar", name="bar_murmur")
+        res, sound, _ = S.evaluate(body(sub, good), lib)
+        check(res["pass"] and not res["target"]["family_new"], "a planned family passes as existing: %s" % res["failures"])
+        S.place(lib, res["target"], sound)
+        fj = json.load(open(os.path.join(lib, "sounds/ambience/restaurant_and_bar/family.json"), encoding="utf-8"))
+        check(fj == {"kind": "sounds", "category": "ambience", "family": "restaurant_and_bar",
+                     "ucs": "AMBIENCE / RESTAURANT & BAR", "title": "Restaurant And Bar", "pattern": "",
+                     "description": "A family of ambience restaurant and bar Sounds."}, "planned family.json: %s" % fj)
+        check(open(os.path.join(lib, "categories.json"), encoding="utf-8").read() == reg0, "registry untouched for a planned family")
+        before = open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read()
+        res, sound, _ = S.evaluate(body(sub_of(name="wind_still"), good), lib)
+        S.place(lib, res["target"], sound)
+        check(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read() == before,
+              "an existing family.json is left as it is")
+        cat, _ = catalogue.write(lib)
+        check(any(f["path"] == "sounds/ambience/restaurant_and_bar" and f["title"] == "Restaurant And Bar"
+                  for f in cat["families"]), "catalogue row for the planned family")
+
         # a new effects family gets no UCS and an empty registry entry
         eff = json.load(open(os.path.join(lib, "effects/distortion/digital/crunch.freq"), encoding="utf-8"))
         for k in ("library_id", "library_version"):
