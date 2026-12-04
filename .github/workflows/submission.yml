@@ -84,7 +84,6 @@ jobs:
           name: submission
           path: out
       - name: Labels
-        if: github.event_name == 'issues'
         run: |
           gh label create submission --color 1d76db --description "A Sound submitted from the FreqShow app" --force
           gh label create gate-passed --color 0e8a16 --description "The submission gates passed" --force
