@@ -312,7 +312,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 15083,
+    "instance_bytes": 15139,
     "file_bytes": 2302
    },
    "pattern": "effects",
@@ -364,7 +364,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 19865,
+    "instance_bytes": 19921,
     "file_bytes": 2613
    },
    "pattern": "effects",
@@ -416,7 +416,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 15026,
+    "instance_bytes": 15082,
     "file_bytes": 2917
    },
    "pattern": "effects",
@@ -491,7 +491,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 9747,
+    "instance_bytes": 9803,
     "file_bytes": 1813
    },
    "pattern": "effects",
@@ -543,7 +543,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 23328,
+    "instance_bytes": 23384,
     "file_bytes": 3077
    },
    "pattern": "effects",
@@ -596,7 +596,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 16944,
+    "instance_bytes": 17000,
     "file_bytes": 2559
    },
    "pattern": "effects",
@@ -648,7 +648,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 21709,
+    "instance_bytes": 21765,
     "file_bytes": 3801
    },
    "pattern": "effects",
@@ -699,7 +699,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 17739,
+    "instance_bytes": 17795,
     "file_bytes": 2704
    },
    "pattern": "effects",
@@ -760,7 +760,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 23914,
+    "instance_bytes": 23970,
     "file_bytes": 4155
    },
    "pattern": "effects",
@@ -821,7 +821,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 14528,
+    "instance_bytes": 14584,
     "file_bytes": 2929
    },
    "pattern": "effects",
@@ -882,7 +882,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 18267,
+    "instance_bytes": 18323,
     "file_bytes": 2879
    },
    "pattern": "effects",
@@ -935,7 +935,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 10289,
+    "instance_bytes": 10345,
     "file_bytes": 1154
    },
    "pattern": "effects",
@@ -991,7 +991,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 9153,
+    "instance_bytes": 9209,
     "file_bytes": 1506
    },
    "pattern": "effects",
@@ -1061,7 +1061,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 19396,
+    "instance_bytes": 19452,
     "file_bytes": 4485
    },
    "pattern": "effects",
@@ -1114,7 +1114,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 17728,
+    "instance_bytes": 17784,
     "file_bytes": 3184
    },
    "pattern": "effects",
@@ -1175,7 +1175,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 18570,
+    "instance_bytes": 18626,
     "file_bytes": 4170
    },
    "pattern": "effects",
@@ -1236,7 +1236,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 18570,
+    "instance_bytes": 18626,
     "file_bytes": 4169
    },
    "pattern": "effects",
@@ -1296,7 +1296,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 18570,
+    "instance_bytes": 18626,
     "file_bytes": 4162
    },
    "pattern": "effects",
@@ -1370,7 +1370,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 96995,
+    "instance_bytes": 97315,
     "file_bytes": 7117
    },
    "pattern": "brass-horn",
@@ -1400,7 +1400,7 @@
    "sliders": [],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 462980,
+    "instance_bytes": 469164,
     "file_bytes": 6331
    },
    "pattern": "glass-chime",
@@ -1474,7 +1474,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 54448,
+    "instance_bytes": 54584,
     "file_bytes": 8457
    },
    "pattern": "keys-and-pads",
@@ -1504,7 +1504,7 @@
    "sliders": [],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 48498,
+    "instance_bytes": 48634,
     "file_bytes": 2250
    },
    "pattern": "keys-and-pads",
@@ -1532,8 +1532,8 @@
     "skin"
    ],
    "type": "synth",
-   "role": "",
-   "endless": false,
+   "role": "instrument",
+   "endless": true,
    "length_s": null,
    "variation": true,
    "sliders": [
@@ -1578,12 +1578,12 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": null,
+    "instance_bytes": 146592,
     "file_bytes": 8450
    },
    "pattern": "struck-drum",
    "links": [],
-   "content_hash": null
+   "content_hash": "e7b46cd6ad6c63b9"
   },
   {
    "id": "metal/anvil_hit",
@@ -1608,7 +1608,7 @@
    "sliders": [],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 57343,
+    "instance_bytes": 57887,
     "file_bytes": 33101
    },
    "pattern": "struck-resonant-object",
@@ -1677,7 +1677,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 34272,
+    "instance_bytes": 34592,
     "file_bytes": 9127
    },
    "pattern": "struck-resonant-object",
@@ -1775,7 +1775,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 99085,
+    "instance_bytes": 99933,
     "file_bytes": 19756
    },
    "pattern": "modulated-noise-texture",
@@ -1874,7 +1874,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 99085,
+    "instance_bytes": 99933,
     "file_bytes": 19700
    },
    "pattern": "modulated-noise-texture",
@@ -1973,7 +1973,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 109445,
+    "instance_bytes": 110597,
     "file_bytes": 31084
    },
    "pattern": "modulated-noise-texture",
@@ -2072,7 +2072,7 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 99085,
+    "instance_bytes": 99933,
     "file_bytes": 19702
    },
    "pattern": "modulated-noise-texture",

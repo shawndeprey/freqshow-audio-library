@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "14694507717de50e3534cd342bb6296e2ae75d480355632bf9400751569b4751",
- "generated": "2026-12-04T23:28:29Z",
+ "version": "af33721c5ecf602e80e2d114b15a88773d8fc885fc34395f81b73f37d7f47863",
+ "generated": "2026-12-04T23:38:04Z",
  "count": 52,
  "files": [
   {
@@ -11,8 +11,8 @@
   },
   {
    "path": "catalogue.json",
-   "bytes": 53701,
-   "sha256": "dbe413aaaa4075a2bd1938c06eae855d85e17c735563df3923143e4b0b115a96"
+   "bytes": 53726,
+   "sha256": "5d0e0700e6af6e5d974fe6d197a492182c5c1f9463d4e5ba3096dbf5b023a880"
   },
   {
    "path": "categories.json",
