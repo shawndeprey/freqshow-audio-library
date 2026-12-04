@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "metal",
+ "family": "impact",
+ "ucs": "METAL / IMPACT",
+ "title": "Metal impacts",
+ "pattern": "struck-resonant-object",
+ "description": "Hammer blows and struck metal: anvils under the smith's hammer, from the contact crack to the ring."
+}

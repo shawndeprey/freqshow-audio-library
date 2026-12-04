@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "type": "layered",
+  "name": "Glass bells",
+  "description": "A soft glass bell instrument with a warm body under it and a faint lift when the key is released. The bell and body follow the played pitch and velocity; each note rings out by itself (about 2 s).",
+  "tags": ["instrument", "test", "demo"],
+  "library_id": "chime/glass_bells",
+  "library_version": 1,
+  "role": "instrument",
+  "length": 2.2,
+  "max_tail": 2,
+  "tracks": [
+    {
+      "name": "Bell",
+      "blocks": [
+        {
+          "id": "bell",
+          "sound": {
+            "embed": {
+              "type": "synth",
+              "name": "Bell partials",
+              "description": "A struck glass bell at C4: four partials (1, 2, 3, 4.2) with shorter decays up the series.",
+              "units": [
+                {"id": "go", "type": "start@1"},
+                {"id": "p1", "type": "sine@1", "set": {"freq": 261.63}},
+                {"id": "p2", "type": "sine@1", "set": {"freq": 523.25}},
+                {"id": "p3", "type": "sine@1", "set": {"freq": 784.88}},
+                {"id": "p4", "type": "sine@1", "set": {"freq": 1098.8}},
+                {"id": "e1", "type": "decay@1", "set": {"attack": 0.002, "time": 1.6}},
+                {"id": "e2", "type": "decay@1", "set": {"attack": 0.002, "time": 0.9}},
+                {"id": "e3", "type": "decay@1", "set": {"attack": 0.002, "time": 0.5}},
+                {"id": "e4", "type": "decay@1", "set": {"attack": 0.001, "time": 0.25}},
+                {"id": "a1", "type": "mul@1"},
+                {"id": "a2", "type": "mul@1"},
+                {"id": "a3", "type": "mul@1"},
+                {"id": "a4", "type": "mul@1"},
+                {"id": "g2", "type": "gain@1", "set": {"db": -7}},
+                {"id": "g3", "type": "gain@1", "set": {"db": -14}},
+                {"id": "g4", "type": "gain@1", "set": {"db": -20}},
+                {"id": "vol", "type": "gain@1", "set": {"db": -6}},
+                {"id": "out", "type": "output@1"}
+              ],
+              "wires": [
+                ["go.trigger", "e1.trigger"],
+                ["go.trigger", "e2.trigger"],
+                ["go.trigger", "e3.trigger"],
+                ["go.trigger", "e4.trigger"],
+                ["p1.out", "a1.a"],
+                ["e1.out", "a1.b"],
+                ["p2.out", "a2.a"],
+                ["e2.out", "a2.b"],
+                ["a2.out", "g2.in"],
+                ["p3.out", "a3.a"],
+                ["e3.out", "a3.b"],
+                ["a3.out", "g3.in"],
+                ["p4.out", "a4.a"],
+                ["e4.out", "a4.b"],
+                ["a4.out", "g4.in"],
+                ["a1.out", "vol.in"],
+                ["g2.out", "vol.in"],
+                ["g3.out", "vol.in"],
+                ["g4.out", "vol.in"],
+                ["vol.out", "out.left"]
+              ]
+            }
+          },
+          "length": 2.2,
+          "fade_out": 0.3,
+          "follow_pitch": true,
+          "follow_velocity": true
+        }
+      ]
+    },
+    {
+      "name": "Body",
+      "blocks": [
+        {
+          "id": "body",
+          "sound": {
+            "embed": {
+              "type": "synth",
+              "name": "Warm body",
+              "description": "A soft, filtered triangle at C4 that swells in over 60 ms and dies away under the bell.",
+              "units": [
+                {"id": "go", "type": "start@1"},
+                {"id": "osc", "type": "triangle@1", "set": {"freq": 261.63}},
+                {"id": "tone", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 900, "q": 0.6}},
+                {"id": "env", "type": "decay@1", "set": {"attack": 0.06, "time": 1.2}},
+                {"id": "amp", "type": "mul@1"},
+                {"id": "vol", "type": "gain@1", "set": {"db": -8}},
+                {"id": "out", "type": "output@1"}
+              ],
+              "wires": [
+                ["go.trigger", "env.trigger"],
+                ["osc.out", "tone.in"],
+                ["tone.out", "amp.a"],
+                ["env.out", "amp.b"],
+                ["amp.out", "vol.in"],
+                ["vol.out", "out.left"]
+              ]
+            }
+          },
+          "length": 2.2,
+          "volume_db": -6,
+          "fade_out": 0.3,
+          "follow_pitch": true,
+          "follow_velocity": true
+        }
+      ]
+    },
+    {
+      "name": "Release",
+      "blocks": [
+        {
+          "id": "lift",
+          "sound": {
+            "embed": {
+              "type": "synth",
+              "name": "Lift",
+              "description": "A faint, short tone two octaves up when the key is let go (no noise).",
+              "units": [
+                {"id": "go", "type": "start@1"},
+                {"id": "osc", "type": "sine@1", "set": {"freq": 1046.5}},
+                {"id": "env", "type": "decay@1", "set": {"attack": 0.003, "time": 0.08}},
+                {"id": "amp", "type": "mul@1"},
+                {"id": "out", "type": "output@1"}
+              ],
+              "wires": [
+                ["go.trigger", "env.trigger"],
+                ["osc.out", "amp.a"],
+                ["env.out", "amp.b"],
+                ["amp.out", "out.left"]
+              ]
+            }
+          },
+          "length": 0.3,
+          "volume_db": -20,
+          "follow_pitch": true,
+          "start_on_release": true
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "id": "finish",
+      "sound": {
+        "embed": {
+          "type": "synth",
+          "name": "Glass bells finish",
+          "description": "A small room, then a true-peak limiter at -1.5 dBTP.",
+          "units": [
+            {"id": "in", "type": "input@1"},
+            {"id": "room", "type": "reverb@1", "set": {"size": 0.35, "decay": 1.2, "mix": 0.18}},
+            {"id": "wide", "type": "width@1", "set": {"width": 2}},
+            {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1.5, "release": 0.15}},
+            {"id": "out", "type": "output@1"}
+          ],
+          "wires": [
+            ["in.left", "room.left"],
+            ["in.right", "room.right"],
+            ["room.left", "wide.left"],
+            ["room.right", "wide.right"],
+            ["wide.left", "lim.left"],
+            ["wide.right", "lim.right"],
+            ["lim.left", "out.left"],
+            ["lim.right", "out.right"]
+          ]
+        }
+      }
+    }
+  ]
+}

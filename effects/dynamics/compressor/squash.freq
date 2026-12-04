@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Squash",
+  "description": "Punchier, denser and more solid. Quiet parts come up and loud peaks are held down (a compressor). Amount is how hard it is squashed, Punch how much of the first hit gets through before it clamps.",
+  "tags": ["effect", "squash", "compressor", "punch", "dense", "loud"],
+  "library_id": "dynamics/squash",
+  "library_version": 1,
+  "params": [
+    {"id": "amount", "label": "Amount", "default": 0.4, "description": "How hard the sound is squashed."},
+    {
+      "id": "punch",
+      "label": "Punch",
+      "default": 0.5,
+      "description": "How much of the first hit gets through before it clamps down."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "cp",
+      "type": "compressor@1",
+      "set": {
+        "knee": 8,
+        "lookahead": 0,
+        "release": 0.12,
+        "threshold": {"param": "amount", "to": [-4, -34]},
+        "ratio": {"param": "amount", "to": [1.5, 8], "curve": "exp"},
+        "attack": {"param": "punch", "to": [0.0006, 0.03], "curve": "exp"}
+      }
+    },
+    {
+      "id": "trim_amount_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0.04],
+            [0.2, 0.43],
+            [0.4, 1.7],
+            [0.6, 4.31],
+            [0.8, 8.03],
+            [1, 12.21]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_amount_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0.04],
+            [0.2, 0.43],
+            [0.4, 1.7],
+            [0.6, 4.31],
+            [0.8, 8.03],
+            [1, 12.21]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_punch_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "punch",
+          "points": [
+            [0, 1.47],
+            [0.2, 0.87],
+            [0.4, 0.28],
+            [0.6, -0.26],
+            [0.8, -0.73],
+            [1, -1.09]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_punch_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "punch",
+          "points": [
+            [0, 1.47],
+            [0.2, 0.87],
+            [0.4, 0.28],
+            [0.6, -0.26],
+            [0.8, -0.73],
+            [1, -1.09]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "cp.left"],
+    ["in.right", "cp.right"],
+    ["cp.left", "trim_amount_l.in"],
+    ["cp.right", "trim_amount_r.in"],
+    ["trim_amount_l.out", "trim_punch_l.in"],
+    ["trim_amount_r.out", "trim_punch_r.in"],
+    ["trim_punch_l.out", "lim.left"],
+    ["trim_punch_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

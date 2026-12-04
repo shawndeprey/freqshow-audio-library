@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "distortion",
+ "family": "digital",
+ "ucs": "",
+ "title": "Digital grit",
+ "pattern": "effects",
+ "description": "Bit-crushed, aliased, old-console grain."
+}

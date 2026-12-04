@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Tremolo",
+  "description": "A volume that pulses up and down. A throbbing machine, a flickering light, a shaky voice. Speed is how fast it pulses, Depth how deep, Stereo makes it swing from side to side.",
+  "tags": ["effect", "tremolo", "pulse", "wobble", "throb"],
+  "library_id": "modulation/tremolo",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "speed",
+      "label": "Speed",
+      "min": 0.5,
+      "max": 16,
+      "default": 5,
+      "curve": "exp",
+      "unit": "per second",
+      "description": "How many pulses per second."
+    },
+    {"id": "depth", "label": "Depth", "default": 0.5, "description": "How deep each pulse dips."},
+    {
+      "id": "stereo",
+      "label": "Stereo",
+      "description": "Swings the pulse from side to side instead of both sides together."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "la",
+      "type": "lfo@1",
+      "set": {"shape": "sine", "polarity": "unipolar", "phase": 0, "freq": {"param": "speed"}}
+    },
+    {
+      "id": "lb",
+      "type": "lfo@1",
+      "set": {"shape": "sine", "polarity": "unipolar", "phase": 0.5, "freq": {"param": "speed"}}
+    },
+    {
+      "id": "st",
+      "type": "xfade@1",
+      "set": {
+        "mix": {
+          "param": "stereo",
+          "points": [
+            [0, 0],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {"id": "gl", "type": "scale@1", "set": {"mul": {"param": "depth", "to": [0, -1]}, "add": 1}},
+    {"id": "gr", "type": "scale@1", "set": {"mul": {"param": "depth", "to": [0, -1]}, "add": 1}},
+    {"id": "vl", "type": "mul@1"},
+    {"id": "vr", "type": "mul@1"},
+    {
+      "id": "trim_depth_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "depth",
+          "points": [
+            [0, 0],
+            [0.2, 1.01],
+            [0.4, 2.1],
+            [0.6, 3.27],
+            [0.8, 4.5],
+            [1, 5.72]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_depth_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "depth",
+          "points": [
+            [0, 0],
+            [0.2, 1.01],
+            [0.4, 2.1],
+            [0.6, 3.27],
+            [0.8, 4.5],
+            [1, 5.72]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["la.out", "gl.in"],
+    ["la.out", "st.a"],
+    ["lb.out", "st.b"],
+    ["st.out", "gr.in"],
+    ["in.left", "vl.a"],
+    ["gl.out", "vl.b"],
+    ["in.right", "vr.a"],
+    ["gr.out", "vr.b"],
+    ["vl.out", "trim_depth_l.in"],
+    ["vr.out", "trim_depth_r.in"],
+    ["trim_depth_l.out", "lim.left"],
+    ["trim_depth_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

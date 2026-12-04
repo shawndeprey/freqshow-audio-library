@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "wind",
+ "family": "vegetation",
+ "ucs": "WIND / VEGETATION",
+ "title": "Wind in trees",
+ "pattern": "modulated-noise-texture",
+ "description": "Wind moving through leaves and branches: breezes with a rustle and no whistle."
+}

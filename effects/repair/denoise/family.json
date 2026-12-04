@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "repair",
+ "family": "denoise",
+ "ucs": "",
+ "title": "Noise removal",
+ "pattern": "effects",
+ "description": "A steady background (hiss, hum, room tone) taken out of a recording."
+}

@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Crunch",
+  "description": "Grainy and digital, like an old game console. Crunch is how coarse the grain is, Lo-fi how metallic and aliased it becomes.",
+  "tags": ["effect", "crunch", "bitcrush", "lo-fi", "retro", "8-bit", "digital"],
+  "library_id": "distortion/crunch",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {"id": "crunch", "label": "Crunch", "default": 0.4, "description": "How coarse the digital grain is."},
+    {
+      "id": "lofi",
+      "label": "Lo-fi",
+      "default": 0.3,
+      "description": "How metallic and aliased it sounds, like a very old sampler."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "bc",
+      "type": "bitcrush@1",
+      "set": {
+        "dither": "off",
+        "bits": {
+          "param": "crunch",
+          "points": [
+            [0, 16],
+            [0.4, 9],
+            [1, 3.5]
+          ]
+        },
+        "rate": {
+          "param": "lofi",
+          "points": [
+            [0, 48000],
+            [0.3, 16000, "smooth"],
+            [1, 3000]
+          ]
+        }
+      }
+    },
+    {
+      "id": "soft",
+      "type": "onepole@1",
+      "set": {"mode": "lowpass", "cutoff": {"param": "lofi", "to": [20000, 6000], "curve": "exp"}}
+    },
+    {
+      "id": "trim_crunch_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "crunch",
+          "points": [
+            [0, 0.46],
+            [0.2, 0.46],
+            [0.4, 0.46],
+            [0.6, 0.44],
+            [0.8, 0.25],
+            [1, 0.03]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_lofi_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "lofi",
+          "points": [
+            [0, -0.41],
+            [0.2, -0.1],
+            [0.4, 0.13],
+            [0.6, 0.33],
+            [0.8, 0.71],
+            [1, 1.08]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "bc.in"],
+    ["bc.out", "soft.in"],
+    ["soft.out", "trim_crunch_l.in"],
+    ["trim_crunch_l.out", "trim_lofi_l.in"],
+    ["trim_lofi_l.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

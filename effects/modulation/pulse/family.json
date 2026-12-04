@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "modulation",
+ "family": "pulse",
+ "ucs": "",
+ "title": "Pulsing and wobbling",
+ "pattern": "effects",
+ "description": "Volume pulses (tremolo) and pitch wobbles (tape warble)."
+}

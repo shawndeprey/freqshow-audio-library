@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "filter",
+ "family": "tone",
+ "ucs": "",
+ "title": "Tone",
+ "pattern": "effects",
+ "description": "Brighter or darker without changing how loud it feels."
+}

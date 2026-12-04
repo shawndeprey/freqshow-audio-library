@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Ringing anvil",
+  "description": "A hammer blow on an anvil that rings on after the strike: a bright metallic note with a long, clean ring. Hardness is the striker from soft to hard, Ring how freely it rings, Size a slightly smaller or larger anvil.",
+  "tags": ["impact", "struck", "metal"],
+  "library_id": "metal/anvil_ringing",
+  "library_version": 1,
+  "max_duration": 20,
+  "params": [
+    {
+      "id": "hardness",
+      "label": "Hardness",
+      "default": 0.8,
+      "description": "What it is struck with: a soft mallet, dull thud (left) to a hard steel hammer, sharp bright crack (right)."
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "default": 0.62,
+      "description": "How freely it rings: held or muted clank (left), normal strike (middle), long free ring (right)."
+    },
+    {
+      "id": "size",
+      "label": "Size",
+      "default": 0.5,
+      "description": "A slightly smaller (left) or larger (right) object of the same kind: about 4 semitones either way, and it rings shorter or longer with it."
+    },
+    {
+      "id": "tune",
+      "label": "Tune",
+      "min": -12,
+      "max": 12,
+      "unit": "st",
+      "description": "Transposes every resonance in semitones without changing the strike.",
+      "advanced": true
+    }
+  ],
+  "units": [
+    {"id": "go", "type": "start@1"},
+    {
+      "id": "exc_lp1",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.7,
+        "cutoff": {
+          "param": "hardness",
+          "points": [
+            [0, 1500],
+            [0.8, 14000],
+            [1, 20000]
+          ]
+        }
+      }
+    },
+    {
+      "id": "exc_lp2",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.7,
+        "cutoff": {
+          "param": "hardness",
+          "points": [
+            [0, 1500],
+            [0.8, 14000],
+            [1, 20000]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body_in",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "hardness",
+          "points": [
+            [0, 11.89],
+            [0.25, -0.34],
+            [0.5, -1.42],
+            [0.8, 0],
+            [1, -1.28]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body_size",
+      "type": "mul@1",
+      "set": {
+        "a": {
+          "param": "size",
+          "points": [
+            [0, 1.26],
+            [0.5, 1],
+            [1, 0.79]
+          ]
+        },
+        "b": {
+          "param": "ring",
+          "points": [
+            [0, 0.25],
+            [0.3, 0.6],
+            [0.62, 1],
+            [1, 5.429]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body_tune",
+      "type": "add@1",
+      "set": {
+        "a": {"param": "tune"},
+        "b": {
+          "param": "ring",
+          "points": [
+            [0, -24],
+            [0.3, -8.8436],
+            [0.62, 0],
+            [1, 29.2882]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "modal@1",
+      "set": {
+        "modes": [
+          [119.327, 0.674, 0.0070157],
+          [1627.185, 0.477, 0.034116],
+          [1961.621, 0.478, 0.36979],
+          [2156.36, 0.427, 0.14909],
+          [2765.43, 0.739, 0.0054567],
+          [2766.293, 1.307, 0.0029382],
+          [2939.471, 1.033, 0.020611],
+          [2960.806, 2.125, 0.43697],
+          [2983.561, 1.018, 0.014489],
+          [3132.884, 2.355, 0.0021326],
+          [3261.885, 0.781, 0.011196],
+          [3649.835, 0.87, 0.005554],
+          [3670.355, 1.228, 0.18418],
+          [3918.013, 0.385, 0.044757],
+          [4903.897, 2.763, 0.0044507],
+          [4922.964, 0.563, 0.0013519],
+          [5165.507, 1.819, 0.019165],
+          [5371.403, 1.289, 0.021041],
+          [5727.221, 0.539, 0.0081896],
+          [5921.585, 1.719, 0.0028712],
+          [5949.538, 1.808, 0.12169],
+          [6428.931, 0.433, 0.050804],
+          [6445.636, 0.593, 0.00022186],
+          [6609.385, 0.84, 0.00020965],
+          [6610.492, 2.525, 0.00011288],
+          [6631.817, 1.076, 0.004484],
+          [6867.936, 0.592, 0.27972],
+          [6890.088, 0.539, 6.8635e-8],
+          [7339.944, 0.699, 0.006333],
+          [7571.392, 0.919, 0.053856],
+          [7592.342, 0.505, 1.5155e-7],
+          [7593.34, 0.893, 8.1603e-8],
+          [7768.682, 1.259, 0.0052773],
+          [7884.249, 0.329, 0.0036071],
+          [7884.752, 0.62, 0.0019423],
+          [8018.979, 1.129, 0.022132],
+          [9111.077, 0.916, 0.0049091],
+          [9155.278, 1.393, 0.0066461],
+          [9235.339, 0.549, 0.02306],
+          [9789.557, 0.689, 0.0037052],
+          [10301.052, 0.857, 0.0000060439],
+          [10338.237, 0.72, 0.017398],
+          [10746.041, 0.302, 0.03137],
+          [10800.893, 0.256, 0.01695],
+          [10801.463, 0.457, 0.0091274],
+          [11010.22, 0.668, 0.0074596],
+          [11353.446, 0.317, 0.024573],
+          [11455.117, 0.769, 0.009345],
+          [12282.697, 0.427, 0.0072472],
+          [12283.783, 0.638, 0.0039023],
+          [12911.13, 0.597, 0.013895],
+          [13574.211, 0.759, 0.0086918],
+          [14912.534, 0.393, 0.011691],
+          [15305.15, 1.327, 0.013626]
+        ],
+        "mode_pan": [-0.304, 0.363, -0.894, 0.153, 0.537, 0.537, 0.299, 0.836, -0.35, 0.833, -0.999, -0.307, 0.884, -0.814, 0.174, -0.393, -0.824, -0.924, 0.967, -0.774, 0.291, -0.339, -0.372, 0.188, 0.188, -0.208, 0.564, 0.121, 0.958, -0.818, -0.115, -0.115, 0.153, 0.613, 0.613, 0.013, -0.467, 0.265, 0.513, 0.961, 0.612, -0.37, 0.144, 0.501, 0.501, 0.706, -0.303, 0.958, 0.836, 0.836, 0.621, 0.392, -0.69, 0.619],
+        "stereo": "decorrelated",
+        "spread": 1,
+        "size_decay": 1,
+        "damping_ref": "table",
+        "damping": {
+          "param": "ring",
+          "points": [
+            [0, 0.5],
+            [0.3, 0.1],
+            [0.62, 0],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {"id": "strike_noise", "type": "noise@1", "set": {"color": "white"}},
+    {"id": "click_env", "type": "decay@1", "set": {"attack": 0.00025, "time": 0.02}},
+    {
+      "id": "click_hard",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "hardness",
+          "points": [
+            [0, -30],
+            [0.8, 0],
+            [1, 2]
+          ]
+        }
+      }
+    },
+    {"id": "click_amp", "type": "mul@1"},
+    {"id": "click_hp", "type": "svf@1", "set": {"mode": "highpass", "q": 0.6, "cutoff": 1856.5}},
+    {
+      "id": "click_lp",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.6,
+        "cutoff": {
+          "param": "hardness",
+          "points": [
+            [0, 2500],
+            [0.8, 4423.75],
+            [1, 20000]
+          ]
+        }
+      }
+    },
+    {"id": "click_level", "type": "gain@1", "set": {"db": -21.9}},
+    {"id": "chunk_env", "type": "decay@1", "set": {"attack": 0.0022, "time": 0.02796}},
+    {"id": "chunk_amp", "type": "mul@1"},
+    {"id": "chunk_bp", "type": "svf@1", "set": {"mode": "bandpass", "q": 0.7, "cutoff": 1400}},
+    {"id": "chunk_level", "type": "gain@1", "set": {"db": 8.22}},
+    {"id": "thump_env", "type": "decay@1", "set": {"attack": 0.004, "time": 0.003}},
+    {"id": "thump_amp", "type": "mul@1"},
+    {"id": "thump_lp", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.7, "cutoff": 440}},
+    {"id": "thump_level", "type": "gain@1", "set": {"db": -22.7}},
+    {
+      "id": "lim",
+      "type": "limiter@1",
+      "set": {
+        "ceiling": -2.6,
+        "drive": {
+          "param": "hardness",
+          "points": [
+            [0, 2.19],
+            [0.25, -1.034],
+            [0.5, -0.186],
+            [0.8, -2.29],
+            [1, -0.474]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["go.trigger", "exc_lp1.in"],
+    ["exc_lp1.out", "exc_lp2.in"],
+    ["exc_lp2.out", "body_in.in"],
+    ["body_in.out", "body.in"],
+    ["body_size.out", "body.size"],
+    ["body_tune.out", "body.tune"],
+    ["go.trigger", "click_env.trigger"],
+    ["strike_noise.out", "click_amp.a"],
+    ["click_env.out", "click_amp.b"],
+    ["click_amp.out", "click_hard.in"],
+    ["click_hard.out", "click_hp.in"],
+    ["click_hp.out", "click_lp.in"],
+    ["click_lp.out", "click_level.in"],
+    ["go.trigger", "chunk_env.trigger"],
+    ["strike_noise.out", "chunk_amp.a"],
+    ["chunk_env.out", "chunk_amp.b"],
+    ["chunk_amp.out", "chunk_bp.in"],
+    ["chunk_bp.out", "chunk_level.in"],
+    ["go.trigger", "thump_env.trigger"],
+    ["strike_noise.out", "thump_amp.a"],
+    ["thump_env.out", "thump_amp.b"],
+    ["thump_amp.out", "thump_lp.in"],
+    ["thump_lp.out", "thump_level.in"],
+    ["body.left", "lim.left"],
+    ["body.right", "lim.right"],
+    ["click_level.out", "lim.left"],
+    ["click_level.out", "lim.right"],
+    ["chunk_level.out", "lim.left"],
+    ["chunk_level.out", "lim.right"],
+    ["thump_level.out", "lim.left"],
+    ["thump_level.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ],
+  "variation": {"pitch": 0.25, "volume_db": 1.5, "params": {"hardness": 0.08, "size": 0.03}}
+}

@@ -1,0 +1,45 @@
+name: Manifest
+# docs/library.md 12.1 (FreqShow repository): manifest.json is regenerated on every push to master and committed
+# back when stale. Pushes made with the GITHUB_TOKEN (this job, the review job) do not start workflows again.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test of the library scripts
+        run: python3 -I .github/scripts/test_submission.py
+      - name: Check catalogue.json (engine facts kept from existing rows)
+        run: python3 -I .github/scripts/catalogue.py . --check || echo "::warning::catalogue.json is stale; regenerate it with the FreqShow CLI"
+      - name: Check manifest.json
+        id: check
+        run: |
+          if python3 -I .github/scripts/manifest.py . --check; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Regenerate and commit
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          python3 -I .github/scripts/manifest.py .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "Update manifest [skip ci]"
+          for i in 1 2 3; do
+            if git push origin HEAD:master; then exit 0; fi
+            git pull --rebase origin master
+            python3 -I .github/scripts/manifest.py .
+            git add manifest.json
+            git diff --cached --quiet || git commit -m "Update manifest [skip ci]"
+          done
+          exit 1

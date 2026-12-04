@@ -1,0 +1,335 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Frame drum",
+  "description": "A hand-held frame drum played with the hand or a soft beater: a warm, round low tone with a quick skin slap, for travelling, tavern and folk battle music. Size sets the drum's diameter, Hardness goes from the flat of the hand to a firm fingertip slap, Ring from muffled to open.",
+  "tags": ["drum", "frame-drum", "hand-drum", "percussion", "folk", "tavern", "music", "skin"],
+  "library_id": "percussion/frame_drum",
+  "library_version": 2,
+  "max_release": 4,
+  "params": [
+    {
+      "id": "size",
+      "label": "Size",
+      "default": 0.5,
+      "description": "Diameter of the frame: a small hand drum, higher and drier (left), to a large frame drum, deeper and fuller (right)."
+    },
+    {
+      "id": "hardness",
+      "label": "Hardness",
+      "default": 0.4,
+      "description": "How it is struck: the soft flat of the hand, a warm thump (left), to a firm fingertip slap with a bright skin snap (right)."
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "default": 0.5,
+      "description": "How long the skin rings: muffled with a hand or cloth, a short dead thump (left), to open and booming (right)."
+    },
+    {
+      "id": "transpose",
+      "label": "Transpose",
+      "min": -24,
+      "max": 24,
+      "unit": "st",
+      "description": "Shifts the drum's tuning up or down, in semitones.",
+      "advanced": true
+    }
+  ],
+  "units": [
+    {"id": "note", "type": "notein@1"},
+    {
+      "id": "rel",
+      "type": "scale@1",
+      "set": {
+        "add": {
+          "param": "transpose",
+          "points": [
+            [-24, -84],
+            [24, -36]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex",
+      "type": "decay@1",
+      "set": {
+        "attack": {
+          "param": "hardness",
+          "points": [
+            [0, 0.0022],
+            [1, 0.0004]
+          ]
+        },
+        "time": {
+          "param": "hardness",
+          "points": [
+            [0, 0.0055],
+            [1, 0.0012]
+          ]
+        }
+      }
+    },
+    {
+      "id": "exl",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "hardness",
+          "points": [
+            [0, -31],
+            [0.5, -29],
+            [1, -24]
+          ]
+        }
+      }
+    },
+    {
+      "id": "skin",
+      "type": "modal@1",
+      "set": {
+        "modes": [
+          [188.09, 0.296, 0.9],
+          [252.05, 0.227, 0.621],
+          [270.93, 0.213, 0.526],
+          [313.05, 0.187, 0.383],
+          [344.32, 0.172, 0.321],
+          [372.41, 0.16, 0.277],
+          [413.12, 0.146, 0.243],
+          [424.8, 0.142, 0.241],
+          [430.94, 0.14, 0.196],
+          [479.08, 0.128, 0.178],
+          [490.17, 0.125, 0.164]
+        ],
+        "size": {
+          "param": "size",
+          "points": [
+            [0, 0.72],
+            [0.5, 1],
+            [1, 1.35]
+          ]
+        },
+        "size_decay": 0.7,
+        "damping": {
+          "param": "ring",
+          "points": [
+            [0, 0.75],
+            [0.5, 0.2],
+            [1, 0]
+          ]
+        },
+        "brightness": {
+          "param": "hardness",
+          "points": [
+            [0, -0.6],
+            [1, 0.4]
+          ]
+        },
+        "spread": 0.35
+      }
+    },
+    {"id": "rpos", "type": "random@1", "set": {"min": 0.25, "max": 0.55}},
+    {"id": "rst", "type": "random@1", "set": {"min": 0.985, "max": 1.015}},
+    {"id": "pt", "type": "scale@1", "set": {"add": 60}},
+    {"id": "mt", "type": "mtof@1"},
+    {
+      "id": "bf",
+      "type": "mul@1",
+      "set": {
+        "a": {
+          "param": "size",
+          "points": [
+            [0, 0.62641],
+            [0.5, 0.45102],
+            [1, 0.33409]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.32, 0],
+          [0.03, 1.07, 3],
+          [0.22, 1, 2]
+        ]
+      }
+    },
+    {"id": "bfq", "type": "mul@1"},
+    {"id": "bfr", "type": "mul@1"},
+    {"id": "bs", "type": "sine@1"},
+    {
+      "id": "be",
+      "type": "decay@1",
+      "set": {
+        "attack": 0.002,
+        "time": {
+          "param": "ring",
+          "points": [
+            [0, 0.16],
+            [0.5, 0.45],
+            [1, 0.85]
+          ]
+        }
+      }
+    },
+    {"id": "ba", "type": "mul@1"},
+    {"id": "bl", "type": "gain@1", "set": {"db": -9}},
+    {"id": "n", "type": "noise@1", "set": {"color": "pink"}},
+    {"id": "ne", "type": "decay@1", "set": {"attack": 0.0003, "time": 0.009}},
+    {"id": "na", "type": "mul@1"},
+    {
+      "id": "nl",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.7,
+        "cutoff": {
+          "param": "hardness",
+          "points": [
+            [0, 1400],
+            [1, 6500]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ng",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "hardness",
+          "points": [
+            [0, -24],
+            [1, -10]
+          ]
+        }
+      }
+    },
+    {"id": "na_r", "type": "mul@1"},
+    {
+      "id": "nl_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.7,
+        "cutoff": {
+          "param": "hardness",
+          "points": [
+            [0, 1400],
+            [1, 6500]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ng_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "hardness",
+          "points": [
+            [0, -24],
+            [1, -10]
+          ]
+        }
+      }
+    },
+    {"id": "ml", "type": "gain@1"},
+    {"id": "mr", "type": "gain@1"},
+    {"id": "vel", "type": "power@1", "set": {"exponent": 1.5}},
+    {"id": "vl", "type": "mul@1"},
+    {"id": "vr", "type": "mul@1"},
+    {"id": "hp", "type": "svf@1", "set": {"mode": "highpass", "q": 0.6, "cutoff": 28}},
+    {"id": "hp2", "type": "svf@1", "set": {"mode": "highpass", "q": 0.6, "cutoff": 28}},
+    {"id": "tc0", "type": "clip@1", "set": {"lo": 0, "hi": 36}},
+    {"id": "tc", "type": "scale@1", "set": {"mul": 0.45}},
+    {"id": "tgl", "type": "gain@1"},
+    {"id": "tgr", "type": "gain@1"},
+    {
+      "id": "room",
+      "type": "reverb@1",
+      "set": {
+        "size": 0.45,
+        "decay": 0.9,
+        "damping": 0.55,
+        "predelay": 0.012,
+        "mix": {
+          "param": "ring",
+          "points": [
+            [0, 0.08],
+            [1, 0.14]
+          ]
+        },
+        "low_cut": 60
+      }
+    },
+    {"id": "trim_l", "type": "gain@1", "set": {"db": -7.6}},
+    {"id": "trim_r", "type": "gain@1", "set": {"db": -7.6}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1.5, "drive": 0}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["note.note", "rel.in"],
+    ["note.trigger", "ex.trigger"],
+    ["ex.out", "exl.in"],
+    ["exl.out", "skin.in"],
+    ["rel.out", "skin.tune"],
+    ["note.trigger", "rpos.trigger"],
+    ["rpos.out", "skin.position"],
+    ["note.trigger", "rst.trigger"],
+    ["rel.out", "pt.in"],
+    ["pt.out", "mt.note"],
+    ["mt.out", "bf.b"],
+    ["note.trigger", "bd.trigger"],
+    ["bf.out", "bfq.a"],
+    ["bd.out", "bfq.b"],
+    ["bfq.out", "bfr.a"],
+    ["rst.out", "bfr.b"],
+    ["bfr.out", "bs.freq"],
+    ["note.trigger", "be.trigger"],
+    ["bs.out", "ba.a"],
+    ["be.out", "ba.b"],
+    ["ba.out", "bl.in"],
+    ["note.trigger", "ne.trigger"],
+    ["n.out", "na.a"],
+    ["ne.out", "na.b"],
+    ["na.out", "nl.in"],
+    ["nl.out", "ng.in"],
+    ["n.right", "na_r.a"],
+    ["ne.out", "na_r.b"],
+    ["na_r.out", "nl_r.in"],
+    ["nl_r.out", "ng_r.in"],
+    ["bl.out", "ml.in"],
+    ["bl.out", "mr.in"],
+    ["ng.out", "ml.in"],
+    ["ng_r.out", "mr.in"],
+    ["skin.left", "ml.in"],
+    ["skin.right", "mr.in"],
+    ["note.velocity", "vel.in"],
+    ["ml.out", "vl.a"],
+    ["vel.out", "vl.b"],
+    ["mr.out", "vr.a"],
+    ["vel.out", "vr.b"],
+    ["rel.out", "tc0.in"],
+    ["tc0.out", "tc.in"],
+    ["tc.out", "tgl.db"],
+    ["tc.out", "tgr.db"],
+    ["vl.out", "tgl.in"],
+    ["vr.out", "tgr.in"],
+    ["tgl.out", "hp.in"],
+    ["tgr.out", "hp2.in"],
+    ["hp.out", "room.left"],
+    ["hp2.out", "room.right"],
+    ["room.left", "trim_l.in"],
+    ["room.right", "trim_r.in"],
+    ["trim_l.out", "lim.left"],
+    ["trim_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ],
+  "variation": {"volume_db": 1.2, "params": {"hardness": 0.05}}
+}

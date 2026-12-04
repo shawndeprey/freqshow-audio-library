@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Noise gate",
+  "description": "Silences the gaps between sounds: while the sound is quieter than Threshold it is turned down by Range, and it opens the moment something louder arrives. Cuts the hiss or room tone between hits and ends a one-shot cleanly on silence. Hold keeps a fading tail open, Release is how gently it closes.",
+  "tags": ["effect", "gate", "noise-gate", "expander", "clean", "silence", "repair"],
+  "library_id": "dynamics/noise_gate",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "threshold",
+      "label": "Threshold",
+      "min": -80,
+      "max": -10,
+      "default": -45,
+      "unit": "dB",
+      "description": "Level above which the gate opens (dB)."
+    },
+    {
+      "id": "range",
+      "label": "Range",
+      "max": 90,
+      "default": 80,
+      "unit": "dB",
+      "description": "How far the gaps are turned down (dB); 6..12 is a gentle expander."
+    },
+    {
+      "id": "hold",
+      "label": "Hold",
+      "default": 0.05,
+      "unit": "s",
+      "description": "How long it stays open after the level drops (s)."
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "min": 0.005,
+      "default": 0.08,
+      "curve": "exp",
+      "unit": "s",
+      "description": "How gently it closes (s)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "gt",
+      "type": "gate@1",
+      "set": {
+        "lookahead": 1.5,
+        "threshold": {"param": "threshold"},
+        "range": {"param": "range"},
+        "hold": {"param": "hold"},
+        "release": {"param": "release"}
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "gt.left"],
+    ["in.right", "gt.right"],
+    ["gt.left", "out.left"],
+    ["gt.right", "out.right"]
+  ]
+}

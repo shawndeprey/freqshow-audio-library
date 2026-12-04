@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Noise removal",
+  "description": "Removes a steady background (hiss, hum, room tone, rumble) from a recording, keeping the sound and its sharp detail. It learns the background from the first 0.3 s of the take, so the take must start with a moment of the room alone. Strength is how far the background is turned down, Sensitivity how much counts as background. Use it on a microphone take before copying it.",
+  "tags": ["effect", "noise-removal", "denoise", "clean", "hiss", "hum", "repair", "recording"],
+  "library_id": "repair/noise_removal",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "strength",
+      "label": "Strength",
+      "max": 36,
+      "default": 12,
+      "unit": "dB",
+      "description": "How far the background is turned down (dB)."
+    },
+    {
+      "id": "sensitivity",
+      "label": "Sensitivity",
+      "max": 24,
+      "default": 6,
+      "unit": "dB",
+      "description": "How far above the background a sound must be to be kept (dB); higher removes more."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "dn",
+      "type": "denoise@1",
+      "set": {
+        "noise": "learn",
+        "learn": 300,
+        "strength": {"param": "strength"},
+        "sensitivity": {"param": "sensitivity"}
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "dn.left"],
+    ["in.right", "dn.right"],
+    ["dn.left", "out.left"],
+    ["dn.right", "out.right"]
+  ]
+}

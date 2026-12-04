@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "wind",
+ "family": "tonal",
+ "ucs": "WIND / TONAL",
+ "title": "Whistling and howling wind",
+ "pattern": "modulated-noise-texture",
+ "description": "Wind that sings or howls: whistles through gaps, broken walls, doors and rigging, riding the gusts."
+}

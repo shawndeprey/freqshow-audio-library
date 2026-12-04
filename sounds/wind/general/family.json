@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "wind",
+ "family": "general",
+ "ucs": "WIND / GENERAL",
+ "title": "Wind",
+ "pattern": "modulated-noise-texture",
+ "description": "Endless outdoor wind beds with natural, irregular gusts; the base the other wind families set differently."
+}

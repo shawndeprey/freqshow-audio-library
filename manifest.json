@@ -1,0 +1,268 @@
+{
+ "format": 1,
+ "version": "14694507717de50e3534cd342bb6296e2ae75d480355632bf9400751569b4751",
+ "generated": "2026-12-04T23:28:29Z",
+ "count": 52,
+ "files": [
+  {
+   "path": "README.md",
+   "bytes": 2201,
+   "sha256": "589c9ffab7eada467eff6c1815bed7e5ba55e02b428090a9819954db72828433"
+  },
+  {
+   "path": "catalogue.json",
+   "bytes": 53701,
+   "sha256": "dbe413aaaa4075a2bd1938c06eae855d85e17c735563df3923143e4b0b115a96"
+  },
+  {
+   "path": "categories.json",
+   "bytes": 12420,
+   "sha256": "12af6124fdc7f3d97f942385ef25c79c64605d586c2bf97794bce4737188eff1"
+  },
+  {
+   "path": "effects/distortion/digital/crunch.freq",
+   "bytes": 2302,
+   "sha256": "05e01fc6d2a4a66b82098efa81e4aa2af879e4a09975460be96ad7f38deae4d3"
+  },
+  {
+   "path": "effects/distortion/digital/family.json",
+   "bytes": 193,
+   "sha256": "35f92284163594c27b439fd0f8755103c2cfccf9a7d9528b1317114979e51872"
+  },
+  {
+   "path": "effects/distortion/saturation/drive.freq",
+   "bytes": 2613,
+   "sha256": "f6861f21c87ef70ed03501abac1145dfc8a430c4e4ab8a6376d7ffed0c62e7bd"
+  },
+  {
+   "path": "effects/distortion/saturation/family.json",
+   "bytes": 177,
+   "sha256": "d9ea2de61bb6398a4736ef8b67713b387407e85e2039e8f959cf3ec7662fc953"
+  },
+  {
+   "path": "effects/dynamics/compressor/family.json",
+   "bytes": 206,
+   "sha256": "9e906b50dfeeb4e497736de1291cc63532a594e7d09283abd5569cd77f07d7ae"
+  },
+  {
+   "path": "effects/dynamics/compressor/squash.freq",
+   "bytes": 2917,
+   "sha256": "47c932abbfbc47bb9b87d0cc2f929d0358a0e4f431945ba00dd20b5b47563c54"
+  },
+  {
+   "path": "effects/dynamics/gate/family.json",
+   "bytes": 209,
+   "sha256": "bd4547f97ba59bd9413e5624b1e4b49d25b1392f1a1559ce415539a41d9e312b"
+  },
+  {
+   "path": "effects/dynamics/gate/noise_gate.freq",
+   "bytes": 1813,
+   "sha256": "ff7444f33633a45c05589a9aef6aac955316dfc47c1d4056814716f6007a6fe5"
+  },
+  {
+   "path": "effects/filter/device/family.json",
+   "bytes": 206,
+   "sha256": "f6de11eb3cec1b23cdce8a529037834e9218f07c2066c008c967fab1b78c1e06"
+  },
+  {
+   "path": "effects/filter/device/telephone.freq",
+   "bytes": 3077,
+   "sha256": "3e980fe5ea7207a735d2b0b5baa89a556962e8058905d942a921b6a5841c4fb6"
+  },
+  {
+   "path": "effects/filter/occlusion/family.json",
+   "bytes": 215,
+   "sha256": "fe1a11073e67d37e021942ae7d2ca659654d6e631a270d58f02b8289b1f5eb9a"
+  },
+  {
+   "path": "effects/filter/occlusion/muffle.freq",
+   "bytes": 2559,
+   "sha256": "90862d0f09ec8c6f1a2b2ae9badfb987540833b35f7f9c4cb3ed530eec1cbbca"
+  },
+  {
+   "path": "effects/filter/occlusion/underwater.freq",
+   "bytes": 3801,
+   "sha256": "090f9b63b3c9d93f70339c20e83d74075b47a46fe31ba0a2108783eae8841015"
+  },
+  {
+   "path": "effects/filter/tone/brightness.freq",
+   "bytes": 2704,
+   "sha256": "e2ad790acd9134c87adbfd754314be7f0bf1681421feb1b29952bd123cea8408"
+  },
+  {
+   "path": "effects/filter/tone/family.json",
+   "bytes": 192,
+   "sha256": "f2b9f7e4af83fca51896b757c5424c66e3450fb44d5c1ccae3362ea191c24401"
+  },
+  {
+   "path": "effects/modulation/chorus/chorus.freq",
+   "bytes": 4155,
+   "sha256": "30d5083a78269e41d55d659a076ebf46946ff498650715063c1b4a39afdf5044"
+  },
+  {
+   "path": "effects/modulation/chorus/family.json",
+   "bytes": 210,
+   "sha256": "538c170c6283fdf6daf1006bf0b22ac25ce9ad72911058a8e8ad276c48a68d64"
+  },
+  {
+   "path": "effects/modulation/chorus/swirl.freq",
+   "bytes": 2929,
+   "sha256": "e16088aae7a587123266e240029028bd3756215b5a2df2d49a3ff36485737932"
+  },
+  {
+   "path": "effects/modulation/pulse/family.json",
+   "bytes": 215,
+   "sha256": "62e921dce314a853c113ff53cf672b2d7d24e5efe512630fdf145c59a43057f6"
+  },
+  {
+   "path": "effects/modulation/pulse/tremolo.freq",
+   "bytes": 2879,
+   "sha256": "ac5b8f03c3aa2fe0bc932ae7a0205bed74cd0a453b4001300e0fac36c0cb388d"
+  },
+  {
+   "path": "effects/modulation/pulse/warble.freq",
+   "bytes": 1154,
+   "sha256": "9ab1bbb00ee3fe82c992ee5f8485c8b87aeb1f3c03eeebcaf3392e7b1ff9ec74"
+  },
+  {
+   "path": "effects/repair/denoise/family.json",
+   "bytes": 218,
+   "sha256": "b0a043142a379fcab6584e4d21f15b44d4b3034ffd4ab11ac0185a05bb069bdd"
+  },
+  {
+   "path": "effects/repair/denoise/noise_removal.freq",
+   "bytes": 1506,
+   "sha256": "f5d704d14cd0a1c4f1c422b9fcf55abaa1222c8e2134addc2ee9fc29aca8fb77"
+  },
+  {
+   "path": "effects/space/delay/echo.freq",
+   "bytes": 4485,
+   "sha256": "b5fce0f6f323d2913d989f1a1a5c61435aac4bc87694ee77d6dba1c70c2f52ff"
+  },
+  {
+   "path": "effects/space/delay/family.json",
+   "bytes": 211,
+   "sha256": "37bb6129751d4fa631efe2d85cc9b6b8cdb5f587edf82973ccf05aa1bc5012aa"
+  },
+  {
+   "path": "effects/space/delay/slapback.freq",
+   "bytes": 3184,
+   "sha256": "61ba6f9471c5ccefb99602298b0a6a639249c943539acd67fd56146375d6bb00"
+  },
+  {
+   "path": "effects/space/reverb/cave.freq",
+   "bytes": 4170,
+   "sha256": "10dfbaed7f59f4b23b6a979c324be5ae900bedac359faa6d17850190c8204e1c"
+  },
+  {
+   "path": "effects/space/reverb/family.json",
+   "bytes": 215,
+   "sha256": "f7f2e06fe56e0cb8ba0c3d36653ce8c327529e861073bd179f20e993daffaee3"
+  },
+  {
+   "path": "effects/space/reverb/hall.freq",
+   "bytes": 4169,
+   "sha256": "bf2d5663bf5cceef706f47471ef6301f5113ebfec05fbaf13bf07ec51ff67e0a"
+  },
+  {
+   "path": "effects/space/reverb/room.freq",
+   "bytes": 4162,
+   "sha256": "524aeff1620efcd691d1699094f0673e475128605fedd6b5ced1666ed5a36b64"
+  },
+  {
+   "path": "instruments/brass/horn/family.json",
+   "bytes": 181,
+   "sha256": "dbf44ce9afb0d59de365556a880f9a0fc8e6922b84bfbd4835ca787d52c38b3d"
+  },
+  {
+   "path": "instruments/brass/horn/war_horn.freq",
+   "bytes": 7117,
+   "sha256": "4ce83ce5dbb06927fc49d53543f2e24b50e51ef954d72dc8da5f5fdb8d0c0d12"
+  },
+  {
+   "path": "instruments/chime/glass/family.json",
+   "bytes": 223,
+   "sha256": "1439d442384c260a0eac474d4d826a1367d76040cb3dfed2f2871188b079cb99"
+  },
+  {
+   "path": "instruments/chime/glass/glass_bells.freq",
+   "bytes": 6331,
+   "sha256": "d532b5606a0d407d5572028a53252a2c16d5b3827cc76200e31b584672ec7efb"
+  },
+  {
+   "path": "instruments/keyed/soft_keys/family.json",
+   "bytes": 215,
+   "sha256": "7240173e9a186931a836597e3d1fdbcfcea40c69bc927d48b7449056d135e457"
+  },
+  {
+   "path": "instruments/keyed/soft_keys/glow_pad.freq",
+   "bytes": 8457,
+   "sha256": "2f721a18777a035674ba76443fabff7c434561dbe06323b539c9e3de1ea2798c"
+  },
+  {
+   "path": "instruments/keyed/soft_keys/soft_keys.freq",
+   "bytes": 2250,
+   "sha256": "22d3c8921d6035748ea354a47efcbbb31834ad3c3a2ace3c409ae51aa968fd2d"
+  },
+  {
+   "path": "instruments/percussion/drum/family.json",
+   "bytes": 196,
+   "sha256": "0a6717165b903fde3303328a523ad70685c3ecc5550d7ef7d481be98b2a47a24"
+  },
+  {
+   "path": "instruments/percussion/drum/frame_drum.freq",
+   "bytes": 8450,
+   "sha256": "f2835b889880b88d6182c1167ae1597a8f78a4987307ff51af5e3137e88b6b8c"
+  },
+  {
+   "path": "sounds/metal/impact/anvil_hit.freq",
+   "bytes": 33101,
+   "sha256": "079471df40c58ba709787cb388c7be8cda65f672c1bb801f63a2317f224b6f3f"
+  },
+  {
+   "path": "sounds/metal/impact/anvil_ringing.freq",
+   "bytes": 9127,
+   "sha256": "fc9dacd0cc1f3873eac6ee91ca67171d6ccd098a133d083ca924d3719e7effb9"
+  },
+  {
+   "path": "sounds/metal/impact/family.json",
+   "bytes": 275,
+   "sha256": "cf89777fe14f49c6be630566dd06ab942e2bfd2130de5e487dca5b7c8d4ca48a"
+  },
+  {
+   "path": "sounds/wind/general/family.json",
+   "bytes": 274,
+   "sha256": "4088a27f0c6acd877211692316834d4c19e2a96b1cb608260e9edb3adc4e628d"
+  },
+  {
+   "path": "sounds/wind/general/wind.freq",
+   "bytes": 19756,
+   "sha256": "992a4cb28145ebb16fb1c0b6a603cd5896b5391c92d48cb9e979e057b350afdd"
+  },
+  {
+   "path": "sounds/wind/tonal/family.json",
+   "bytes": 285,
+   "sha256": "8617c9cdc62c9dc309212f5662b8abb30679dc7d787053d8a87a02dd52c1da18"
+  },
+  {
+   "path": "sounds/wind/tonal/wind_howling.freq",
+   "bytes": 19700,
+   "sha256": "0895220ab0834cf2b5536036b7fd9e861440864eaaa003a8e336111324e11fec"
+  },
+  {
+   "path": "sounds/wind/tonal/wind_whistling_ruins.freq",
+   "bytes": 31084,
+   "sha256": "6f4e9f9446436c75c4db628b18a67b37ef2edd8915590671b3181aade2aff3f5"
+  },
+  {
+   "path": "sounds/wind/vegetation/family.json",
+   "bytes": 261,
+   "sha256": "c801549e01d5179eaa3a6a5c877d977cd496c9b5750176eb7096171923795daa"
+  },
+  {
+   "path": "sounds/wind/vegetation/wind_breeze.freq",
+   "bytes": 19702,
+   "sha256": "5e0a91c345448b86367297d0dfed08b3d8fd24de7e4eff05010cc2fbde6386c8"
+  }
+ ]
+}

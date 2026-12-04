@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "filter",
+ "family": "occlusion",
+ "ucs": "",
+ "title": "Through walls and water",
+ "pattern": "effects",
+ "description": "A sound heard through a wall, a door, cloth or water."
+}

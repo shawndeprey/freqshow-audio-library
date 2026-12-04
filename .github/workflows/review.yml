@@ -1,0 +1,161 @@
+name: Review
+# docs/library.md 12.3 (FreqShow repository): a maintainer's `/approve [kind/category/family] [name]` or
+# `/reject <reason>` comment on an open submission issue. Anyone else's command is ignored (the job is skipped).
+# `gate` places the Sound with a read-only token (the engine runs on the recipe there); `apply` copies only the
+# library files `gate` produced, regenerates the manifest, commits "Add <path> (#N)" to master and closes the issue.
+# A push that changes .github/ runs a dry run of /approve on a sample submission (nothing is pushed).
+on:
+  issue_comment:
+    types: [created]
+  push:
+    branches: [master]
+    paths: ['.github/**']
+concurrency:
+  group: library-write
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  gate:
+    if: >-
+      github.event_name == 'push' ||
+      (!github.event.issue.pull_request && github.event.issue.state == 'open' &&
+       contains(github.event.issue.body, '<!-- freqshow-submission v1 -->') &&
+       (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject')) &&
+       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      command: ${{ steps.cmd.outputs.command }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lib
+          persist-credentials: false
+      - name: The command
+        id: cmd
+        env:
+          BODY: ${{ github.event.issue.body }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 -I lib/.github/scripts/submission.py sample --library lib --out "$RUNNER_TEMP/body.md"
+            printf '/approve' > "$RUNNER_TEMP/comment.md"
+          else
+            printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+            printf '%s' "$COMMENT" > "$RUNNER_TEMP/comment.md"
+          fi
+          python3 -I lib/.github/scripts/submission.py command --comment "$RUNNER_TEMP/comment.md" > "$RUNNER_TEMP/out/command.json"
+          cat "$RUNNER_TEMP/out/command.json"
+          python3 -I - "$RUNNER_TEMP/out/command.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          c = json.load(open(sys.argv[1]))
+          print("command=%s" % (c["command"] or ""))
+          print("path=%s" % (c["path"] or ""))
+          print("name=%s" % (c["name"] or ""))
+          PY
+      - name: Build the FreqShow CLI
+        id: cli
+        if: steps.cmd.outputs.command == 'approve'
+        uses: ./lib/.github/actions/build-cli
+      - name: Place, gate and regenerate
+        if: steps.cmd.outputs.command == 'approve'
+        env:
+          TPATH: ${{ steps.cmd.outputs.path }}
+          TNAME: ${{ steps.cmd.outputs.name }}
+        run: |
+          args=(approve --body "$RUNNER_TEMP/body.md" --library lib --out "$RUNNER_TEMP/out" --path "$TPATH" --name "$TNAME")
+          if [ "${{ steps.cli.outputs.status }}" = "built" ]; then
+            args+=(--exe "${{ steps.cli.outputs.exe }}" --fs fs)
+          fi
+          python3 -I lib/.github/scripts/ci.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+  apply:
+    needs: gate
+    if: needs.gate.outputs.command == 'approve' || needs.gate.outputs.command == 'reject'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      COMMAND: ${{ needs.gate.outputs.command }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: review
+          path: ${{ runner.temp }}/out
+      - name: Labels
+        if: github.event_name == 'issue_comment'
+        run: |
+          gh label create approved --color 5319e7 --description "Approved and added to the library" --force
+          gh label create rejected --color b60205 --description "Rejected by a maintainer" --force
+          gh label create gate-failed --color d93f0b --description "The submission gates failed" --force
+      - name: Reject
+        if: env.COMMAND == 'reject'
+        run: |
+          python3 -I - "$RUNNER_TEMP/out/command.json" > comment.md <<'PY'
+          import json, sys
+          c = json.load(open(sys.argv[1]))
+          print("**Rejected.**" + ("\n\n" + c["reason"] if c["reason"] else ""))
+          PY
+          if [ -z "$ISSUE" ]; then cat comment.md; exit 0; fi
+          gh issue comment "$ISSUE" --body-file comment.md
+          gh issue edit "$ISSUE" --add-label rejected
+          gh issue close "$ISSUE" --reason "not planned"
+      - name: Approve
+        if: env.COMMAND == 'approve'
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          passed=$(python3 -I -c "import json;print('yes' if json.load(open('$OUT/status.json'))['pass'] else 'no')")
+          if [ "$passed" != "yes" ]; then
+            status=$(python3 -I -c "import json;print(json.load(open('$OUT/status.json'))['cli_status'])")
+            python3 -I .github/scripts/submission.py comment --result "$OUT/result.json" --cli "$OUT/gate.json" --cli-status "$status" > comment.md
+            sed -i '1s/^/**Not approved: the gates fail at the final place.**\n\n/' comment.md
+            cat comment.md >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$ISSUE" ]; then
+              gh issue comment "$ISSUE" --body-file comment.md
+              gh issue edit "$ISSUE" --add-label gate-failed
+            fi
+            exit 0
+          fi
+          # only library files come across from the gate job
+          python3 -I - "$OUT" <<'PY'
+          import json, os, re, shutil, sys
+          out = sys.argv[1]
+          ok = re.compile(r"^((sounds|instruments|effects)/[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+\.(freq|json)|categories\.json|catalogue\.json|manifest\.json)$")
+          for p in json.load(open(os.path.join(out, "result.json")))["files"]:
+              if not ok.match(p) or ".." in p:
+                  sys.exit("refused path from the gate job: %r" % p)
+              os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+              shutil.copy(os.path.join(out, "files", *p.split("/")), p)
+              print("updated", p)
+          PY
+          python3 -I .github/scripts/manifest.py .
+          target=$(python3 -I -c "import json;print(json.load(open('$OUT/result.json'))['target']['path'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Add ${target} (#${ISSUE:-0})"
+          git show --stat HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -z "$ISSUE" ]; then echo "dry run: nothing pushed"; exit 0; fi
+          if ! git push origin HEAD:master; then
+            printf 'Not approved yet: master changed while this approval ran. Comment `/approve` again.\n' > comment.md
+            gh issue comment "$ISSUE" --body-file comment.md
+            exit 1
+          fi
+          url="https://github.com/${GH_REPO}/blob/master/${target}"
+          printf '**Approved** and added to the library: %s\n\nIt reaches every FreqShow app on its next library sync.\n' "$url" > comment.md
+          gh issue comment "$ISSUE" --body-file comment.md
+          gh issue edit "$ISSUE" --add-label approved --remove-label gate-failed || gh issue edit "$ISSUE" --add-label approved
+          gh issue close "$ISSUE" --reason completed

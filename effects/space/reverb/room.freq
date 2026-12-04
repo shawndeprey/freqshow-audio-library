@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Room",
+  "description": "A short, natural room around the sound. Amount is how much room you hear, Size how big the room is, Softness how much the furnishings swallow the highs.",
+  "tags": ["effect", "reverb", "room", "space", "indoors"],
+  "library_id": "space/room",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 0.35,
+      "description": "How much of the space you hear around the sound."
+    },
+    {"id": "size", "label": "Size", "default": 0.5, "description": "How big the space is: a bigger space rings longer."},
+    {
+      "id": "softness",
+      "label": "Softness",
+      "default": 0.5,
+      "description": "How soft the walls are: soft walls swallow the highs, hard walls ring bright."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "send_go", "type": "start@1"},
+    {
+      "id": "send_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "send_m0", "type": "mul@1"},
+    {"id": "send_m1", "type": "mul@1"},
+    {
+      "id": "verb",
+      "type": "reverb@1",
+      "set": {
+        "mix": 1,
+        "predelay": 0.008,
+        "low_cut": 180,
+        "modulation": 0.25,
+        "size": {"param": "size", "to": [0.12, 0.42]},
+        "decay": {"param": "size", "to": [0.35, 1.3], "curve": "exp"},
+        "damping": {"param": "softness", "to": [0.15, 0.85]},
+        "diffusion": 0.8
+      }
+    },
+    {
+      "id": "wet_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -60],
+            [0.25, -10],
+            [0.6, -3],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wet_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -60],
+            [0.25, -10],
+            [0.6, -3],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {"id": "mix_l", "type": "add@1"},
+    {"id": "mix_r", "type": "add@1"},
+    {
+      "id": "trim_amount_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0.01],
+            [0.2, 0.09],
+            [0.4, 0],
+            [0.6, -0.16],
+            [0.8, -0.31],
+            [1, -0.55]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_amount_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0.01],
+            [0.2, 0.09],
+            [0.4, 0],
+            [0.6, -0.16],
+            [0.8, -0.31],
+            [1, -0.55]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_size_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "size",
+          "points": [
+            [0, 0.03],
+            [0.2, -0.01],
+            [0.4, 0],
+            [0.6, -0.03],
+            [0.8, -0.07],
+            [1, -0.12]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_size_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "size",
+          "points": [
+            [0, 0.03],
+            [0.2, -0.01],
+            [0.4, 0],
+            [0.6, -0.03],
+            [0.8, -0.07],
+            [1, -0.12]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["send_go.trigger", "send_env.trigger"],
+    ["in.left", "send_m0.a"],
+    ["send_env.out", "send_m0.b"],
+    ["in.right", "send_m1.a"],
+    ["send_env.out", "send_m1.b"],
+    ["send_m0.out", "verb.left"],
+    ["send_m1.out", "verb.right"],
+    ["verb.left", "wet_l.in"],
+    ["verb.right", "wet_r.in"],
+    ["in.left", "mix_l.a"],
+    ["wet_l.out", "mix_l.b"],
+    ["in.right", "mix_r.a"],
+    ["wet_r.out", "mix_r.b"],
+    ["mix_l.out", "trim_amount_l.in"],
+    ["mix_r.out", "trim_amount_r.in"],
+    ["trim_amount_l.out", "trim_size_l.in"],
+    ["trim_amount_r.out", "trim_size_r.in"],
+    ["trim_size_l.out", "out.left"],
+    ["trim_size_r.out", "out.right"]
+  ]
+}

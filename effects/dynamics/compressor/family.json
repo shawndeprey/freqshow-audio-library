@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "dynamics",
+ "family": "compressor",
+ "ucs": "",
+ "title": "Compression",
+ "pattern": "effects",
+ "description": "Punchier and denser: quiet parts up, peaks held down."
+}

@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Chorus",
+  "description": "Thicker and wider, as if several copies played. Lush and shimmering. Amount is how many copies you hear, Speed how fast they shimmer, Width how far they spread.",
+  "tags": ["effect", "chorus", "wide", "thick", "shimmer", "stereo"],
+  "library_id": "modulation/chorus",
+  "library_version": 1,
+  "params": [
+    {"id": "amount", "label": "Amount", "default": 0.5, "description": "How strongly the copies are mixed in."},
+    {"id": "speed", "label": "Speed", "default": 0.3, "description": "How fast the copies shimmer."},
+    {"id": "width", "label": "Width", "default": 0.5, "description": "How far the sound spreads left and right."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_m0", "type": "mul@1"},
+    {"id": "fade_m1", "type": "mul@1"},
+    {
+      "id": "ch",
+      "type": "chorus@1",
+      "set": {
+        "voices": 3,
+        "delay": 14,
+        "feedback": 0,
+        "mix": 1,
+        "rate": {"param": "speed", "to": [0.15, 3], "curve": "exp"},
+        "depth": {"param": "speed", "to": [3, 1.2]}
+      }
+    },
+    {"id": "dry_l", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [1, 0.5]}}},
+    {"id": "dry_r", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [1, 0.5]}}},
+    {"id": "wet_l", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [0, 0.5]}}},
+    {"id": "wet_r", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [0, 0.5]}}},
+    {"id": "ml", "type": "add@1"},
+    {"id": "mr", "type": "add@1"},
+    {"id": "wd", "type": "width@1", "set": {"width": {"param": "width", "to": [0.8, 1.6]}}},
+    {
+      "id": "trim_amount_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -0.28],
+            [0.2, 0.58],
+            [0.4, 1.41],
+            [0.6, 2.15],
+            [0.8, 2.7],
+            [1, 2.96]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_amount_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -0.28],
+            [0.2, 0.58],
+            [0.4, 1.41],
+            [0.6, 2.15],
+            [0.8, 2.7],
+            [1, 2.96]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_width_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "width",
+          "points": [
+            [0, 0.64],
+            [0.2, 0.41],
+            [0.4, 0.14],
+            [0.6, -0.14],
+            [0.8, -0.44],
+            [1, -0.75]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_width_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "width",
+          "points": [
+            [0, 0.64],
+            [0.2, 0.41],
+            [0.4, 0.14],
+            [0.6, -0.14],
+            [0.8, -0.44],
+            [1, -0.75]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_m0.a"],
+    ["fade_env.out", "fade_m0.b"],
+    ["in.right", "fade_m1.a"],
+    ["fade_env.out", "fade_m1.b"],
+    ["fade_m0.out", "ch.left"],
+    ["fade_m1.out", "ch.right"],
+    ["in.left", "dry_l.in"],
+    ["in.right", "dry_r.in"],
+    ["ch.left", "wet_l.in"],
+    ["ch.right", "wet_r.in"],
+    ["dry_l.out", "ml.a"],
+    ["wet_l.out", "ml.b"],
+    ["dry_r.out", "mr.a"],
+    ["wet_r.out", "mr.b"],
+    ["ml.out", "wd.left"],
+    ["mr.out", "wd.right"],
+    ["wd.left", "trim_amount_l.in"],
+    ["wd.right", "trim_amount_r.in"],
+    ["trim_amount_l.out", "trim_width_l.in"],
+    ["trim_amount_r.out", "trim_width_r.in"],
+    ["trim_width_l.out", "lim.left"],
+    ["trim_width_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

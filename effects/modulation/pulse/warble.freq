@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Warble",
+  "description": "A wobbling pitch, like a worn tape. Or a warped record, or a woozy dream. Speed is how fast it wobbles, Depth how far the pitch bends.",
+  "tags": ["effect", "warble", "vibrato", "tape", "wobble", "pitch", "dream"],
+  "library_id": "modulation/warble",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {"id": "speed", "label": "Speed", "default": 0.35, "description": "How fast the pitch wobbles."},
+    {"id": "depth", "label": "Depth", "default": 0.35, "description": "How far the pitch bends."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "ch",
+      "type": "chorus@1",
+      "set": {
+        "voices": 1,
+        "delay": 7,
+        "feedback": 0,
+        "mix": 1,
+        "rate": {"param": "speed", "to": [0.3, 7], "curve": "exp"},
+        "depth": {
+          "param": "depth",
+          "points": [
+            [0, 0],
+            [0.35, 1.2, "smooth"],
+            [1, 5]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "ch.left"],
+    ["ch.left", "out.left"]
+  ]
+}

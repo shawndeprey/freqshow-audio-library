@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Underwater",
+  "description": "Under water: deep, dull and gently swaying. Depth is how far under you are, Sway how much the water rocks the sound.",
+  "tags": ["effect", "underwater", "water", "filter", "muffle", "wobble"],
+  "library_id": "filter/underwater",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "depth",
+      "label": "Depth",
+      "default": 0.55,
+      "description": "How far under the water you are: deeper is duller."
+    },
+    {"id": "sway", "label": "Sway", "default": 0.5, "description": "How much the water rocks the sound back and forth."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "sway_m", "type": "wander@1", "set": {"rate": 0.35}},
+    {
+      "id": "cut",
+      "type": "scale@1",
+      "set": {
+        "add": {"param": "depth", "to": [1400, 260], "curve": "exp"},
+        "mul": {"param": "depth", "to": [350, 70], "curve": "exp"}
+      }
+    },
+    {"id": "cut_s", "type": "mul@1", "set": {"b": {"param": "sway"}}},
+    {"id": "lpl", "type": "svf@1", "set": {"mode": "lowpass", "q": 1.1}},
+    {"id": "lpr", "type": "svf@1", "set": {"mode": "lowpass", "q": 1.1}},
+    {
+      "id": "lpl2",
+      "type": "onepole@1",
+      "set": {"mode": "lowpass", "cutoff": {"param": "depth", "to": [3000, 700], "curve": "exp"}}
+    },
+    {
+      "id": "lpr2",
+      "type": "onepole@1",
+      "set": {"mode": "lowpass", "cutoff": {"param": "depth", "to": [3000, 700], "curve": "exp"}}
+    },
+    {
+      "id": "wob",
+      "type": "chorus@1",
+      "set": {
+        "voices": 2,
+        "delay": 9,
+        "rate": 0.45,
+        "feedback": 0,
+        "depth": {"param": "sway", "to": [0, 3.5]},
+        "mix": {"param": "sway", "to": [0, 0.5]}
+      }
+    },
+    {
+      "id": "trim_depth_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "depth",
+          "points": [
+            [0, 3.53],
+            [0.2, 4.1],
+            [0.4, 4.72],
+            [0.6, 5.25],
+            [0.8, 5.79],
+            [1, 6.54]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_depth_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "depth",
+          "points": [
+            [0, 3.53],
+            [0.2, 4.1],
+            [0.4, 4.72],
+            [0.6, 5.25],
+            [0.8, 5.79],
+            [1, 6.54]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_sway_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "sway",
+          "points": [
+            [0, -0.91],
+            [0.2, -0.54],
+            [0.4, -0.17],
+            [0.6, 0.13],
+            [0.8, 0.34],
+            [1, 0.37]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_sway_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "sway",
+          "points": [
+            [0, -0.91],
+            [0.2, -0.54],
+            [0.4, -0.17],
+            [0.6, 0.13],
+            [0.8, 0.34],
+            [1, 0.37]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["sway_m.out", "cut_s.a"],
+    ["cut_s.out", "cut.in"],
+    ["cut.out", "lpl.cutoff"],
+    ["cut.out", "lpr.cutoff"],
+    ["in.left", "lpl.in"],
+    ["in.right", "lpr.in"],
+    ["lpl.out", "lpl2.in"],
+    ["lpr.out", "lpr2.in"],
+    ["lpl2.out", "wob.left"],
+    ["lpr2.out", "wob.right"],
+    ["wob.left", "trim_depth_l.in"],
+    ["wob.right", "trim_depth_r.in"],
+    ["trim_depth_l.out", "trim_sway_l.in"],
+    ["trim_depth_r.out", "trim_sway_r.in"],
+    ["trim_sway_l.out", "lim.left"],
+    ["trim_sway_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

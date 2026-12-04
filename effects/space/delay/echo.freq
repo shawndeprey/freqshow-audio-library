@@ -1,0 +1,193 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Echo",
+  "description": "Repeats that fade away, like a canyon. Time is the gap between repeats, Repeats how many you hear, Level how loud they are, Darkness how much each repeat loses its highs.",
+  "tags": ["effect", "echo", "delay", "canyon", "outdoors"],
+  "library_id": "space/echo",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "time",
+      "label": "Time",
+      "min": 0.08,
+      "default": 0.35,
+      "curve": "exp",
+      "unit": "s",
+      "description": "The gap between the sound and each repeat."
+    },
+    {
+      "id": "repeats",
+      "label": "Repeats",
+      "default": 0.4,
+      "description": "How many repeats you hear before they fade away."
+    },
+    {"id": "level", "label": "Level", "default": 0.4, "description": "How loud the repeats are."},
+    {
+      "id": "darkness",
+      "label": "Darkness",
+      "default": 0.5,
+      "description": "How much each repeat loses its highs, like sound travelling far."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_m0", "type": "mul@1"},
+    {"id": "fade_m1", "type": "mul@1"},
+    {
+      "id": "dl",
+      "type": "delay@1",
+      "set": {
+        "max_time": 1.2,
+        "mix": 1,
+        "time": {"param": "time"},
+        "feedback": {"param": "repeats", "to": [0, 0.72]},
+        "damp": {"param": "darkness", "to": [14000, 1500], "curve": "exp"}
+      }
+    },
+    {
+      "id": "dr",
+      "type": "delay@1",
+      "set": {
+        "max_time": 1.2,
+        "mix": 1,
+        "time": {"param": "time"},
+        "feedback": {"param": "repeats", "to": [0, 0.72]},
+        "damp": {"param": "darkness", "to": [14000, 1500], "curve": "exp"}
+      }
+    },
+    {
+      "id": "wl",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, -60],
+            [0.2, -18],
+            [0.5, -9],
+            [1, -2]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wr",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, -60],
+            [0.2, -18],
+            [0.5, -9],
+            [1, -2]
+          ]
+        }
+      }
+    },
+    {"id": "ml", "type": "add@1"},
+    {"id": "mr", "type": "add@1"},
+    {
+      "id": "trim_level_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, 0.09],
+            [0.2, 0.03],
+            [0.4, -0.13],
+            [0.6, -0.39],
+            [0.8, -0.83],
+            [1, -1.63]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_level_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, 0.09],
+            [0.2, 0.03],
+            [0.4, -0.13],
+            [0.6, -0.39],
+            [0.8, -0.83],
+            [1, -1.63]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_repeats_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "repeats",
+          "points": [
+            [0, 0],
+            [0.2, 0],
+            [0.4, 0],
+            [0.6, 0.01],
+            [0.8, 0.04],
+            [1, 0.12]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_repeats_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "repeats",
+          "points": [
+            [0, 0],
+            [0.2, 0],
+            [0.4, 0],
+            [0.6, 0.01],
+            [0.8, 0.04],
+            [1, 0.12]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_m0.a"],
+    ["fade_env.out", "fade_m0.b"],
+    ["in.right", "fade_m1.a"],
+    ["fade_env.out", "fade_m1.b"],
+    ["fade_m0.out", "dl.in"],
+    ["fade_m1.out", "dr.in"],
+    ["dl.out", "wl.in"],
+    ["dr.out", "wr.in"],
+    ["in.left", "ml.a"],
+    ["wl.out", "ml.b"],
+    ["in.right", "mr.a"],
+    ["wr.out", "mr.b"],
+    ["ml.out", "trim_level_l.in"],
+    ["mr.out", "trim_level_r.in"],
+    ["trim_level_l.out", "trim_repeats_l.in"],
+    ["trim_level_r.out", "trim_repeats_r.in"],
+    ["trim_repeats_l.out", "out.left"],
+    ["trim_repeats_r.out", "out.right"]
+  ]
+}

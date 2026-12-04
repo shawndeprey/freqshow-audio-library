@@ -1,0 +1,270 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "War horn",
+  "description": "A long, brassy war horn for calls to battle and fanfares, with a swelling attack and a slight scoop up into the note. Its warm, buzzing tone brightens as it grows; play it low. Tone goes from a mellow animal horn to a blaring brass call; Swell sets the attack; Space adds the echo of a valley.",
+  "tags": ["horn", "war-horn", "brass", "battle", "call", "fanfare", "music", "signal"],
+  "library_id": "brass/war_horn",
+  "library_version": 1,
+  "polyphony": 4,
+  "max_release": 4,
+  "params": [
+    {
+      "id": "tone",
+      "label": "Tone",
+      "default": 0.45,
+      "description": "Colour of the horn: a mellow, hollow animal horn (left), to a bright, blaring brass call (right)."
+    },
+    {
+      "id": "swell",
+      "label": "Swell",
+      "default": 0.5,
+      "description": "How the note starts: a quick, punchy blast (left), to a slow swell from nothing (right)."
+    },
+    {
+      "id": "space",
+      "label": "Space",
+      "default": 0.4,
+      "description": "Where it sounds: close, with a short slap off nearby walls (left), to across a wide valley, with long echoes coming back from both sides (right)."
+    },
+    {
+      "id": "transpose",
+      "label": "Transpose",
+      "min": -24,
+      "max": 24,
+      "unit": "st",
+      "description": "Shifts every note up or down, in semitones.",
+      "advanced": true
+    }
+  ],
+  "units": [
+    {"id": "note", "type": "notein@1"},
+    {
+      "id": "tr",
+      "type": "scale@1",
+      "set": {
+        "add": {
+          "param": "transpose",
+          "points": [
+            [-24, -24],
+            [24, 24]
+          ]
+        }
+      }
+    },
+    {"id": "mt", "type": "mtof@1"},
+    {
+      "id": "scoop",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.927, 0],
+          [0.09, 0.975, 3],
+          [0.26, 1, 1]
+        ]
+      }
+    },
+    {"id": "vlfo", "type": "lfo@1", "set": {"freq": 4.8}},
+    {"id": "venv", "type": "adsr@1", "set": {"attack": 1.2, "decay": 0.1, "sustain": 1, "release": 0.3}},
+    {"id": "vd", "type": "mul@1", "set": {"b": 0.0045}},
+    {"id": "vdd", "type": "mul@1"},
+    {"id": "v1", "type": "scale@1", "set": {"add": 1}},
+    {"id": "f", "type": "mul@1"},
+    {"id": "fv", "type": "mul@1"},
+    {"id": "saw", "type": "saw@1"},
+    {"id": "pre", "type": "gain@1", "set": {"db": -6}},
+    {
+      "id": "sat",
+      "type": "saturate@1",
+      "set": {
+        "drive": {
+          "param": "tone",
+          "points": [
+            [0, 4],
+            [1, 14]
+          ]
+        },
+        "bias": 0.12,
+        "oversample": "2x"
+      }
+    },
+    {
+      "id": "amp",
+      "type": "adsr@1",
+      "set": {
+        "attack": {
+          "param": "swell",
+          "points": [
+            [0, 0.05],
+            [0.5, 0.22],
+            [1, 0.6]
+          ]
+        },
+        "decay": 0.4,
+        "sustain": 0.82,
+        "release": 0.32
+      }
+    },
+    {"id": "a2", "type": "power@1", "set": {"exponent": 2}},
+    {
+      "id": "bk",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "tone",
+          "points": [
+            [0, 3.5],
+            [1, 13]
+          ]
+        },
+        "add": 1.4
+      }
+    },
+    {"id": "cut", "type": "mul@1"},
+    {"id": "lp1", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.85}},
+    {"id": "lp2", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.6}},
+    {
+      "id": "bell",
+      "type": "svf@1",
+      "set": {
+        "mode": "bandpass",
+        "q": 1.3,
+        "cutoff": {
+          "param": "tone",
+          "points": [
+            [0, 480],
+            [1, 760]
+          ]
+        }
+      }
+    },
+    {"id": "bg", "type": "gain@1", "set": {"db": 3}},
+    {"id": "n", "type": "noise@1", "set": {"color": "pink"}},
+    {"id": "bn", "type": "mul@1", "set": {"b": 2.5}},
+    {"id": "nb", "type": "svf@1", "set": {"mode": "bandpass", "q": 3}},
+    {"id": "ng", "type": "gain@1", "set": {"db": -36}},
+    {"id": "sum", "type": "gain@1"},
+    {"id": "dc", "type": "dcblock@1"},
+    {"id": "va", "type": "mul@1"},
+    {"id": "vel", "type": "scale@1", "set": {"mul": 0.5, "add": 0.5}},
+    {"id": "vv", "type": "mul@1"},
+    {"id": "hp", "type": "svf@1", "set": {"mode": "highpass", "q": 0.6, "cutoff": 45}},
+    {"id": "lvl", "type": "gain@1", "set": {"db": -6}},
+    {
+      "id": "el",
+      "type": "delay@1",
+      "set": {
+        "time": {
+          "param": "space",
+          "points": [
+            [0, 0.11],
+            [1, 0.42]
+          ]
+        },
+        "feedback": {
+          "param": "space",
+          "points": [
+            [0, 0.15],
+            [1, 0.42]
+          ]
+        },
+        "damp": 2600,
+        "mix": {
+          "param": "space",
+          "points": [
+            [0, 0.08],
+            [0.4, 0.22],
+            [1, 0.38]
+          ]
+        },
+        "max_time": 1
+      }
+    },
+    {
+      "id": "er",
+      "type": "delay@1",
+      "set": {
+        "time": {
+          "param": "space",
+          "points": [
+            [0, 0.16],
+            [1, 0.61]
+          ]
+        },
+        "feedback": {
+          "param": "space",
+          "points": [
+            [0, 0.15],
+            [1, 0.42]
+          ]
+        },
+        "damp": 2200,
+        "mix": {
+          "param": "space",
+          "points": [
+            [0, 0.08],
+            [0.4, 0.22],
+            [1, 0.38]
+          ]
+        },
+        "max_time": 1
+      }
+    },
+    {"id": "trim_l", "type": "gain@1", "set": {"db": -4.9}},
+    {"id": "trim_r", "type": "gain@1", "set": {"db": -4.9}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1.5, "drive": 0}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["note.note", "tr.in"],
+    ["tr.out", "mt.note"],
+    ["note.trigger", "scoop.trigger"],
+    ["note.gate", "venv.gate"],
+    ["vlfo.out", "vd.a"],
+    ["vd.out", "vdd.a"],
+    ["venv.out", "vdd.b"],
+    ["vdd.out", "v1.in"],
+    ["mt.out", "f.a"],
+    ["scoop.out", "f.b"],
+    ["f.out", "fv.a"],
+    ["v1.out", "fv.b"],
+    ["fv.out", "saw.freq"],
+    ["saw.out", "pre.in"],
+    ["pre.out", "sat.in"],
+    ["note.gate", "amp.gate"],
+    ["amp.out", "a2.in"],
+    ["a2.out", "bk.in"],
+    ["bk.out", "cut.a"],
+    ["fv.out", "cut.b"],
+    ["sat.out", "lp1.in"],
+    ["cut.out", "lp1.cutoff"],
+    ["lp1.out", "lp2.in"],
+    ["cut.out", "lp2.cutoff"],
+    ["lp2.out", "bell.in"],
+    ["bell.out", "bg.in"],
+    ["fv.out", "bn.a"],
+    ["n.out", "nb.in"],
+    ["bn.out", "nb.cutoff"],
+    ["nb.out", "ng.in"],
+    ["lp2.out", "sum.in"],
+    ["bg.out", "sum.in"],
+    ["ng.out", "sum.in"],
+    ["sum.out", "dc.in"],
+    ["dc.out", "va.a"],
+    ["amp.out", "va.b"],
+    ["note.velocity", "vel.in"],
+    ["va.out", "vv.a"],
+    ["vel.out", "vv.b"],
+    ["vv.out", "hp.in"],
+    ["hp.out", "lvl.in"],
+    ["lvl.out", "el.in"],
+    ["lvl.out", "er.in"],
+    ["el.out", "trim_l.in"],
+    ["er.out", "trim_r.in"],
+    ["trim_l.out", "lim.left"],
+    ["trim_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ],
+  "variation": {"volume_db": 1}
+}

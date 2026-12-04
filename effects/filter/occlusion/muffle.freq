@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Muffle",
+  "description": "Through a wall, a door or thick cloth. The highs are swallowed and the body thumps through. Amount is how thick the wall is, Thump how much of the low body still comes through.",
+  "tags": ["effect", "muffle", "wall", "door", "filter", "distance", "indoors"],
+  "library_id": "filter/muffle",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {"id": "amount", "label": "Amount", "default": 0.6, "description": "How thick the wall is: more muffles harder."},
+    {"id": "thump", "label": "Thump", "default": 0.4, "description": "How much of the low body comes through the wall."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "lp",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.6,
+        "cutoff": {
+          "param": "amount",
+          "points": [
+            [0, 16000],
+            [0.3, 3000, "smooth"],
+            [0.6, 900, "smooth"],
+            [1, 220]
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp2",
+      "type": "onepole@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": {
+          "param": "amount",
+          "points": [
+            [0, 20000],
+            [0.3, 6000, "smooth"],
+            [0.6, 2000, "smooth"],
+            [1, 500]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "eq@1",
+      "set": {"mode": "low_shelf", "freq": 160, "q": 0.7, "gain": {"param": "thump", "to": [0, 7]}}
+    },
+    {
+      "id": "trim_amount_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -0.08],
+            [0.2, 0.61],
+            [0.4, 2.31],
+            [0.6, 4.03],
+            [0.8, 4.84],
+            [1, 6.99]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_thump_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "thump",
+          "points": [
+            [0, 0.42],
+            [0.2, 0.22],
+            [0.4, 0],
+            [0.6, -0.23],
+            [0.8, -0.48],
+            [1, -0.75]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "lp.in"],
+    ["lp.out", "lp2.in"],
+    ["lp2.out", "body.in"],
+    ["body.out", "trim_amount_l.in"],
+    ["trim_amount_l.out", "trim_thump_l.in"],
+    ["trim_thump_l.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

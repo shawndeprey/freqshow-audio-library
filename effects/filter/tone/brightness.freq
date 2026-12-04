@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Brightness",
+  "description": "Brighter and clearer, or darker and softer. It keeps how loud the sound feels. Brightness tilts the highs up or down, Body adds or removes low weight.",
+  "tags": ["effect", "brightness", "tone", "eq", "clarity"],
+  "library_id": "filter/brightness",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "brightness",
+      "label": "Brightness",
+      "min": -1,
+      "default": 0.35,
+      "description": "Up: brighter, crisper and closer. Down: darker and softer."
+    },
+    {"id": "body", "label": "Body", "min": -1, "description": "Up: more low weight. Down: thinner and lighter."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "hi",
+      "type": "eq@1",
+      "set": {
+        "mode": "high_shelf",
+        "freq": 3200,
+        "q": 0.6,
+        "gain": {
+          "param": "brightness",
+          "points": [
+            [-1, -14],
+            [0, 0],
+            [1, 10]
+          ]
+        }
+      }
+    },
+    {
+      "id": "air",
+      "type": "eq@1",
+      "set": {
+        "mode": "high_shelf",
+        "freq": 10000,
+        "q": 0.7,
+        "gain": {
+          "param": "brightness",
+          "points": [
+            [-1, -6],
+            [0, 0],
+            [1, 3]
+          ]
+        }
+      }
+    },
+    {
+      "id": "lo",
+      "type": "eq@1",
+      "set": {
+        "mode": "low_shelf",
+        "freq": 220,
+        "q": 0.7,
+        "gain": {
+          "param": "body",
+          "points": [
+            [-1, -12],
+            [0, 0],
+            [1, 8]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_brightness_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "brightness",
+          "points": [
+            [-1, 4.44],
+            [-0.6, 3.1],
+            [-0.2, 1.21],
+            [0.2, -0.96],
+            [0.6, -3.21],
+            [1, -5.94]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_body_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "body",
+          "points": [
+            [-1, 0.92],
+            [-0.6, 0.68],
+            [-0.2, 0.29],
+            [0.2, -0.23],
+            [0.6, -0.79],
+            [1, -1.47]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "hi.in"],
+    ["hi.out", "air.in"],
+    ["air.out", "lo.in"],
+    ["lo.out", "trim_brightness_l.in"],
+    ["trim_brightness_l.out", "trim_body_l.in"],
+    ["trim_body_l.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

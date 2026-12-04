@@ -1,0 +1,119 @@
+name: Submission
+# docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated, rendered and answered.
+# Two jobs: `check` reads the untrusted recipe and runs the engine with a read-only token; `report` only reads the
+# JSON and mp3 that `check` produced and holds the write permissions (comment, labels, the previews release).
+# A push that changes .github/ runs the same path on a sample submission (no issue: the comment goes to the
+# job summary and the preview is uploaded as ci-sample.mp3).
+on:
+  issues:
+    types: [opened, edited, reopened]
+  push:
+    branches: [master]
+    paths: ['.github/**']
+  workflow_dispatch:
+concurrency:
+  group: submission-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  check:
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+       contains(github.event.issue.body, '<!-- freqshow-submission v1 -->'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lib
+          persist-credentials: false
+      - name: The submission
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          else
+            python3 -I lib/.github/scripts/submission.py sample --library lib --out "$RUNNER_TEMP/body.md"
+          fi
+          python3 -I lib/.github/scripts/submission.py gate --body "$RUNNER_TEMP/body.md" --library lib \
+            --out "$RUNNER_TEMP/out/gates.json" > /dev/null && echo "GATES=pass" >> "$GITHUB_ENV" || echo "GATES=fail" >> "$GITHUB_ENV"
+      - name: Build the FreqShow CLI
+        id: cli
+        if: env.GATES == 'pass'
+        uses: ./lib/.github/actions/build-cli
+      - name: Library gate and preview
+        run: |
+          if [ "${{ steps.cli.outputs.status }}" = "built" ]; then
+            sudo apt-get install -y -qq lame > /dev/null 2>&1 || echo "::warning::lame did not install"
+            python3 -I lib/.github/scripts/ci.py check --body "$RUNNER_TEMP/body.md" --library lib --out "$RUNNER_TEMP/out" \
+              --exe "${{ steps.cli.outputs.exe }}" --fs fs
+          else
+            python3 -I lib/.github/scripts/ci.py check --body "$RUNNER_TEMP/body.md" --library lib --out "$RUNNER_TEMP/out"
+          fi
+          cat "$RUNNER_TEMP/out/status.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: submission
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+  report:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: submission
+          path: out
+      - name: Labels
+        if: github.event_name == 'issues'
+        run: |
+          gh label create submission --color 1d76db --description "A Sound submitted from the FreqShow app" --force
+          gh label create gate-passed --color 0e8a16 --description "The submission gates passed" --force
+          gh label create gate-failed --color d93f0b --description "The submission gates failed" --force
+          gh label create approved --color 5319e7 --description "Approved and added to the library" --force
+          gh label create rejected --color b60205 --description "Rejected by a maintainer" --force
+      - name: Preview
+        id: preview
+        run: |
+          if [ ! -f out/preview.mp3 ]; then exit 0; fi
+          name="issue-${ISSUE}.mp3"
+          [ -n "$ISSUE" ] || name="ci-sample.mp3"
+          cp out/preview.mp3 "$name"
+          gh release view previews > /dev/null 2>&1 || gh release create previews --prerelease --title "Submission previews" \
+            --notes "Rolling release: 10-second previews of submitted Sounds (issue-<N>.mp3), rendered by the FreqShow engine." 
+          if gh release upload previews "$name" --clobber; then
+            echo "url=https://github.com/${GH_REPO}/releases/download/previews/${name}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Comment and label
+        run: |
+          status=$(python3 -I -c "import json;print(json.load(open('out/status.json'))['cli_status'])")
+          python3 -I .github/scripts/submission.py comment --result out/result.json --cli out/gate.json \
+            --cli-status "$status" --preview "${{ steps.preview.outputs.url }}" > comment.md
+          passed=$(python3 -I -c "import json;print('yes' if json.load(open('out/status.json'))['pass'] else 'no')")
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$ISSUE" ]; then cat comment.md; exit 0; fi
+          gh issue comment "$ISSUE" --body-file comment.md
+          if [ "$passed" = "yes" ]; then
+            gh issue edit "$ISSUE" --add-label submission,gate-passed --remove-label gate-failed || \
+              gh issue edit "$ISSUE" --add-label submission,gate-passed
+          else
+            gh issue edit "$ISSUE" --add-label submission,gate-failed --remove-label gate-passed || \
+              gh issue edit "$ISSUE" --add-label submission,gate-failed
+          fi

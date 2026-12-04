@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "distortion",
+ "family": "saturation",
+ "ucs": "",
+ "title": "Saturation",
+ "pattern": "effects",
+ "description": "Warm, heavy distortion."
+}

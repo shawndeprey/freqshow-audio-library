@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Drive",
+  "description": "Warm distortion: thicker and heavier, then fierce. Drive is how hard it is pushed, Warmth how dark and round the distortion is.",
+  "tags": ["effect", "drive", "distortion", "saturation", "warm", "heavy"],
+  "library_id": "distortion/drive",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "drive",
+      "label": "Drive",
+      "default": 0.3,
+      "description": "How hard the sound is pushed: a little thickens, a lot growls."
+    },
+    {
+      "id": "warmth",
+      "label": "Warmth",
+      "default": 0.5,
+      "description": "Up: darker and rounder. Down: brighter and edgier."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "pre",
+      "type": "eq@1",
+      "set": {"mode": "high_shelf", "freq": 4000, "q": 0.7, "gain": {"param": "warmth", "to": [2, -6]}}
+    },
+    {
+      "id": "sat",
+      "type": "saturate@1",
+      "set": {
+        "type": "tanh",
+        "oversample": "4x",
+        "ceiling": "strict",
+        "drive": {
+          "param": "drive",
+          "points": [
+            [0, 0],
+            [0.3, 9],
+            [1, 30]
+          ]
+        }
+      }
+    },
+    {
+      "id": "post",
+      "type": "eq@1",
+      "set": {"mode": "high_shelf", "freq": 6000, "q": 0.7, "gain": {"param": "warmth", "to": [0, -6]}}
+    },
+    {
+      "id": "lo",
+      "type": "eq@1",
+      "set": {"mode": "low_shelf", "freq": 150, "q": 0.7, "gain": {"param": "warmth", "to": [0, 2.5]}}
+    },
+    {
+      "id": "trim_drive_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "drive",
+          "points": [
+            [0, -1.07],
+            [0.2, -4.64],
+            [0.4, -9.3],
+            [0.6, -13.21],
+            [0.8, -16.22],
+            [1, -18.16]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_warmth_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "warmth",
+          "points": [
+            [0, -1.35],
+            [0.2, -0.75],
+            [0.4, -0.23],
+            [0.6, 0.22],
+            [0.8, 0.6],
+            [1, 0.92]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "pre.in"],
+    ["pre.out", "sat.in"],
+    ["sat.out", "post.in"],
+    ["post.out", "lo.in"],
+    ["lo.out", "trim_drive_l.in"],
+    ["trim_drive_l.out", "trim_warmth_l.in"],
+    ["trim_warmth_l.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

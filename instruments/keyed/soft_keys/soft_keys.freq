@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Soft keys",
+  "description": "A warm, soft electric-piano-like key instrument. Plays any note; velocity sets the level; the note rings while held and fades in 0.35 s after release.",
+  "tags": ["instrument", "test", "demo"],
+  "library_id": "keyed/soft_keys",
+  "library_version": 1,
+  "max_release": 2,
+  "units": [
+    {"id": "note", "type": "notein@1"},
+    {"id": "body", "type": "triangle@1"},
+    {"id": "octave", "type": "mul@1", "set": {"b": 2}},
+    {"id": "shine", "type": "sine@1"},
+    {"id": "shine_vol", "type": "gain@1", "set": {"db": -14}},
+    {"id": "tone", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 2800, "q": 0.6}},
+    {"id": "env", "type": "adsr@1", "set": {"attack": 0.004, "decay": 0.9, "sustain": 0.3, "release": 0.35}},
+    {"id": "amp", "type": "mul@1"},
+    {"id": "vel", "type": "mul@1"},
+    {"id": "vol", "type": "gain@1", "set": {"db": -2.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["note.pitch", "body.freq"],
+    ["note.pitch", "octave.a"],
+    ["octave.out", "shine.freq"],
+    ["shine.out", "shine_vol.in"],
+    ["body.out", "tone.in"],
+    ["shine_vol.out", "tone.in"],
+    ["note.gate", "env.gate"],
+    ["tone.out", "amp.a"],
+    ["env.out", "amp.b"],
+    ["amp.out", "vel.a"],
+    ["note.velocity", "vel.b"],
+    ["vel.out", "vol.in"],
+    ["vol.out", "out.left"]
+  ],
+  "effects": [
+    {
+      "id": "finish",
+      "sound": {
+        "embed": {
+          "type": "synth",
+          "name": "Soft keys finish",
+          "description": "A light chorus for width, then a true-peak limiter at -1.5 dBTP.",
+          "units": [
+            {"id": "in", "type": "input@1"},
+            {"id": "wide", "type": "chorus@1", "set": {"rate": 0.4, "depth": 1.2, "delay": 9, "mix": 0.25}},
+            {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1.5, "release": 0.15}},
+            {"id": "out", "type": "output@1"}
+          ],
+          "wires": [
+            ["in.left", "wide.left"],
+            ["in.right", "wide.right"],
+            ["wide.left", "lim.left"],
+            ["wide.right", "lim.right"],
+            ["lim.left", "out.left"],
+            ["lim.right", "out.right"]
+          ]
+        }
+      }
+    }
+  ]
+}

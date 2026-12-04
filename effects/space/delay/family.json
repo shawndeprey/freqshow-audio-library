@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "space",
+ "family": "delay",
+ "ucs": "",
+ "title": "Echoes",
+ "pattern": "effects",
+ "description": "Repeats of a sound: canyon echoes and a quick slapback off a near wall."
+}

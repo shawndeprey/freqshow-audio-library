@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Slapback",
+  "description": "One quick bounce off a nearby wall, like a shout in an alley. Time is how far away the wall is, Level how loud the bounce is.",
+  "tags": ["effect", "echo", "slapback", "alley", "delay", "doubling"],
+  "library_id": "space/slapback",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "time",
+      "label": "Time",
+      "min": 0.03,
+      "max": 0.2,
+      "default": 0.09,
+      "curve": "exp",
+      "unit": "s",
+      "description": "How long the bounce takes to come back: further walls answer later."
+    },
+    {"id": "level", "label": "Level", "default": 0.45, "description": "How loud the bounce is."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_m0", "type": "mul@1"},
+    {"id": "fade_m1", "type": "mul@1"},
+    {
+      "id": "dl",
+      "type": "delay@1",
+      "set": {"max_time": 0.3, "mix": 1, "feedback": 0, "damp": 7000, "time": {"param": "time"}}
+    },
+    {
+      "id": "dr",
+      "type": "delay@1",
+      "set": {"max_time": 0.3, "mix": 1, "feedback": 0, "damp": 6000, "time": {"param": "time", "to": [0.036, 0.24]}}
+    },
+    {
+      "id": "wl",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, -60],
+            [0.2, -18],
+            [0.5, -9],
+            [1, -3]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wr",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, -60],
+            [0.2, -18],
+            [0.5, -9],
+            [1, -3]
+          ]
+        }
+      }
+    },
+    {"id": "ml", "type": "add@1"},
+    {"id": "mr", "type": "add@1"},
+    {
+      "id": "trim_level_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, 0.09],
+            [0.2, 0.01],
+            [0.4, -0.2],
+            [0.6, -0.61],
+            [0.8, -1.05],
+            [1, -1.71]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_level_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "level",
+          "points": [
+            [0, 0.09],
+            [0.2, 0.01],
+            [0.4, -0.2],
+            [0.6, -0.61],
+            [0.8, -1.05],
+            [1, -1.71]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_m0.a"],
+    ["fade_env.out", "fade_m0.b"],
+    ["in.right", "fade_m1.a"],
+    ["fade_env.out", "fade_m1.b"],
+    ["fade_m0.out", "dl.in"],
+    ["fade_m1.out", "dr.in"],
+    ["dl.out", "wl.in"],
+    ["dr.out", "wr.in"],
+    ["in.left", "ml.a"],
+    ["wl.out", "ml.b"],
+    ["in.right", "mr.a"],
+    ["wr.out", "mr.b"],
+    ["ml.out", "trim_level_l.in"],
+    ["mr.out", "trim_level_r.in"],
+    ["trim_level_l.out", "out.left"],
+    ["trim_level_r.out", "out.right"]
+  ]
+}

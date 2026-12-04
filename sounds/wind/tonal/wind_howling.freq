@@ -1,0 +1,723 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Wind (howling)",
+  "description": "A strong, gusty wind howling and whistling through gaps in doors, rocks or rigging. Endless, never repeats; the same sliders as Wind, set for a storm-edge day.",
+  "tags": ["wind", "ambience", "weather", "loop", "howl", "whistle"],
+  "library_id": "wind/wind_howling",
+  "library_version": 1,
+  "endless": true,
+  "seed": 9,
+  "params": [
+    {
+      "id": "strength",
+      "label": "Strength",
+      "default": 0.55,
+      "description": "Wind speed: 0 = light breeze, 1 = gale. Rising strength is louder, heavier (much more low roar), rougher and denser with rustle; smooth to automate from a weather system."
+    },
+    {
+      "id": "gustiness",
+      "label": "Gustiness",
+      "default": 0.65,
+      "description": "0 = steady flow, 1 = strong, irregular surges and lulls. Gusts open the top end, swell the roar, stir up the foliage, drift across the stereo image and drive the whistles."
+    },
+    {
+      "id": "whistle",
+      "label": "Whistle",
+      "default": 0.8,
+      "description": "0 = none, 1 = clear whistling and howling through gaps: breathy resonances whose pitch and level rise and fall with the gusts."
+    },
+    {
+      "id": "tone",
+      "label": "Tone",
+      "default": 0.4,
+      "description": "0 = dark and distant, 1 = bright and close (more foliage hiss, less low weight)."
+    },
+    {
+      "id": "surroundings",
+      "label": "Surroundings",
+      "default": 0.3,
+      "description": "0 = open ground (smooth air, almost no foliage), 1 = among trees (more leaf hiss and a fine rustle of leaf ticks and flutters that follows the gusts)."
+    },
+    {
+      "id": "width",
+      "label": "Width",
+      "max": 1.5,
+      "default": 1,
+      "description": "Stereo width: 0 = mono, 1 = natural, 1.5 = extra wide."
+    },
+    {
+      "id": "whistle_pitch",
+      "label": "Whistle pitch",
+      "min": 150,
+      "max": 1500,
+      "default": 420,
+      "unit": "Hz",
+      "description": "Centre pitch of the main whistle; it glides around this with the gusts.",
+      "advanced": true
+    }
+  ],
+  "units": [
+    {"id": "gust_raw", "type": "scale@1", "set": {"mul": {"param": "gustiness", "to": [0.032, 0.54]}}},
+    {"id": "gust_slow", "type": "wander@1", "set": {"rate": 0.047}},
+    {"id": "gust_mid", "type": "wander@1", "set": {"rate": 0.113}},
+    {"id": "gust_mid_w", "type": "scale@1", "set": {"mul": 1.25}},
+    {"id": "gust_fast", "type": "wander@1", "set": {"rate": 0.291}},
+    {"id": "gust_fast_w", "type": "scale@1", "set": {"mul": 0.625}},
+    {"id": "gust_sq", "type": "mul@1"},
+    {
+      "id": "gust_skew",
+      "type": "scale@1",
+      "set": {"mul": {"param": "gustiness", "to": [0, 0.9]}, "add": {"param": "gustiness", "to": [0, -0.2]}}
+    },
+    {"id": "air_common", "type": "noise@1", "set": {"color": "brown"}},
+    {"id": "air_common_hp", "type": "onepole@1", "set": {"mode": "highpass", "cutoff": 60}},
+    {"id": "air_common_k", "type": "scale@1", "set": {"mul": 1.7}},
+    {"id": "air_l", "type": "noise@1", "set": {"color": "pink"}},
+    {"id": "air_r", "type": "noise@1", "set": {"color": "pink"}},
+    {"id": "gust", "type": "clip@1", "set": {"lo": -1.2, "hi": 0.9}},
+    {
+      "id": "ev_dens",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "strength",
+          "points": [
+            [0, 0.96],
+            [0.45, 4.8],
+            [1, 16]
+          ]
+        },
+        "add": {
+          "param": "strength",
+          "points": [
+            [0, 1.2],
+            [0.45, 6],
+            [1, 20]
+          ]
+        }
+      }
+    },
+    {"id": "ev_dust_l", "type": "dust@1", "set": {"min_strength": 0.2}},
+    {
+      "id": "ev_prom_l",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "surroundings",
+          "points": [
+            [0, 0],
+            [0.55, 0],
+            [0.75, 0.8],
+            [1, 1.6]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ev_burst_l",
+      "type": "burst@1",
+      "set": {
+        "count": {
+          "param": "strength",
+          "points": [
+            [0, 2],
+            [0.45, 3],
+            [1, 4]
+          ]
+        },
+        "duration": 0.15,
+        "curve": 0.7,
+        "min_strength": 0.2
+      }
+    },
+    {"id": "ev_env_l", "type": "decay@1", "set": {"time": 0.08, "attack": 0.006}},
+    {"id": "ev_hp_l", "type": "svf@1", "set": {"mode": "bandpass", "cutoff": 3500, "q": 0.7}},
+    {"id": "ev_l", "type": "mul@1"},
+    {"id": "ev_dust_r", "type": "dust@1", "set": {"min_strength": 0.2}},
+    {
+      "id": "ev_prom_r",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "surroundings",
+          "points": [
+            [0, 0],
+            [0.55, 0],
+            [0.75, 0.8],
+            [1, 1.6]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ev_burst_r",
+      "type": "burst@1",
+      "set": {
+        "count": {
+          "param": "strength",
+          "points": [
+            [0, 2],
+            [0.45, 3],
+            [1, 4]
+          ]
+        },
+        "duration": 0.15,
+        "curve": 0.7,
+        "min_strength": 0.2
+      }
+    },
+    {"id": "ev_env_r", "type": "decay@1", "set": {"time": 0.08, "attack": 0.006}},
+    {"id": "ev_hp_r", "type": "svf@1", "set": {"mode": "bandpass", "cutoff": 3500, "q": 0.7}},
+    {"id": "ev_r", "type": "mul@1"},
+    {"id": "ev_cross_l", "type": "scale@1", "set": {"mul": 0.35}},
+    {"id": "ev_cross_r", "type": "scale@1", "set": {"mul": 0.35}},
+    {"id": "turb", "type": "wander@1", "set": {"rate": 2.3}},
+    {
+      "id": "turb_amt",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "strength",
+          "points": [
+            [0, 0.18],
+            [0.2, 0.12],
+            [0.45, 0.08],
+            [0.7, 0.2],
+            [1, 0.4]
+          ]
+        }
+      }
+    },
+    {"id": "drift", "type": "wander@1", "set": {"rate": 0.071}},
+    {
+      "id": "roar_db",
+      "type": "scale@1",
+      "set": {
+        "mul": 7,
+        "add": {
+          "param": "strength",
+          "points": [
+            [0, -49.6],
+            [0.1, -43.1],
+            [0.2, -38.5],
+            [0.3, -35],
+            [0.45, -30.7],
+            [0.6, -26.5],
+            [0.8, -19.5],
+            [1, -11]
+          ]
+        }
+      }
+    },
+    {
+      "id": "roar_amp",
+      "type": "gain@1",
+      "set": {
+        "in": {
+          "param": "tone",
+          "points": [
+            [0, 1.585],
+            [0.5, 1],
+            [1, 0.631]
+          ]
+        }
+      }
+    },
+    {"id": "roar_own_s", "type": "scale@1", "set": {"mul": 0.25}},
+    {
+      "id": "roar_bp_l",
+      "type": "svf@1",
+      "set": {
+        "mode": "bandpass",
+        "q": {
+          "param": "strength",
+          "points": [
+            [0, 0.6],
+            [0.45, 0.6],
+            [1, 0.8]
+          ]
+        },
+        "cutoff": {
+          "param": "strength",
+          "points": [
+            [0, 170],
+            [0.45, 161],
+            [1, 190]
+          ]
+        }
+      }
+    },
+    {"id": "roar_l", "type": "mul@1"},
+    {
+      "id": "roar_bp_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "bandpass",
+        "q": {
+          "param": "strength",
+          "points": [
+            [0, 0.6],
+            [0.45, 0.6],
+            [1, 0.8]
+          ]
+        },
+        "cutoff": {
+          "param": "strength",
+          "points": [
+            [0, 170],
+            [0.45, 161],
+            [1, 190]
+          ]
+        }
+      }
+    },
+    {"id": "roar_r", "type": "mul@1"},
+    {
+      "id": "body_db",
+      "type": "scale@1",
+      "set": {
+        "mul": 10,
+        "add": {
+          "param": "strength",
+          "points": [
+            [0, -27.6],
+            [0.1, -23.1],
+            [0.2, -20.5],
+            [0.3, -19],
+            [0.45, -17.7],
+            [0.6, -17],
+            [0.8, -16.3],
+            [1, -15.7]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body_amp",
+      "type": "gain@1",
+      "set": {
+        "in": {
+          "param": "whistle",
+          "points": [
+            [0, 1],
+            [0.15, 0.95],
+            [1, 0.35]
+          ]
+        }
+      }
+    },
+    {
+      "id": "body_cut",
+      "type": "scale@1",
+      "set": {
+        "mul": {"param": "strength", "to": [700, 1800], "curve": "exp"},
+        "add": {"param": "strength", "to": [1900, 3000], "curve": "exp"}
+      }
+    },
+    {"id": "body_tone", "type": "constant@1", "set": {"value": {"param": "tone", "to": [-0.5, 0.3]}}},
+    {"id": "body_hp_l", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 320, "q": 0.7}},
+    {"id": "body_lp_l", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.75}},
+    {"id": "body_l", "type": "mul@1"},
+    {"id": "body_hp_r", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 320, "q": 0.7}},
+    {"id": "body_lp_r", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.75}},
+    {"id": "body_r", "type": "mul@1"},
+    {
+      "id": "hiss_db",
+      "type": "scale@1",
+      "set": {
+        "mul": 14,
+        "add": {
+          "param": "strength",
+          "points": [
+            [0, -12.5],
+            [0.1, -11],
+            [0.2, -9.8],
+            [0.3, -10],
+            [0.45, -10.7],
+            [0.6, -11],
+            [0.8, -10.5],
+            [1, -8.5]
+          ]
+        }
+      }
+    },
+    {
+      "id": "hiss_amp",
+      "type": "gain@1",
+      "set": {
+        "in": {
+          "param": "tone",
+          "points": [
+            [0, 0.251],
+            [0.25, 0.355],
+            [0.5, 0.5],
+            [0.75, 0.708],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {"id": "hiss_own", "type": "wander@1", "set": {"rate": 0.13}},
+    {"id": "hiss_own_s", "type": "scale@1", "set": {"mul": 0.15}},
+    {
+      "id": "foliage",
+      "type": "constant@1",
+      "set": {"value": {"param": "surroundings", "to": [-0.9285714, -0.071428575]}}
+    },
+    {
+      "id": "hiss_duck",
+      "type": "constant@1",
+      "set": {
+        "value": {
+          "param": "whistle",
+          "points": [
+            [0, 0],
+            [0.15, -0.1071],
+            [1, -1.8571]
+          ]
+        }
+      }
+    },
+    {
+      "id": "hiss_bp_l",
+      "type": "svf@1",
+      "set": {
+        "mode": "bandpass",
+        "q": 0.55,
+        "cutoff": {
+          "param": "strength",
+          "points": [
+            [0, 4200],
+            [0.45, 4300],
+            [0.75, 4600],
+            [1, 5000]
+          ]
+        }
+      }
+    },
+    {"id": "hiss_l", "type": "mul@1"},
+    {
+      "id": "hiss_bp_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "bandpass",
+        "q": 0.55,
+        "cutoff": {
+          "param": "strength",
+          "points": [
+            [0, 4200],
+            [0.45, 4300],
+            [0.75, 4600],
+            [1, 5000]
+          ]
+        }
+      }
+    },
+    {"id": "hiss_r", "type": "mul@1"},
+    {"id": "wh_wobble", "type": "wander@1", "set": {"rate": 0.4}},
+    {
+      "id": "wh_air",
+      "type": "onepole@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": {
+          "param": "whistle_pitch",
+          "points": [
+            [150, 300],
+            [1500, 3000]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wh_air_g",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "whistle_pitch",
+          "points": [
+            [150, -9.5],
+            [220, -6.5],
+            [300, -4.5],
+            [480, 0],
+            [700, 3.3],
+            [1000, 6.5],
+            [1500, 9.5]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wh_size",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "whistle_pitch",
+          "points": [
+            [150, -0.96],
+            [175, -0.82286],
+            [200, -0.72],
+            [240, -0.6],
+            [300, -0.48],
+            [370, -0.38919],
+            [480, -0.3],
+            [600, -0.24],
+            [760, -0.18947],
+            [1000, -0.144],
+            [1250, -0.1152],
+            [1500, -0.096]
+          ]
+        },
+        "add": {
+          "param": "whistle_pitch",
+          "points": [
+            [150, 3.2],
+            [175, 2.74286],
+            [200, 2.4],
+            [240, 2],
+            [300, 1.6],
+            [370, 1.2973],
+            [480, 1],
+            [600, 0.8],
+            [760, 0.63158],
+            [1000, 0.48],
+            [1250, 0.384],
+            [1500, 0.32]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wh1_gate",
+      "type": "map@1",
+      "set": {
+        "in_lo": {
+          "param": "whistle",
+          "points": [
+            [0, 0.3],
+            [1, -1.6]
+          ]
+        },
+        "in_hi": {
+          "param": "strength",
+          "points": [
+            [0, 1.3],
+            [1, 0.9]
+          ]
+        },
+        "out_lo": 0,
+        "out_hi": {
+          "param": "whistle",
+          "points": [
+            [0, 0],
+            [0.25, 0.07071],
+            [0.5, 0.1],
+            [0.75, 0.12247],
+            [1, 0.14142]
+          ]
+        }
+      }
+    },
+    {"id": "wh1_level", "type": "mul@1"},
+    {"id": "wh1_exc", "type": "mul@1"},
+    {
+      "id": "wh1",
+      "type": "modal@1",
+      "set": {
+        "modes": [
+          [480, 0.04582, 1],
+          [960, 0.04582, 0.5]
+        ],
+        "size_decay": 1
+      }
+    },
+    {
+      "id": "wh3_gate",
+      "type": "map@1",
+      "set": {
+        "in_lo": {
+          "param": "whistle",
+          "points": [
+            [0, 0.65],
+            [1, -1.25]
+          ]
+        },
+        "in_hi": {
+          "param": "strength",
+          "points": [
+            [0, 1.65],
+            [1, 1.25]
+          ]
+        },
+        "out_lo": 0,
+        "out_hi": {
+          "param": "whistle",
+          "points": [
+            [0, 0],
+            [0.25, 0.06124],
+            [0.5, 0.0866],
+            [0.75, 0.10607],
+            [1, 0.12247]
+          ]
+        }
+      }
+    },
+    {"id": "wh3_level", "type": "mul@1"},
+    {"id": "wh3_exc", "type": "mul@1"},
+    {
+      "id": "wh3",
+      "type": "modal@1",
+      "set": {
+        "modes": [
+          [686.4, 0.02243, 1]
+        ],
+        "size_decay": 1
+      }
+    },
+    {"id": "drift_l", "type": "scale@1", "set": {"mul": {"param": "gustiness", "to": [0.0471, 0.2023]}, "add": 1}},
+    {"id": "mix_l", "type": "mul@1"},
+    {"id": "drift_r", "type": "scale@1", "set": {"mul": {"param": "gustiness", "to": [-0.0471, -0.2023]}, "add": 1}},
+    {"id": "mix_r", "type": "mul@1"},
+    {"id": "stereo", "type": "width@1", "set": {"width": {"param": "width"}}},
+    {"id": "start", "type": "start@1"},
+    {"id": "fade", "type": "adsr@1", "set": {"attack": 0.3, "decay": 0.001, "sustain": 1, "release": 1.5}},
+    {"id": "fade_l", "type": "mul@1"},
+    {"id": "fade_r", "type": "mul@1"},
+    {"id": "limit", "type": "limiter@1", "set": {"ceiling": -1.6, "release": 0.15, "true_peak": "off"}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["gust_slow.out", "gust_raw.in"],
+    ["gust_mid.out", "gust_mid_w.in"],
+    ["gust_mid_w.out", "gust_raw.in"],
+    ["gust_fast.out", "gust_fast_w.in"],
+    ["gust_fast_w.out", "gust_raw.in"],
+    ["gust_raw.out", "gust_sq.a"],
+    ["gust_raw.out", "gust_sq.b"],
+    ["gust_sq.out", "gust_skew.in"],
+    ["gust_raw.out", "gust.in"],
+    ["gust_skew.out", "gust.in"],
+    ["air_common.out", "air_common_hp.in"],
+    ["air_common_hp.out", "air_common_k.in"],
+    ["gust.out", "ev_dens.in"],
+    ["turb.out", "ev_dens.in"],
+    ["ev_dens.out", "ev_dust_l.density"],
+    ["ev_dust_l.out", "ev_prom_l.in"],
+    ["ev_prom_l.out", "ev_burst_l.trigger"],
+    ["ev_burst_l.out", "ev_env_l.trigger"],
+    ["air_l.out", "ev_hp_l.in"],
+    ["ev_hp_l.out", "ev_l.a"],
+    ["ev_env_l.out", "ev_l.b"],
+    ["ev_dens.out", "ev_dust_r.density"],
+    ["ev_dust_r.out", "ev_prom_r.in"],
+    ["ev_prom_r.out", "ev_burst_r.trigger"],
+    ["ev_burst_r.out", "ev_env_r.trigger"],
+    ["air_r.out", "ev_hp_r.in"],
+    ["ev_hp_r.out", "ev_r.a"],
+    ["ev_env_r.out", "ev_r.b"],
+    ["ev_env_r.out", "ev_cross_l.in"],
+    ["ev_cross_l.out", "ev_l.b"],
+    ["ev_env_l.out", "ev_cross_r.in"],
+    ["ev_cross_r.out", "ev_r.b"],
+    ["turb.out", "turb_amt.in"],
+    ["gust.out", "roar_db.in"],
+    ["turb_amt.out", "roar_db.in"],
+    ["roar_db.out", "roar_amp.db"],
+    ["drift.out", "roar_own_s.in"],
+    ["roar_own_s.out", "roar_db.in"],
+    ["air_common_hp.out", "roar_bp_l.in"],
+    ["air_l.out", "roar_bp_l.in"],
+    ["roar_bp_l.out", "roar_l.a"],
+    ["roar_amp.out", "roar_l.b"],
+    ["air_common_hp.out", "roar_bp_r.in"],
+    ["air_r.out", "roar_bp_r.in"],
+    ["roar_bp_r.out", "roar_r.a"],
+    ["roar_amp.out", "roar_r.b"],
+    ["gust.out", "body_db.in"],
+    ["turb_amt.out", "body_db.in"],
+    ["body_db.out", "body_amp.db"],
+    ["gust.out", "body_cut.in"],
+    ["body_tone.out", "body_cut.in"],
+    ["air_common_k.out", "body_hp_l.in"],
+    ["air_l.out", "body_hp_l.in"],
+    ["ev_l.out", "body_hp_l.in"],
+    ["body_cut.out", "body_lp_l.cutoff"],
+    ["body_hp_l.out", "body_lp_l.in"],
+    ["body_lp_l.out", "body_l.a"],
+    ["body_amp.out", "body_l.b"],
+    ["air_common_k.out", "body_hp_r.in"],
+    ["air_r.out", "body_hp_r.in"],
+    ["ev_r.out", "body_hp_r.in"],
+    ["body_cut.out", "body_lp_r.cutoff"],
+    ["body_hp_r.out", "body_lp_r.in"],
+    ["body_lp_r.out", "body_r.a"],
+    ["body_amp.out", "body_r.b"],
+    ["gust.out", "hiss_db.in"],
+    ["turb_amt.out", "hiss_db.in"],
+    ["hiss_db.out", "hiss_amp.db"],
+    ["hiss_own.out", "hiss_own_s.in"],
+    ["hiss_own_s.out", "hiss_db.in"],
+    ["foliage.out", "hiss_db.in"],
+    ["hiss_duck.out", "hiss_db.in"],
+    ["air_common_k.out", "hiss_bp_l.in"],
+    ["air_l.out", "hiss_bp_l.in"],
+    ["ev_l.out", "hiss_bp_l.in"],
+    ["hiss_bp_l.out", "hiss_l.a"],
+    ["hiss_amp.out", "hiss_l.b"],
+    ["air_common_k.out", "hiss_bp_r.in"],
+    ["air_r.out", "hiss_bp_r.in"],
+    ["ev_r.out", "hiss_bp_r.in"],
+    ["hiss_bp_r.out", "hiss_r.a"],
+    ["hiss_amp.out", "hiss_r.b"],
+    ["air_common_hp.out", "wh_air.in"],
+    ["wh_air.out", "wh_air_g.in"],
+    ["gust.out", "wh_size.in"],
+    ["wh_wobble.out", "wh_size.in"],
+    ["gust.out", "wh1_gate.in"],
+    ["wh_wobble.out", "wh1_gate.in"],
+    ["hiss_own_s.out", "wh1_gate.in"],
+    ["wh1_gate.out", "wh1_level.a"],
+    ["wh1_gate.out", "wh1_level.b"],
+    ["wh_air_g.out", "wh1_exc.a"],
+    ["wh1_level.out", "wh1_exc.b"],
+    ["wh1_exc.out", "wh1.in"],
+    ["wh_size.out", "wh1.size"],
+    ["gust.out", "wh3_gate.in"],
+    ["wh_wobble.out", "wh3_gate.in"],
+    ["hiss_own_s.out", "wh3_gate.in"],
+    ["wh3_gate.out", "wh3_level.a"],
+    ["wh3_gate.out", "wh3_level.b"],
+    ["wh_air_g.out", "wh3_exc.a"],
+    ["wh3_level.out", "wh3_exc.b"],
+    ["wh3_exc.out", "wh3.in"],
+    ["wh_size.out", "wh3.size"],
+    ["drift.out", "drift_l.in"],
+    ["roar_l.out", "mix_l.a"],
+    ["body_l.out", "mix_l.a"],
+    ["hiss_l.out", "mix_l.a"],
+    ["wh1.out", "mix_l.a"],
+    ["wh3.out", "mix_l.a"],
+    ["drift_l.out", "mix_l.b"],
+    ["drift.out", "drift_r.in"],
+    ["roar_r.out", "mix_r.a"],
+    ["body_r.out", "mix_r.a"],
+    ["hiss_r.out", "mix_r.a"],
+    ["wh1.out", "mix_r.a"],
+    ["wh3.out", "mix_r.a"],
+    ["drift_r.out", "mix_r.b"],
+    ["mix_l.out", "stereo.left"],
+    ["mix_r.out", "stereo.right"],
+    ["start.gate", "fade.gate"],
+    ["stereo.left", "fade_l.a"],
+    ["stereo.right", "fade_r.a"],
+    ["fade.out", "fade_l.b"],
+    ["fade.out", "fade_r.b"],
+    ["fade_l.out", "limit.left"],
+    ["fade_r.out", "limit.right"],
+    ["limit.left", "out.left"],
+    ["limit.right", "out.right"],
+    ["start.gate", "ev_dust_l.gate"],
+    ["start.gate", "ev_dust_r.gate"]
+  ]
+}
