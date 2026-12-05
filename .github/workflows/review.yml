@@ -1,8 +1,9 @@
 name: Review
 # docs/library.md 12.3 (FreqShow repository): a maintainer's `/approve [kind/category/family] [name]` or
 # `/reject <reason>` comment on an open submission issue. Anyone else's command is ignored (the job is skipped).
-# `gate` places the Sound with a read-only token (the engine runs on the recipe there); `apply` copies only the
-# library files `gate` produced, regenerates the manifest, commits "Add <path> (#N)" to master and closes the issue.
+# `gate` (Windows) places the Sound with a read-only token (the engine, the prebuilt CLI of the `cli` release, runs
+# on the recipe there); `apply` copies only the library files `gate` produced, regenerates the manifest, commits
+# "Add <path> (#N)" to master and closes the issue.
 # A push that changes .github/ runs a dry run of /approve on a sample submission (nothing is pushed).
 on:
   issue_comment:
@@ -23,7 +24,10 @@ jobs:
        contains(github.event.issue.body, '<!-- freqshow-submission v1 -->') &&
        (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject')) &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: read
     outputs:
@@ -39,40 +43,40 @@ jobs:
           BODY: ${{ github.event.issue.body }}
           COMMENT: ${{ github.event.comment.body }}
         run: |
-          mkdir -p "$RUNNER_TEMP/out"
+          T="$(cygpath -m "$RUNNER_TEMP")"
+          echo "T=$T" >> "$GITHUB_ENV"
+          mkdir -p "$T/out"
           if [ "${{ github.event_name }}" = "push" ]; then
-            python3 -I lib/.github/scripts/submission.py sample --library lib --out "$RUNNER_TEMP/body.md"
-            printf '/approve' > "$RUNNER_TEMP/comment.md"
+            python -X utf8 -I lib/.github/scripts/submission.py sample --library lib --out "$T/body.md"
+            printf '/approve' > "$T/comment.md"
           else
-            printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
-            printf '%s' "$COMMENT" > "$RUNNER_TEMP/comment.md"
+            python -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['BODY'])" "$T/body.md"
+            python -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['COMMENT'])" "$T/comment.md"
           fi
-          python3 -I lib/.github/scripts/submission.py command --comment "$RUNNER_TEMP/comment.md" > "$RUNNER_TEMP/out/command.json"
-          cat "$RUNNER_TEMP/out/command.json"
-          python3 -I - "$RUNNER_TEMP/out/command.json" >> "$GITHUB_OUTPUT" <<'PY'
-          import json, sys
-          c = json.load(open(sys.argv[1]))
-          print("command=%s" % (c["command"] or ""))
-          print("path=%s" % (c["path"] or ""))
-          print("name=%s" % (c["name"] or ""))
+          python -X utf8 -I lib/.github/scripts/submission.py command --comment "$T/comment.md" > "$T/out/command.json"
+          cat "$T/out/command.json"
+          python -X utf8 -I - "$T/out/command.json" <<'PY'
+          import json, os, sys
+          c = json.load(open(sys.argv[1], encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
+              f.write("command=%s\npath=%s\nname=%s\n" % (c["command"] or "", c["path"] or "", c["name"] or ""))
           PY
-      - name: Build the FreqShow CLI
+      - name: The FreqShow CLI (the cli release)
         id: cli
         if: steps.cmd.outputs.command == 'approve'
-        uses: ./lib/.github/actions/build-cli
-        with:
-          token: ${{ secrets.FREQSHOW_SOURCE_TOKEN }}
+        continue-on-error: true
+        uses: ./lib/.github/actions/fetch-cli
       - name: Place, gate and regenerate
         if: steps.cmd.outputs.command == 'approve'
         env:
           TPATH: ${{ steps.cmd.outputs.path }}
           TNAME: ${{ steps.cmd.outputs.name }}
         run: |
-          args=(approve --body "$RUNNER_TEMP/body.md" --library lib --out "$RUNNER_TEMP/out" --path "$TPATH" --name "$TNAME")
-          if [ "${{ steps.cli.outputs.status }}" = "built" ]; then
-            args+=(--exe "${{ steps.cli.outputs.exe }}" --fs fs)
+          args=(approve --body "$T/body.md" --library lib --out "$T/out" --path "$TPATH" --name "$TNAME")
+          if [ "${{ steps.cli.outcome }}" = "success" ]; then
+            args+=(--exe "${{ steps.cli.outputs.exe }}")
           fi
-          python3 -I lib/.github/scripts/ci.py "${args[@]}"
+          python -X utf8 -I lib/.github/scripts/ci.py "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: review

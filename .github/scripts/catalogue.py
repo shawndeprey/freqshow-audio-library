@@ -95,7 +95,7 @@ def project_of(lib):
 def cli_info(exe, path, root):
     args = [exe, "info", path, "--json"] + (["--root", root] if root else [])
     try:
-        r = subprocess.run(args, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.TimeoutExpired):
         return None
     out = r.stdout

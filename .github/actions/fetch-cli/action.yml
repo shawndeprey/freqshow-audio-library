@@ -1,0 +1,32 @@
+name: Fetch the FreqShow CLI
+description: >
+  Downloads the prebuilt Windows FreqShow CLI (freqshow-cli-windows.zip, the asset of this repository's `cli`
+  release, written by the FreqShow packager and uploaded by the owner), expands it and puts freqshow.exe on PATH.
+  Runs on a Windows runner. No token. When the asset is missing or the program does not start, the step fails with
+  the reason: callers set continue-on-error and read the step's outcome (success means the CLI is ready).
+outputs:
+  exe:
+    description: path of freqshow.exe ("/"-separated)
+    value: ${{ steps.get.outputs.exe }}
+runs:
+  using: composite
+  steps:
+    - id: get
+      shell: bash
+      run: |
+        url="https://github.com/shawndeprey/freqshow-audio-library/releases/download/cli/freqshow-cli-windows.zip"
+        dir="$(cygpath -m "$RUNNER_TEMP")/freqshow-cli"
+        rm -rf "$dir" "$dir.zip"
+        mkdir -p "$dir"
+        if ! curl -sSfL --retry 3 -o "$dir.zip" "$url"; then
+          echo "::error title=FreqShow CLI missing::upload freqshow-cli-windows.zip to the \`cli\` release ($url). The library gate and the preview are unavailable until then."
+          exit 1
+        fi
+        python -I -m zipfile -e "$dir.zip" "$dir"
+        if ! "$dir/freqshow.exe" units > /dev/null 2>&1; then
+          echo "::error title=FreqShow CLI broken::freqshow.exe from freqshow-cli-windows.zip does not start; upload freqshow-cli-windows.zip to the \`cli\` release again from a fresh package run."
+          exit 1
+        fi
+        cygpath -w "$dir" >> "$GITHUB_PATH"
+        echo "exe=$dir/freqshow.exe" >> "$GITHUB_OUTPUT"
+        echo "FreqShow CLI ready: $(cat "$dir/VERSION.json" 2>/dev/null | tr -d '\r\n')"

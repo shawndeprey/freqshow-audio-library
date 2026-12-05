@@ -233,7 +233,7 @@ def main():
         # the comment
         res, _, _ = S.evaluate(body(sub_of(name="wind_calm"), good), lib)
         md = S.comment_markdown(res, None, "failed", None)
-        check(md.startswith("**PASS**") and "Preview unavailable" in md and "did not build" in md, "pass comment without CLI")
+        check(md.startswith("**PASS**") and "Preview unavailable" in md and "Library gate: unavailable" in md, "pass comment without CLI")
         gate = {"sounds": [{"fail": [{"rule": "L2", "message": "too loud"}], "warn": []}]}
         md = S.comment_markdown(res, gate, "full", "https://example.invalid/p.mp3")
         check(md.startswith("**Gate failed") and "`L2` too loud" in md and "p.mp3" in md, "CLI failure in the comment")

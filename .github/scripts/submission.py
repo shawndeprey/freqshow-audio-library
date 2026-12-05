@@ -342,7 +342,8 @@ def place(lib, target, sound, exe=None):
     with open(fp, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(with_library_keys(sound, target["id"]), indent=2, ensure_ascii=False) + "\n")
     if exe:
-        r = subprocess.run([exe, "format", fp, "-o", fp], capture_output=True, text=True, timeout=120)
+        r = subprocess.run([exe, "format", fp, "-o", fp], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120)
         if r.returncode != 0:
             raise RuntimeError("freqshow format failed: %s" % (r.stdout + r.stderr).strip()[-500:])
     return fp
@@ -368,7 +369,7 @@ def evaluate(body, lib, path=None, name=None):
 
 
 def comment_markdown(res, cli=None, cli_status=None, preview=None):
-    """cli: the `freqshow library-gate --json` report; cli_status: full, fast, failed (no CLI build) or None."""
+    """cli: the `freqshow library-gate --json` report; cli_status: full, fast, failed (no CLI on the runner) or None."""
     cli_fails, warns = [], []
     for s in (cli or {}).get("sounds", []):
         cli_fails += s.get("fail", [])
@@ -393,7 +394,7 @@ def comment_markdown(res, cli=None, cli_status=None, preview=None):
             lines.append("Warnings: " + "; ".join("`%s` %s" % (w.get("rule"), w.get("message")) for w in warns[:8]))
         lines.append("")
     elif res.get("pass"):
-        lines.append("Library gate: not run (the FreqShow CLI did not build on the runner).")
+        lines.append("Library gate: unavailable (the FreqShow CLI could not be downloaded to the runner).")
         lines.append("")
     if preview:
         lines.append("Preview (the first 10 seconds, the engine's render of the exact file): %s" % preview)
