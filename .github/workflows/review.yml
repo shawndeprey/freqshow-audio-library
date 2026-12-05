@@ -1,7 +1,7 @@
 name: Review
 # docs/library.md 12.3 (FreqShow repository): a maintainer's `/approve [kind/category/family] [name]` or
 # `/reject <reason>` comment on an open submission issue. Anyone else's command is ignored (the job is skipped).
-# `gate` (Windows) places the Sound with a read-only token (the engine, the prebuilt CLI of the `cli` release, runs
+# `gate` (Windows) places the Sound with a read-only token (the engine, the prebuilt CLI of freqshow-models' `cli` release, runs
 # on the recipe there); `apply` copies only the library files `gate` produced, regenerates the manifest, commits
 # "Add <path> (#N)" to master and closes the issue.
 # A push that changes .github/ runs a dry run of /approve on a sample submission (nothing is pushed).

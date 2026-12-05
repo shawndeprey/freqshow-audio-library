@@ -1,6 +1,6 @@
 name: Fetch the FreqShow CLI
 description: >
-  Downloads the prebuilt Windows FreqShow CLI (freqshow-cli-windows.zip, the asset of this repository's `cli`
+  Downloads the prebuilt Windows FreqShow CLI (freqshow-cli-windows.zip, the asset of the `freqshow-models` repository's `cli`
   release, written by the FreqShow packager and uploaded by the owner), expands it and puts freqshow.exe on PATH.
   Runs on a Windows runner. No token. When the asset is missing or the program does not start, the step fails with
   the reason: callers set continue-on-error and read the step's outcome (success means the CLI is ready).
@@ -14,7 +14,7 @@ runs:
     - id: get
       shell: bash
       run: |
-        url="https://github.com/shawndeprey/freqshow-audio-library/releases/download/cli/freqshow-cli-windows.zip"
+        url="https://github.com/shawndeprey/freqshow-models/releases/download/cli/freqshow-cli-windows.zip"
         dir="$(cygpath -m "$RUNNER_TEMP")/freqshow-cli"
         rm -rf "$dir" "$dir.zip"
         mkdir -p "$dir"

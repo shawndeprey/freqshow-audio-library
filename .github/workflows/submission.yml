@@ -2,7 +2,7 @@ name: Submission
 # docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated, rendered and answered.
 # Two jobs: `check` (Windows) reads the untrusted recipe and runs the engine with a read-only token; `report` only
 # reads the JSON and the preview that `check` produced and holds the write permissions (comment, labels, the previews
-# release). The engine is the prebuilt Windows CLI of the `cli` release (.github/actions/fetch-cli); it is never
+# release). The engine is the prebuilt Windows CLI of freqshow-models' `cli` release (.github/actions/fetch-cli); it is never
 # built here. A push that changes .github/ runs the same path on a sample submission (no issue: the comment goes to
 # the job summary and the preview is uploaded as ci-sample.mp3).
 on:

@@ -10,7 +10,7 @@
       catalogue and manifest regenerated, and with the CLI the full library gate runs on it; the changed files
       are copied to OUT/files/ for the job that commits.
 
-The CLI is the prebuilt Windows freqshow.exe of the library repository's `cli` release (FreqShow docs/library.md
+The CLI is the prebuilt Windows freqshow.exe of the `freqshow-models` repository's `cli` release (FreqShow docs/library.md
 12.3). The full gate runs on every Sound (cli_status "full"). Two things of the FreqShow repository are not public
 and do not come with it: the pattern pages (F5 is a warning) and the carrier an effect's seed-1 render plays over,
 so for an effect that render's K1 "render failed" is dropped and L3 is a warning; its `check` (K1), V1, V2 and
