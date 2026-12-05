@@ -165,6 +165,9 @@ def parse_body(body):
     b = blocks(body)
     if "json submission" not in b:
         raise Fail("S2", "no `json submission` block")
+    # checked before parsing: whether json.loads raises RecursionError depends on the platform's C stack limit
+    if nesting(b["json submission"].encode("utf-8")) > MAX_DEPTH:
+        raise Fail("S2", "the `json submission` block is nested too deeply")
     try:
         sub = json.loads(b["json submission"])
     except ValueError as e:
