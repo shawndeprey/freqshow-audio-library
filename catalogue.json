@@ -1587,7 +1587,7 @@
   },
   {
    "id": "metal/anvil_hit",
-   "version": 1,
+   "version": 2,
    "path": "sounds/metal/impact/anvil_hit.freq",
    "res_path": "res://addons/freqshow/library/sounds/metal/impact/anvil_hit.freq",
    "kind": "sounds",
@@ -1600,20 +1600,68 @@
     "anvil",
     "smithing"
    ],
-   "type": "layered",
+   "type": "synth",
    "role": "plain",
    "endless": false,
    "length_s": 2.0947,
    "variation": true,
-   "sliders": [],
+   "sliders": [
+    {
+     "id": "size",
+     "label": "Size",
+     "description": "What is struck: a small blade or bar (left), an anvil (middle), a large plate (right). Changes the object's resonances, weight and ring length.",
+     "kind": "range",
+     "min": 0,
+     "max": 1,
+     "default": 0.42
+    },
+    {
+     "id": "hardness",
+     "label": "Hardness",
+     "description": "What it is struck with: a soft mallet, dull thud (left) to a hard steel hammer, sharp bright crack (right).",
+     "kind": "range",
+     "min": 0,
+     "max": 1,
+     "default": 0.85
+    },
+    {
+     "id": "ring",
+     "label": "Ring",
+     "description": "How freely it rings: held or muted clank (left), normal strike (middle), long free ring (right).",
+     "kind": "range",
+     "min": 0,
+     "max": 1,
+     "default": 0.7
+    },
+    {
+     "id": "position",
+     "label": "Hit position",
+     "description": "Where it is struck: near the edge (left) to the centre (right). Strikes on a resonance's node silence it, so the mix of tones changes.",
+     "kind": "range",
+     "min": 0,
+     "max": 1,
+     "default": 0.5
+    },
+    {
+     "id": "tune",
+     "label": "Tune",
+     "description": "Transposes every resonance in semitones without changing the strike.",
+     "kind": "range",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st",
+     "advanced": true
+    }
+   ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 57887,
-    "file_bytes": 33101
+    "instance_bytes": 52447,
+    "file_bytes": 23369
    },
    "pattern": "struck-resonant-object",
    "links": [],
-   "content_hash": "8e4527f6921c6455"
+   "content_hash": "1a6b1d8164956ae7"
   },
   {
    "id": "metal/anvil_ringing",
@@ -1883,7 +1931,7 @@
   },
   {
    "id": "wind/wind_whistling_ruins",
-   "version": 1,
+   "version": 2,
    "path": "sounds/wind/tonal/wind_whistling_ruins.freq",
    "res_path": "res://addons/freqshow/library/sounds/wind/tonal/wind_whistling_ruins.freq",
    "kind": "sounds",
@@ -1899,7 +1947,7 @@
     "eerie",
     "loop"
    ],
-   "type": "layered",
+   "type": "synth",
    "role": "plain",
    "endless": true,
    "length_s": null,
@@ -1973,12 +2021,12 @@
    ],
    "cost": {
     "core_percent": null,
-    "instance_bytes": 110597,
-    "file_bytes": 31084
+    "instance_bytes": 102068,
+    "file_bytes": 19454
    },
    "pattern": "modulated-noise-texture",
    "links": [],
-   "content_hash": "e29a4215d88fced9"
+   "content_hash": "ebff8e139548c8bf"
   },
   {
    "id": "wind/wind_breeze",
