@@ -10,12 +10,18 @@
       the same gates, then the Sound is placed in DIR itself (JSON with two-space indent, not the engine's
       canonical form) and manifest.json is regenerated.
   submission.py sample  --library DIR --out BODY.md
-      a valid body (the library's Wind as sounds/wind/general/wind_sample.freq) for the Actions' push-time test.
+      a valid body (the library's Wind as sounds/wind/general/wind_sample.freq; without Wind, the first Synth Sound
+      of the tree) for the Actions' push-time test.
   submission.py command --comment COMMENT.md
-      parse a review comment: {"command": "approve"|"reject"|null, "path", "name", "reason"}.
+      parse a review comment: {"command": "approve"|"reject"|"unknown"|null, "path", "name", "reason"}; the command
+      word in any case; "unknown" for a first word that starts like a command and is none (reason: the word).
   submission.py comment --result RESULT.json [--artifact-url URL] [--artifact-name NAME]
       the Markdown of the Action's comment on the issue; URL is the workflow run that holds the submitted recipe
       as the artifact NAME (e.g. issue-12.freq: a zip holding that file).
+  submission.py reply   --command COMMAND.json      the comment for a /reject or an unknown command.
+  submission.py approved --result RESULT.json --url URL   the comment on an approved issue.
+  submission.py event   --event $GITHUB_EVENT_PATH [--body BODY.md] [--comment COMMENT.md]
+      write the issue body and the comment body from the event payload to files (never through the environment).
 
 No engine runs here: the reviewer downloads the recipe and listens in the FreqShow app.
 
@@ -33,26 +39,35 @@ in the body, so bodies with and without the wrapper read the same.
 
   family_new   required when the family does not exist (S6), and so when the category does not exist (S5: a new
                category is a new family in a new folder); ignored when the family exists. `ucs` is the family's
-               full UCS name "CATEGORY / FAMILY" in upper case, required for sounds, "" otherwise; it is written to
-               the new family.json with the title and description ({kind, category, family, ucs, title,
-               pattern: "", description}).
+               full UCS name "CATEGORY / FAMILY" in upper case (exactly one " / "), required for sounds, "" otherwise;
+               in an existing category its category part must be the tree's (category_ucs). It is written to the
+               new family.json with the title and description ({kind, category, family, ucs, title, pattern: "",
+               description}).
   category_new no longer sent. In a body written before 2026-12-05 only its `ucs` is read, as a fallback for a
                missing family_new.ucs (a bare "CATEGORY" is joined to the family); the rest is ignored. A body with
-               neither, in an existing category, takes the category part from the tree.
-  /approve kind/category/family  a reviewer's path may name a family or category not there yet: it is created,
-               titled from its folder name unless the body's family_new applies, its UCS from the tree's category
-               part, else the body's, else the category folder name in upper case.
+               neither fails S6 (the app's gates read it the same way).
+  /approve kind/category/family  a reviewer's path may name a family or category not there yet: it is created.
+               When the path keeps the body's family, the body's family_new gives its title, description and UCS;
+               otherwise it is titled from its folder name with an empty description (the approve comment asks the
+               reviewer to write one), its UCS from the tree's category part, else the body's, else the category
+               folder name in upper case.
+
+The gates S1-S8 here and in the app (project/app/editor/submit/fq_submit_gates.gd) are the same rules, order and
+messages; change both together.
 """
 from __future__ import annotations
 
 import base64
 import binascii
 import gzip
+import io
 import json
+import math
 import os
 import re
 import shutil
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -60,19 +75,76 @@ import manifest  # noqa: E402
 
 MARKER = "<!-- freqshow-submission v1 -->"
 MAX_BYTES = 102400
+MAX_READ = 2 * 1024 * 1024   # S1: a gz block is decoded this far at most; a larger file is "over 2 MB"
+MAX_DEPTH = 64               # S2: levels of nested objects and arrays (the deepest shipped Sound has 13)
+BOM = b"\xef\xbb\xbf"        # S2: a file that starts with a UTF-8 byte order mark is refused
 SOUNDS_PER_FAMILY = 20       # S8
 FAMILIES_PER_CATEGORY = 30   # S8
 SUBMIT_KINDS = ("sounds", "instruments", "effects")
 KINDS = ("sounds", "instruments", "effects", "parts")   # every kind folder of the tree
 FORBIDDEN_KEYS = ("link", "file", "use", "shared", "tracks")
-FOLDER_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")   # N1: folders start with a letter, at most 24
-NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")     # S7: start with a letter, at most 32
+# Matched whole (fullmatch: "$" would also match before a final newline, so "wind\n" would pass).
+FOLDER_RE = re.compile(r"[a-z][a-z0-9_]{0,23}")   # N1: folders start with a letter, at most 24
+NAME_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")     # S7: start with a letter, at most 32
+# The library files an approve may write (the apply job refuses any other path from the gate job).
+LIB_FILE_RE = re.compile(r"(sounds|instruments|effects)/[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+\.(freq|json)|manifest\.json")
 FENCE_RE = re.compile(r"^(?P<fence>`{3,}|~{3,})[ \t]*(?P<info>[^\n`]*?)[ \t]*\n(?P<body>.*?)\n?^(?P=fence)[ \t]*$",
                       re.M | re.S)
 
 
 class Fail(Exception):
     pass
+
+
+def folder_ok(s):
+    return isinstance(s, str) and FOLDER_RE.fullmatch(s) is not None
+
+
+def name_ok(s):
+    return isinstance(s, str) and NAME_RE.fullmatch(s) is not None
+
+
+def show(v):
+    """A value in a gate message, as the app writes it (fq_submit_gates.gd _repr): None, true/false, 'text', 2."""
+    if v is None:
+        return "None"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return "'%s'" % v
+    if isinstance(v, float) and math.isfinite(v) and v.is_integer():
+        return str(int(v))
+    return str(v)
+
+
+def nesting(data):
+    """The deepest nesting of objects and arrays in JSON bytes (brackets inside strings not counted); stops counting
+    past MAX_DEPTH. Checked before parsing, so a deep file fails S2 the same way here and in the app."""
+    depth = top = 0
+    in_str = esc = False
+    for b in data:
+        if in_str:
+            if esc:
+                esc = False
+            elif b == 0x5C:
+                esc = True
+            elif b == 0x22:
+                in_str = False
+        elif b == 0x22:
+            in_str = True
+        elif b == 0x7B or b == 0x5B:
+            depth += 1
+            if depth > top:
+                top = depth
+                if top > MAX_DEPTH:
+                    break
+        elif b == 0x7D or b == 0x5D:
+            depth -= 1
+    return top
+
+
+def _no_constant(name):
+    raise ValueError("%s is not JSON" % name)
 
 
 # ------------------------------------------------------------------ parsing
@@ -97,6 +169,8 @@ def parse_body(body):
         sub = json.loads(b["json submission"])
     except ValueError as e:
         raise Fail("S2", "the `json submission` block is not JSON: %s" % e)
+    except RecursionError:
+        raise Fail("S2", "the `json submission` block is nested too deeply")
     if not isinstance(sub, dict):
         raise Fail("S2", "the `json submission` block is not an object")
     if "json freq" in b:
@@ -110,9 +184,9 @@ def parse_body(body):
         except (binascii.Error, ValueError) as e:
             raise Fail("S2", "the `text freq-gz` block is not base64: %s" % e)
         try:
-            with gzip.GzipFile(fileobj=__import__("io").BytesIO(raw)) as g:
-                data = g.read(MAX_BYTES + 1)
-        except (OSError, EOFError) as e:
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as g:
+                data = g.read(MAX_READ + 1)   # the real size for S1's message, up to 2 MB
+        except (OSError, EOFError, zlib.error) as e:
             raise Fail("S2", "the `text freq-gz` block is not gzip: %s" % e)
     else:
         raise Fail("S2", "no `json freq` or `text freq-gz` block")
@@ -120,6 +194,8 @@ def parse_body(body):
 
 
 def parse_command(text):
+    """The command word is read in any case (`/Approve` is `/approve`, as GitHub's startsWith that starts the job).
+    A first word that starts like a command but is none (`/approved`, `/reject:`) is "unknown", the word in reason."""
     text = text.replace("\r\n", "\n").strip()
     first = text.split("\n", 1)[0].strip()
     rest = text.split("\n", 1)[1].strip() if "\n" in text else ""
@@ -127,16 +203,20 @@ def parse_command(text):
     words = first.split()
     if not words:
         return out
-    if words[0] == "/approve":
+    word = words[0].lower()
+    if word == "/approve":
         out["command"] = "approve"
         for w in words[1:3]:
             if "/" in w and out["path"] is None:
                 out["path"] = w.strip("/")
             elif out["name"] is None:
                 out["name"] = w
-    elif words[0] == "/reject":
+    elif word == "/reject":
         out["command"] = "reject"
         out["reason"] = (" ".join(words[1:]) + ("\n" + rest if rest else "")).strip()
+    elif word.startswith("/approve") or word.startswith("/reject"):
+        out["command"] = "unknown"
+        out["reason"] = words[0]
     return out
 
 
@@ -150,7 +230,7 @@ def families(lib, kind, category):
     """{family: its family.json (a dict)} of <kind>/<category>/: the families that exist (a folder holding a
     family.json). Empty when the category does not exist."""
     out = {}
-    if kind not in KINDS or not isinstance(category, str) or not FOLDER_RE.match(category):
+    if kind not in KINDS or not folder_ok(category):
         return out
     cdir = os.path.join(lib, kind, category)
     if not os.path.isdir(cdir):
@@ -167,7 +247,8 @@ def families(lib, kind, category):
 
 
 def category_ucs(fams):
-    """A category's UCS name: the part before " / " in its families' ucs (the first family that has one)."""
+    """A category's UCS name: the part before " / " in its families' ucs, from the first family in name order that has
+    one. Should the tree's families disagree, that first one is the category's name (the others are not consulted)."""
     for fj in fams.values():
         u = str(fj.get("ucs") or "")
         if " / " in u:
@@ -176,8 +257,8 @@ def category_ucs(fams):
 
 
 def ucs_ok(u):
-    """A family's UCS name: "CATEGORY / FAMILY", upper case, both parts present."""
-    p = u.split(" / ", 1)
+    """A family's UCS name: "CATEGORY / FAMILY", upper case, exactly one " / " between two parts that are both there."""
+    p = u.split(" / ")
     return len(p) == 2 and bool(p[0].strip()) and bool(p[1].strip()) and u == u.upper()
 
 
@@ -259,22 +340,33 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
     name = name_override or sub.get("name")
     fam_new = sub.get("family_new")
 
-    # S1 size
-    if len(data) > MAX_BYTES:
+    # S1 size (a gz block is decoded at most MAX_READ + 1 bytes far: larger is "over 2 MB")
+    if len(data) > MAX_READ:
+        fail("S1", "the file is over 2 MB; at most %d (100 KB)" % MAX_BYTES)
+    elif len(data) > MAX_BYTES:
         fail("S1", "the file is %d bytes; at most %d (100 KB)" % (len(data), MAX_BYTES))
-    # S2 JSON
+    # S2 JSON: no byte order mark, at most MAX_DEPTH levels deep, parses, an object, format the number 1, a type
     sound = None
-    if len(data) <= MAX_BYTES:   # a larger file is not read further (the gz block is decoded only that far)
-        try:
-            sound = json.loads(data.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError) as e:
-            fail("S2", "the recipe is not JSON: %s" % e)
+    if len(data) <= MAX_BYTES:   # a larger file is not read further
+        if data.startswith(BOM):
+            fail("S2", "the file starts with a UTF-8 byte order mark (BOM): save it without one")
+        elif nesting(data) > MAX_DEPTH:
+            fail("S2", "the file is nested too deeply (more than %d levels)" % MAX_DEPTH)
+        else:
+            try:
+                sound = json.loads(data.decode("utf-8"), parse_constant=_no_constant)
+            except (UnicodeDecodeError, ValueError) as e:
+                fail("S2", "the recipe is not JSON: %s" % e)
+            except RecursionError:
+                fail("S2", "the file is nested too deeply (more than %d levels)" % MAX_DEPTH)
     if sound is not None:
+        fmt = sound.get("format") if isinstance(sound, dict) else None
         if not isinstance(sound, dict):
             fail("S2", "the recipe is not a Sound (not a JSON object)")
             sound = None
-        elif sound.get("format") != 1:
-            fail("S2", "the recipe's format is %r; must be 1" % (sound.get("format"),))
+        elif isinstance(fmt, bool) or not isinstance(fmt, (int, float)) or fmt != 1:
+            # the number 1 (1 or 1.0: the app's JSON reads every number as a float); true is not 1
+            fail("S2", "the recipe's format is %s; must be 1" % show(fmt))
         elif not isinstance(sound.get("type"), str):
             fail("S2", "the recipe has no type: not a Sound")
     # S3 synth only
@@ -306,7 +398,7 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
     fams = families(lib, kind, category) if kind in SUBMIT_KINDS else {}
     cat_ok = is_new_cat = False
     if kind in SUBMIT_KINDS:
-        if not isinstance(category, str) or not FOLDER_RE.match(category):
+        if not folder_ok(category):
             fail("S5", "category '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters"
                  % category)
         elif fams:
@@ -316,49 +408,58 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
         else:
             fail("S5", "category '%s' does not exist yet: propose a new family in it" % category)
     # S6 family: it exists (<kind>/<category>/<family>/family.json), or it is new with a title, a description and, for
-    # sounds, its UCS name. A reviewer's path into a family not there yet creates it, titled from its folder name.
-    is_new, fam_ucs = False, ""
-    if not isinstance(family, str) or not FOLDER_RE.match(family):
+    # sounds, its UCS name, whose category part is the one the category's families use. A reviewer's path into a family
+    # not there yet creates it: the body's title and description when the path keeps the body's family, else titled
+    # from its folder name with an empty description (the approve comment asks the reviewer to write one).
+    is_new, fam_ucs, fam_title, fam_desc = False, "", "", ""
+    kept = not path_override or (kind, category, family) == (sub.get("kind"), sub.get("category"), sub.get("family"))
+    if not folder_ok(family):
         fail("S6", "family '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters" % family)
     elif cat_ok and family not in fams:
-        if isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip() and str(fam_new.get("description", "")).strip():
+        proposed = (isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip()
+                    and str(fam_new.get("description", "")).strip())
+        if kept and proposed:
             is_new = True
+            fam_title, fam_desc = str(fam_new["title"]).strip(), str(fam_new["description"]).strip()
         elif path_override:
             is_new = True
-            fam_new = {"title": from_folder(family),
-                       "description": "A family of %s %s Sounds." % (category.replace("_", " "), family.replace("_", " "))}
+            fam_title = from_folder(family)
         else:
             fail("S6", "family '%s' does not exist under %s/%s and no new family title and description were given"
                  % (family, kind, category))
         if is_new and kind == "sounds":
             given = submitted_ucs(sub)
-            moved = (category, family) != (sub.get("category"), sub.get("family"))
-            if given and not moved:
-                fam_ucs = given
-            else:
-                # a reviewer's path elsewhere (or an old body with no UCS): the category part from the tree, else from
-                # the submitted UCS when the category is the same, else (a reviewer's new category) its folder name
-                part = category_ucs(fams)
+            # The category's UCS name in the tree; should its families disagree, the first in name order (category_ucs).
+            part = category_ucs(fams)
+            if path_override and not (kept and given):
+                # a reviewer's path elsewhere: the category part from the tree, else from the submitted UCS when the
+                # category is the same, else (a reviewer's new category) its folder name
                 if not part and given and category == sub.get("category"):
                     part = given.split(" / ", 1)[0].strip()
-                if not part and path_override:
+                if not part:
                     part = category.upper().replace("_", " ")
-                fam_ucs = "%s / %s" % (part, family.upper().replace("_", " ")) if part else ""
+                fam_ucs = "%s / %s" % (part, family.upper().replace("_", " "))
+            else:
+                fam_ucs = given
             if not ucs_ok(fam_ucs):
                 is_new = False
                 fail("S6", "new family '%s' needs its UCS name in family_new.ucs: \"CATEGORY / FAMILY\" in upper case "
-                     "(got %r)" % (family, fam_ucs))
+                     "(got %s)" % (family, show(fam_ucs)))
+            elif part and fam_ucs.split(" / ")[0].strip() != part:
+                is_new = False
+                fail("S6", "new family '%s' has the UCS name '%s': it must start with '%s / ' like the other families "
+                     "of %s/%s" % (family, fam_ucs, part, kind, category))
     # S7 name
-    if not isinstance(name, str) or not NAME_RE.match(name):
+    if not name_ok(name):
         fail("S7", "name '%s' must be lowercase a-z, digits and _, start with a letter, at most 32 characters" % name)
-    elif isinstance(category, str) and FOLDER_RE.match(category) and kind in SUBMIT_KINDS and isinstance(family, str):
+    elif folder_ok(category) and kind in SUBMIT_KINDS and isinstance(family, str):
         fdir = os.path.join(lib, kind, category, family)
         if os.path.exists(os.path.join(fdir, name + ".freq")):
             fail("S7", "%s/%s/%s/%s.freq already exists" % (kind, category, family, name))
         elif "%s/%s" % (category, name) in used_ids(lib, category):
             fail("S7", "the id %s/%s is taken (by a Sound or a retired Sound)" % (category, name))
     # S8 limits
-    if cat_ok and isinstance(family, str) and FOLDER_RE.match(family):
+    if cat_ok and folder_ok(family):
         n = len(freq_files(os.path.join(lib, kind, category, family)))
         if n + 1 > SOUNDS_PER_FAMILY:
             fail("S8", "family %s/%s/%s would hold %d Sounds (max %d)" % (kind, category, family, n + 1, SOUNDS_PER_FAMILY))
@@ -372,8 +473,8 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
                   "id": "%s/%s" % (category, name), "category_new": is_new_cat,
                   "family_new": is_new,
                   "family_ucs": fam_ucs if is_new else "",
-                  "family_title": str((fam_new or {}).get("title", "")).strip() if is_new else "",
-                  "family_description": str((fam_new or {}).get("description", "")).strip() if is_new else ""}
+                  "family_title": fam_title if is_new else "",
+                  "family_description": fam_desc if is_new else ""}
     return fails, target, sound
 
 
@@ -423,7 +524,11 @@ def evaluate(body, lib, path=None, name=None):
     except Fail as e:
         return {"pass": False, "failures": [{"rule": e.args[0], "message": e.args[1]}], "target": None,
                 "submission": None, "bytes": None}, None, None
-    fails, target, sound = run_gates(sub, data, lib, path, name)
+    try:
+        fails, target, sound = run_gates(sub, data, lib, path, name)
+    except RecursionError:   # not reached past the nesting check; kept so a deep file can never crash the job
+        fails, target, sound = [{"rule": "S2", "message": "the file is nested too deeply (more than %d levels)"
+                                 % MAX_DEPTH}], None, None
     res = {"pass": not fails, "failures": fails, "target": target, "bytes": len(data),
            "submission": {k: sub.get(k) for k in ("kind", "category", "family", "family_new", "name",
                                                    "app_version", "note")}}
@@ -433,6 +538,11 @@ def evaluate(body, lib, path=None, name=None):
 REVIEW_HEAD = "### For the reviewer"
 REJECT_LINE = "- `/reject <reason>` closes the issue with the reason, e.g. `/reject Too close to metal/impact/anvil.`"
 ONLY_MAINTAINERS = "Only a command from the repository's owner, a member or a collaborator counts; it must start the comment."
+COMMAND_FORMS = ["- `/approve` adds it as submitted.",
+                 "- `/approve sounds/metal/impact` re-files it to kind/category/family (a family not there yet is created).",
+                 "- `/approve anvil_ring` renames the file and its id.",
+                 "- `/approve sounds/metal/impact anvil_ring` does both.",
+                 REJECT_LINE]
 
 
 def reviewer_lines(res, artifact_name=None):
@@ -440,15 +550,9 @@ def reviewer_lines(res, artifact_name=None):
     if not res.get("pass"):
         return [REVIEW_HEAD, "", REJECT_LINE, "", ONLY_MAINTAINERS]
     listen = ("1. Listen: download `%s` from the run's Artifacts (a zip), unzip it and open the `.freq` in the FreqShow app."
-              % artifact_name) if artifact_name else         ("1. Listen: save the recipe in the issue body as a `.freq` file (a `text freq-gz` block is base64 of its gzip) "
-         "and open it in the FreqShow app.")
-    return [REVIEW_HEAD, "", listen,
-            "2. Comment one command:",
-            "   - `/approve` adds it as submitted.",
-            "   - `/approve sounds/metal/impact` re-files it to kind/category/family (a family not there yet is created).",
-            "   - `/approve anvil_ring` renames the file and its id.",
-            "   - `/approve sounds/metal/impact anvil_ring` does both.",
-            "   " + REJECT_LINE,
+              % artifact_name) if artifact_name else ("1. Listen: save the recipe in the issue body as a `.freq` file "
+                                                      "(a `text freq-gz` block is base64 of its gzip) and open it in the FreqShow app.")
+    return [REVIEW_HEAD, "", listen, "2. Comment one command:"] + ["   " + f for f in COMMAND_FORMS] + [
             "",
             "The gates run again at the final place; a refused approve says why: fix it and comment again. " + ONLY_MAINTAINERS]
 
@@ -477,21 +581,90 @@ def comment_markdown(res, artifact_url=None, artifact_name=None):
     return "\n".join(lines) + "\n"
 
 
+def reply_markdown(cmd):
+    """The comment for a /reject, or for a command word that is none of the commands (parse_command's "unknown")."""
+    if cmd.get("command") == "reject":
+        return "**Rejected.**" + ("\n\n" + cmd["reason"] if cmd.get("reason") else "") + "\n"
+    if cmd.get("command") == "unknown":
+        return "\n".join(["Unknown command `%s`: nothing was done. The commands (the first word of the comment, in any "
+                          "case):" % str(cmd.get("reason") or "").replace("`", "'"), ""] + COMMAND_FORMS
+                         + ["", ONLY_MAINTAINERS]) + "\n"
+    return ""
+
+
+def approved_markdown(res, url):
+    """The comment on an approved issue: the file's link and, for a new family made with an empty description (a
+    reviewer's path to another family than the body's), the reviewer's to-do."""
+    t = res.get("target") or {}
+    lines = ["**Approved** and added to the library: %s" % url, "",
+             "It reaches every FreqShow app on its next library sync."]
+    if t.get("family_new") and not t.get("family_description"):
+        fj = "%s/%s/%s/family.json" % (t.get("kind"), t.get("category"), t.get("family"))
+        lines += ["", "**To do:** the new family `%s/%s/%s` was created titled \"%s\" with an empty description: edit "
+                  "`%s` on `master` to describe it (and retitle it if needed)."
+                  % (t.get("kind"), t.get("category"), t.get("family"), t.get("family_title"), fj)]
+    return "\n".join(lines) + "\n"
+
+
+def sample_source(lib):
+    """(kind, category, family, stem) of the Sound the push-time sample copies: the library's Wind when it is there,
+    else the first Synth Sound (name order) in a sounds family with room for one more. None when there is none."""
+    wind = ("sounds", "wind", "general", "wind")
+    cands = [wind] if os.path.isfile(os.path.join(lib, *wind[:3], "wind.freq")) else []
+    sdir = os.path.join(lib, "sounds")
+    for cat in sorted(os.listdir(sdir)) if os.path.isdir(sdir) else []:
+        for fam in families(lib, "sounds", cat):
+            for f in freq_files(os.path.join(sdir, cat, fam)):
+                cands.append(("sounds", cat, fam, f[:-5]))
+    for kind, cat, fam, stem in cands:
+        fdir = os.path.join(lib, kind, cat, fam)
+        if len(freq_files(fdir)) >= SOUNDS_PER_FAMILY:
+            continue
+        try:
+            d = read_json(os.path.join(fdir, stem + ".freq"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(d, dict) and d.get("type") == "synth":
+            return kind, cat, fam, stem
+    return None
+
+
 def write_sample(lib, out):
-    """A valid submission body (the library's Wind as a new Sound, gzip block) for the Actions' own push-time test."""
-    with open(os.path.join(lib, "sounds", "wind", "general", "wind.freq"), encoding="utf-8") as f:
-        d = json.load(f)
+    """A valid submission body (a library Sound as a new Sound, gzip block) for the Actions' own push-time test: the
+    library's Wind as sounds/wind/general/wind_sample.freq when it is there (sample_source otherwise)."""
+    src = sample_source(lib)
+    if src is None:
+        raise SystemExit("no Synth Sound in %s to make the sample from" % lib)
+    kind, cat, fam, stem = src
+    d = read_json(os.path.join(lib, kind, cat, fam, stem + ".freq"))
     for k in ("library_id", "library_version"):
         d.pop(k, None)
-    d["name"] = "Wind (sample)"
+    d["name"] = "%s (sample)" % (d.get("name") or from_folder(stem))
+    taken = used_ids(lib, cat)
+    name, i = stem[:24] + "_sample", 2
+    while "%s/%s" % (cat, name) in taken:
+        name, i = "%s_sample%d" % (stem[:22], i), i + 1
     data = (json.dumps(d, indent=2) + "\n").encode("utf-8")
-    sub = {"kind": "sounds", "category": "wind", "family": "general", "family_new": None, "name": "wind_sample",
+    sub = {"kind": kind, "category": cat, "family": fam, "family_new": None, "name": name,
            "app_version": "ci", "note": "The Actions' own sample submission."}
     enc = base64.b64encode(gzip.compress(data, mtime=0)).decode("ascii")
     text = "\n".join([MARKER, "", "Sample submission.", "", "```json submission", json.dumps(sub), "```", "",
                       "```text freq-gz"] + [enc[i:i + 76] for i in range(0, len(enc), 76)] + ["```", ""])
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
+
+def write_event(event_path, body_out=None, comment_out=None):
+    """The issue body and the comment body from the workflow's event payload ($GITHUB_EVENT_PATH), written to files
+    as they are (an empty or missing text is written as ""). No environment variable carries them: one is capped at
+    128 KiB on Linux, and a 65,536-character body of multi-byte text is larger."""
+    with open(event_path, encoding="utf-8") as f:
+        ev = json.load(f)
+    for out, obj in ((body_out, ev.get("issue")), (comment_out, ev.get("comment"))):
+        if out:
+            text = (obj or {}).get("body") or ""
+            with open(out, "w", encoding="utf-8", newline="") as f:
+                f.write(text)
 
 
 def write_out(res, out):
@@ -546,6 +719,18 @@ def main(argv):
         o = opts(rest, ("--result", "--artifact-url", "--artifact-name"))
         res = read_json(o["--result"])
         sys.stdout.write(comment_markdown(res, o.get("--artifact-url") or None, o.get("--artifact-name") or None))
+        return 0
+    if cmd == "reply":
+        o = opts(rest, ("--command",))
+        sys.stdout.write(reply_markdown(read_json(o["--command"])))
+        return 0
+    if cmd == "approved":
+        o = opts(rest, ("--result", "--url"))
+        sys.stdout.write(approved_markdown(read_json(o["--result"]), o["--url"]))
+        return 0
+    if cmd == "event":
+        o = opts(rest, ("--event", "--body", "--comment"))
+        write_event(o["--event"], o.get("--body"), o.get("--comment"))
         return 0
     print(__doc__)
     return 2

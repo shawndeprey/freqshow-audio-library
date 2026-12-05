@@ -38,13 +38,13 @@ jobs:
       - name: The submission gates
         id: gates
         env:
-          BODY: ${{ github.event.issue.body }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
           T="$RUNNER_TEMP"
           mkdir -p "$T/out" "$T/recipe"
           if [ "${{ github.event_name }}" = "issues" ]; then
-            python3 -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['BODY'])" "$T/body.md"
+            # the body straight from the event payload (no environment variable: those are capped at 128 KiB)
+            python3 -X utf8 -I lib/.github/scripts/submission.py event --event "$GITHUB_EVENT_PATH" --body "$T/body.md"
             name="issue-${ISSUE}.freq"
           else
             python3 -X utf8 -I lib/.github/scripts/submission.py sample --library lib --out "$T/body.md"

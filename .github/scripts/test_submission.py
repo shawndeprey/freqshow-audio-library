@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Self-test of submission.py and manifest.py (no engine, no network, standard library only).
+"""Self-test of submission.py, ci.py and manifest.py (no engine, no network, standard library only).
 
   python -I .github/scripts/test_submission.py
 
-Works on a temporary copy of this repository's library tree; exit 1 on the first failed check.
+Works on a fixture library it builds in a temporary folder (make_library): nothing of this repository's tree is read,
+so adding or removing a Sound can never fail it. Exit 1 on the first failed check.
 """
 from __future__ import annotations
 
@@ -17,12 +18,20 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(HERE))
+WORKFLOWS = os.path.join(os.path.dirname(HERE), "workflows")
 sys.path.insert(0, HERE)
+import ci  # noqa: E402
 import manifest  # noqa: E402
 import submission as S  # noqa: E402
 
 CHECKS = 0
+
+WIND = {"format": 1, "type": "synth", "name": "Wind", "description": "An outdoor wind bed.", "tags": ["wind", "loop"],
+        "library_id": "wind/wind", "library_version": 1, "seed": 7, "length": 4.0,
+        "units": [{"id": "n", "type": "noise@1"}, {"id": "f", "type": "svf@1", "in": "n", "cutoff": 800}], "out": "f"}
+CRUNCH = {"format": 1, "type": "synth", "role": "effect", "name": "Crunch", "description": "Bit crush.",
+          "tags": ["distortion"], "library_id": "distortion/crunch", "library_version": 1,
+          "units": [{"id": "c", "type": "crush@1", "bits": 6}], "out": "c"}
 
 
 def check(cond, what):
@@ -31,6 +40,35 @@ def check(cond, what):
     if not cond:
         print("FAIL: %s" % what)
         sys.exit(1)
+
+
+def put(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def family_json(kind, cat, fam, ucs, title):
+    return {"kind": kind, "category": cat, "family": fam, "ucs": ucs, "title": title, "pattern": "",
+            "description": "The %s family." % fam}
+
+
+def make_library(root, wind=True):
+    """The fixture: sounds/wind/general (wind.freq), sounds/wind/vegetation (wind_breeze.freq), effects/distortion/
+    digital (crunch.freq), each with its family.json; a README and manifest.json. wind=False leaves out general."""
+    put(os.path.join(root, "README.md"), "A fixture library.\n")
+    put(os.path.join(root, ".gitignore"), "*.uid\n")
+    fams = [("sounds", "wind", "vegetation", "WIND / VEGETATION", "Wind in vegetation",
+             {"wind_breeze": dict(WIND, name="Breeze", library_id="wind/wind_breeze")}),
+            ("effects", "distortion", "digital", "", "Digital", {"crunch": CRUNCH})]
+    if wind:
+        fams.insert(0, ("sounds", "wind", "general", "WIND / GENERAL", "Wind", {"wind": WIND}))
+    for kind, cat, fam, ucs, title, sounds in fams:
+        put(os.path.join(root, kind, cat, fam, "family.json"),
+            json.dumps(family_json(kind, cat, fam, ucs, title), indent=1) + "\n")
+        for stem, d in sounds.items():
+            put(os.path.join(root, kind, cat, fam, stem + ".freq"), json.dumps(d, indent=2) + "\n")
+    manifest.update(root)
 
 
 def body(sub, freq_bytes=None, gz=False, marker=True, details=True):
@@ -64,326 +102,590 @@ def rules(res):
     return [f["rule"] for f in res["failures"]]
 
 
+def msg(res, i=0):
+    return res["failures"][i]["message"] if len(res["failures"]) > i else ""
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="freqshow_sub_")
     try:
         lib = os.path.join(tmp, "lib")
-        S.copy_tree(REPO, lib)
-        for f in ("README.md", ".gitignore", ".gitattributes"):
-            if os.path.exists(os.path.join(REPO, f)):
-                shutil.copy(os.path.join(REPO, f), lib)
-        manifest.update(lib)
+        make_library(lib)
         wind = json.load(open(os.path.join(lib, "sounds/wind/general/wind.freq"), encoding="utf-8"))
         for k in ("library_id", "library_version"):
             wind.pop(k, None)
         wind["name"] = "Wind (gusty)"
         good = freq_bytes(wind)
-
-        # a valid Synth
-        res, sound, data = S.evaluate(body(sub_of(), good), lib)
-        check(res["pass"], "valid synth passes: %s" % res["failures"])
-        check(data == good, "json freq block decodes to the exact file (CRLF read as LF)")
-        check(res["target"]["path"] == "sounds/wind/general/wind_gusty.freq", "target path")
-        check(res["target"]["id"] == "wind/wind_gusty", "target id")
-
-        # the gz path decodes the exact bytes
-        res, sound, data = S.evaluate(body(sub_of(), good, gz=True), lib)
-        check(res["pass"] and data == good, "gz path passes with identical bytes: %s" % res["failures"])
-
-        # the earlier body form (no <details> wrappers, tickets before 2026-12-05) reads the same
-        res, sound, data = S.evaluate(body(sub_of(), good, details=False), lib)
-        check(res["pass"] and data == good, "body without <details> wrappers passes with identical bytes")
-        res, sound, data = S.evaluate(body(sub_of(), good, gz=True, details=False), lib)
-        check(res["pass"] and data == good, "gz body without <details> wrappers passes")
-
-        # over 100 KB
-        big = copy.deepcopy(wind)
-        big["description"] = "Wind. " + "x" * 110000
-        res, _, _ = S.evaluate(body(sub_of(), freq_bytes(big), gz=True), lib)
-        check(rules(res) == ["S1"], "over 100 KB fails S1 only: %s" % rules(res))
-
-        # a Layered file
-        layered = {"format": 1, "type": "layered", "name": "Layer", "tracks": [{"blocks": [
-            {"id": "a", "sound": {"embed": {"type": "synth", "units": []}}, "length": 1}]}]}
-        res, _, _ = S.evaluate(body(sub_of(), freq_bytes(layered)), lib)
-        check(rules(res) == ["S3"], "layered fails S3: %s" % rules(res))
-        check("tracks" in res["failures"][0]["message"], "S3 names the tracks key")
-
-        # a Synth with an effects slot carrying a link
-        linked = copy.deepcopy(wind)
-        linked["effects"] = [{"id": "room", "sound": {"link": "addons/freqshow/library/effects/space/reverb/room.freq"}}]
-        res, _, _ = S.evaluate(body(sub_of(), freq_bytes(linked)), lib)
-        check(rules(res) == ["S3"] and "'link'" in res["failures"][0]["message"], "effects link fails S3: %s" % res["failures"])
-
-        # a Synth embedding a Recorded Sound
-        rec = copy.deepcopy(wind)
-        rec["effects"] = [{"id": "x", "sound": {"embed": {"type": "recorded", "file": "a.wav"}}}]
-        res, _, _ = S.evaluate(body(sub_of(), freq_bytes(rec)), lib)
-        check(rules(res) == ["S3"], "embedded recorded fails S3: %s" % rules(res))
-
-        # bad category, bad kind, parts
-        res, _, _ = S.evaluate(body(sub_of(category="lasers"), good), lib)
-        check(rules(res) == ["S5"] and "does not exist yet" in res["failures"][0]["message"], "unknown category fails S5: %s" % res["failures"])
-        res, _, _ = S.evaluate(body(sub_of(kind="parts"), good), lib)
-        check("S4" in rules(res), "parts fails S4: %s" % rules(res))
-
-        # unknown family with no new-family facts
-        res, _, _ = S.evaluate(body(sub_of(family="squall"), good), lib)
-        check(rules(res) == ["S6"] and "does not exist" in res["failures"][0]["message"], "unknown family without family_new fails S6: %s" % res["failures"])
-        res, _, _ = S.evaluate(body(sub_of(family="Squall Big"), good), lib)
-        check(rules(res) == ["S6"], "bad family name fails S6: %s" % rules(res))
-
-        # duplicate name (same folder), id taken in another family of the category, bad name
-        res, _, _ = S.evaluate(body(sub_of(name="wind"), good), lib)
-        check(rules(res) == ["S7"], "duplicate file fails S7: %s" % rules(res))
-        res, _, _ = S.evaluate(body(sub_of(name="wind_breeze"), good), lib)
-        check(rules(res) == ["S7"] and "taken" in res["failures"][0]["message"], "id taken elsewhere fails S7: %s" % res["failures"])
-        res, _, _ = S.evaluate(body(sub_of(name="Wind-2"), good), lib)
-        check(rules(res) == ["S7"], "bad name fails S7: %s" % rules(res))
-
-        # ids are found by walking the tree (no index file): another kind's folder, a library_id, a retired name
-        ids = os.path.join(tmp, "ids")
-        S.copy_tree(lib, ids)
-        roots = sorted(f for f in os.listdir(ids) if f.endswith(".json"))
-        check(roots == ["manifest.json"], "no index or registry file at the root: %s" % roots)
-        os.makedirs(os.path.join(ids, "parts/wind/bits"))
-        shutil.copy(os.path.join(ids, "sounds/wind/general/wind.freq"), os.path.join(ids, "parts/wind/bits/wind_ghost.freq"))
-        res, _, _ = S.evaluate(body(sub_of(name="wind_ghost"), good), ids)
-        check(rules(res) == ["S7"] and "taken" in res["failures"][0]["message"], "an id taken in another kind fails S7: %s" % res["failures"])
-        relabelled = dict(json.load(open(os.path.join(ids, "sounds/wind/general/wind.freq"), encoding="utf-8")), library_id="wind/wind_old")
-        with open(os.path.join(ids, "sounds/wind/vegetation/wind_new.freq"), "w", encoding="utf-8") as f:
-            json.dump(relabelled, f)
-        res, _, _ = S.evaluate(body(sub_of(name="wind_old"), good), ids)
-        check(rules(res) == ["S7"], "an id held as another file's library_id fails S7: %s" % rules(res))
-        fjp = os.path.join(ids, "sounds/wind/general/family.json")
-        fj = json.load(open(fjp, encoding="utf-8"))
-        fj.setdefault("sounds", {})["wind_gone"] = {"retired": "2026-12-05", "replaced_by": "wind/wind"}
-        with open(fjp, "w", encoding="utf-8") as f:
-            json.dump(fj, f)
-        res, _, _ = S.evaluate(body(sub_of(name="wind_gone"), good), ids)
-        check(rules(res) == ["S7"], "a retired id fails S7: %s" % rules(res))
-        res, _, _ = S.evaluate(body(sub_of(name="wind_free"), good), ids)
-        check(res["pass"], "a free id passes: %s" % res["failures"])
-        shutil.rmtree(ids)
-
-        # malformed bodies
-        res, _, _ = S.evaluate(body(sub_of(), good, marker=False), lib)
-        check(rules(res) == ["S2"], "no marker fails S2")
-        res, _, _ = S.evaluate(body(sub_of(), b'{"format": 2, "type": "synth"}\n'), lib)
-        check(rules(res) == ["S2"], "format 2 fails S2: %s" % rules(res))
-        res, _, _ = S.evaluate(body(sub_of(), b'not json\n'), lib)
-        check(rules(res) == ["S2"], "not JSON fails S2: %s" % rules(res))
-
-        # S8: a full family
-        fdir = os.path.join(lib, "sounds/wind/general")
-        full = os.path.join(tmp, "full")
-        S.copy_tree(lib, full)
-        for i in range(19):
-            shutil.copy(os.path.join(fdir, "wind.freq"), os.path.join(full, "sounds/wind/general/w%s.freq" % chr(97 + i)))
-        res, _, _ = S.evaluate(body(sub_of(), good), full)
-        check(rules(res) == ["S8"], "a 21st Sound fails S8: %s" % rules(res))
-
-        # overrides: /approve path and name
-        res, _, _ = S.evaluate(body(sub_of(category="lasers"), good), lib, "sounds/wind/vegetation", "wind_rustle")
-        check(res["pass"] and res["target"]["path"] == "sounds/wind/vegetation/wind_rustle.freq", "overrides apply: %s" % res)
-
-        # approve a valid Synth into an existing family
-        v0 = manifest.build(lib)["version"]
-        res, sound, _ = S.evaluate(body(sub_of(), good), lib)
-        fp = S.place(lib, res["target"], sound)
-        placed = json.load(open(fp, encoding="utf-8"))
-        keys = list(placed)
-        check(placed["library_id"] == "wind/wind_gusty" and placed["library_version"] == 1, "library_id and version set")
-        check(keys.index("library_id") == keys.index("tags") + 1, "library_id placed after tags")
-        _, m = manifest.update(lib)
-        check(m["version"] != v0 and any(f["path"] == "sounds/wind/general/wind_gusty.freq" for f in m["files"]), "manifest updated")
-        check(manifest.main([lib, "--check"]) == 0, "manifest --check is clean after update")
-        written, _ = manifest.update(lib)
-        check(not written, "an unchanged library leaves manifest.json untouched")
-        res, _, _ = S.evaluate(body(sub_of(), good), lib)
-        check(rules(res) == ["S7"], "the same submission again fails S7")
-
-        # a new family (ucs as the app sends it since 2026-12-05)
-        sub = sub_of(family="storm", name="wind_storm",
-                     family_new={"title": "Storm wind", "description": "Heavy storm winds.", "ucs": "WIND / STORM"})
-        res, sound, _ = S.evaluate(body(sub, good), lib)
-        check(res["pass"] and res["target"]["family_new"] and not res["target"]["category_new"], "new family passes: %s" % res["failures"])
-        S.place(lib, res["target"], sound)
-        fj = json.load(open(os.path.join(lib, "sounds/wind/storm/family.json"), encoding="utf-8"))
-        check(fj == {"kind": "sounds", "category": "wind", "family": "storm", "ucs": "WIND / STORM", "title": "Storm wind",
-                     "pattern": "", "description": "Heavy storm winds."}, "family.json for the new family: %s" % fj)
-        check(list(fj) == list(json.load(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8"))),
-              "the new family.json has the existing files' fields in their order")
-        check(sorted(f for f in os.listdir(lib) if f.endswith(".json")) == ["manifest.json"], "no registry written at the root")
-        manifest.update(lib)
-        check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new family")
-        # the family exists now: a second Sound joins it and family_new is ignored
-        res, _, _ = S.evaluate(body(dict(sub, name="wind_gale"), good), lib)
-        check(res["pass"] and not res["target"]["family_new"], "the new family exists now: %s" % res["failures"])
-        # a body without family_new.ucs (before 2026-12-05) takes the category part from the tree
-        res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                           family_new={"title": "Squalls", "description": "Sudden squalls."}), good), lib)
-        check(res["pass"] and res["target"]["family_ucs"] == "WIND / SQUALL", "ucs from the tree's category part: %s" % res)
-        # a family ucs that is not "CATEGORY / FAMILY" in upper case fails S6
-        for bad in ("wind / squall", "SQUALL", " / SQUALL"):
-            res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                               family_new={"title": "S", "description": "S.", "ucs": bad}), good), lib)
-            check(rules(res) == ["S6"] and "UCS" in res["failures"][0]["message"], "ucs %r fails S6: %s" % (bad, res["failures"]))
-        before = open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read()
-        res, sound, _ = S.evaluate(body(sub_of(name="wind_still"), good), lib)
-        S.place(lib, res["target"], sound)
-        check(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read() == before,
-              "an existing family.json is left as it is")
-
-        # a folder without family.json is not a family, and a category with no family.json is not a category
-        os.makedirs(os.path.join(lib, "sounds/wind/empty"))
-        res, _, _ = S.evaluate(body(sub_of(family="empty", name="wind_empty"), good), lib)
-        check(rules(res) == ["S6"], "a folder without family.json is not a family: %s" % rules(res))
-        os.makedirs(os.path.join(lib, "sounds/hollow/nothing"))
-        res, _, _ = S.evaluate(body(sub_of(category="hollow", family="nothing", name="hollow_x"), good), lib)
-        check(rules(res) == ["S5"], "a category with no family.json is not a category: %s" % rules(res))
-        shutil.rmtree(os.path.join(lib, "sounds/hollow"))
-        shutil.rmtree(os.path.join(lib, "sounds/wind/empty"))
-
-        # a new effects family gets no UCS
-        eff = json.load(open(os.path.join(lib, "effects/distortion/digital/crunch.freq"), encoding="utf-8"))
-        for k in ("library_id", "library_version"):
-            eff.pop(k, None)
-        sub = sub_of(kind="effects", category="distortion", family="fuzz", name="fuzz_box",
-                     family_new={"title": "Fuzz", "description": "Square-wave fuzz.", "ucs": ""})
-        res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
-        check(res["pass"], "new effects family passes: %s" % res["failures"])
-        S.place(lib, res["target"], sound)
-        fj = json.load(open(os.path.join(lib, "effects/distortion/fuzz/family.json"), encoding="utf-8"))
-        check(fj["ucs"] == "" and fj["kind"] == "effects" and fj["title"] == "Fuzz", "effects family.json: %s" % fj)
-
-        # a new category: a new family in a new folder; approve writes family.json there
-        fam_new = {"title": "Beams", "description": "Long laser beams.", "ucs": "LASERS / BEAM"}
-        sub = sub_of(category="lasers", family="beam", name="laser_beam", family_new=fam_new)
-        res, sound, _ = S.evaluate(body(sub, good), lib)
-        check(res["pass"] and res["target"]["category_new"] and res["target"]["family_new"], "new category passes: %s" % res["failures"])
-        check("category_new" not in res["submission"], "the submission record has no category_new")
-        S.place(lib, res["target"], sound)
-        fj = json.load(open(os.path.join(lib, "sounds/lasers/beam/family.json"), encoding="utf-8"))
-        check(fj == {"kind": "sounds", "category": "lasers", "family": "beam", "ucs": "LASERS / BEAM", "title": "Beams",
-                     "pattern": "", "description": "Long laser beams."}, "family.json in the new category: %s" % fj)
-        check(os.path.exists(os.path.join(lib, "sounds/lasers/beam/laser_beam.freq")), "the Sound in the new category")
-        manifest.update(lib)
-        check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new category")
-        # the category exists now: a new family in it takes its UCS category part from the tree; an old body's
-        # category_new for it is ignored
-        res, _, _ = S.evaluate(body(sub_of(category="lasers", family="pulse", name="laser_pulse",
-                                           category_new={"title": "X", "description": "X", "ucs": "LASERS"},
-                                           family_new={"title": "Pulses", "description": "Short pulses."}), good), lib)
-        check(res["pass"] and not res["target"]["category_new"] and res["target"]["family_ucs"] == "LASERS / PULSE",
-              "a new family in the new category: %s" % res)
-        res, _, _ = S.evaluate(body(sub_of(category="lasers", family="beam", name="laser_zap",
-                                           category_new={"title": "X", "description": "X", "ucs": "LASERS"}), good), lib)
-        check(res["pass"] and not res["target"]["category_new"], "an old body proposing an existing category: %s" % res["failures"])
-        # a category that does not exist, without a new family, fails S5 only
-        res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc"), good), lib)
-        check(rules(res) == ["S5"] and "does not exist yet: propose a new family in it" in res["failures"][0]["message"],
-              "a new category without a new family fails S5: %s" % res["failures"])
-        # a new sounds category needs the family's UCS name; an old body's category_new.ucs supplies the category part
-        res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
-                                           family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
-        check(rules(res) == ["S6"] and "UCS" in res["failures"][0]["message"], "a new sounds category without UCS fails S6: %s" % res["failures"])
-        res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
-                                           category_new={"title": "Plasma", "description": "P.", "ucs": "PLASMA"},
-                                           family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
-        check(res["pass"] and res["target"]["category_new"] and res["target"]["family_ucs"] == "PLASMA / ARC",
-              "an old body's category_new.ucs as the category part: %s" % res)
-        res, _, _ = S.evaluate(body(sub_of(category="Plasma-Guns", family="arc", name="plasma_arc",
-                                           family_new={"title": "Arcs", "description": "Arcs.", "ucs": "PLASMA / ARC"}), good), lib)
-        check(rules(res)[:1] == ["S5"] and "at most 24 characters" in res["failures"][0]["message"], "a bad category name fails S5: %s" % res["failures"])
-        # a reviewer's path to a new category name: created there, its UCS from the folder name
-        res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
-                                           family_new={"title": "Arcs", "description": "Arcs.", "ucs": "PLASMA / ARC"}), good),
-                               lib, "sounds/ion/arc", None)
-        check(res["pass"] and res["target"]["category_new"] and res["target"]["path"] == "sounds/ion/arc/plasma_arc.freq"
-              and res["target"]["family_ucs"] == "ION / ARC" and res["target"]["family_title"] == "Arcs",
-              "a reviewer's path to a new category name: %s" % res)
-        res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc"), good), lib, "sounds/zap/bolt", None)
-        check(res["pass"] and res["target"]["family_title"] == "Bolt" and res["target"]["family_ucs"] == "ZAP / BOLT",
-              "a reviewer's path to a new category without a proposal: %s" % res)
-        # a new effects category needs no UCS
-        sub = sub_of(kind="effects", category="glitch", family="stutter", name="stutter_fast",
-                     family_new={"title": "Stutter", "description": "Repeats.", "ucs": ""})
-        res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
-        check(res["pass"] and res["target"]["category_new"], "new effects category passes: %s" % res["failures"])
-        S.place(lib, res["target"], sound)
-        fj = json.load(open(os.path.join(lib, "effects/glitch/stutter/family.json"), encoding="utf-8"))
-        check(fj["ucs"] == "" and fj["category"] == "glitch", "effects category family.json: %s" % fj)
-
-        # S8: a category of 30 families takes no new one (29 does)
-        cats = os.path.join(tmp, "cats")
-        S.copy_tree(lib, cats)
-        have = len(S.families(cats, "sounds", "wind"))
-        for i in range(S.FAMILIES_PER_CATEGORY - 1 - have):
-            d = os.path.join(cats, "sounds/wind/f%02d" % i)
-            os.makedirs(d)
-            shutil.copy(os.path.join(cats, "sounds/wind/general/family.json"), d)
-        newfam = sub_of(family="cyclone", name="wind_cyclone",
-                        family_new={"title": "Cyclone", "description": "Cyclones.", "ucs": "WIND / CYCLONE"})
-        res, _, _ = S.evaluate(body(newfam, good), cats)
-        check(res["pass"], "a 30th family passes: %s" % res["failures"])
-        d = os.path.join(cats, "sounds/wind/f99")
-        os.makedirs(d)
-        shutil.copy(os.path.join(cats, "sounds/wind/general/family.json"), d)
-        res, _, _ = S.evaluate(body(newfam, good), cats)
-        check(rules(res) == ["S8"] and "max 30" in res["failures"][0]["message"], "a 31st family fails S8: %s" % res["failures"])
-        shutil.rmtree(cats)
-
-        # review commands
-        c = S.parse_command("/approve sounds/wind/storm wind_squall\r\nthanks")
-        check(c == {"command": "approve", "path": "sounds/wind/storm", "name": "wind_squall", "reason": ""}, "approve with path and name: %s" % c)
-        check(S.parse_command("/approve")["command"] == "approve", "bare approve")
-        c = S.parse_command("/approve wind_squall")
-        check(c["path"] is None and c["name"] == "wind_squall", "approve with a name only")
-        c = S.parse_command("/reject Too loud.\nTry again.")
-        check(c["command"] == "reject" and c["reason"] == "Too loud.\nTry again.", "reject with a reason: %s" % c)
-        check(S.parse_command("Looks good, /approve later")["command"] is None, "a command must start the comment")
-
-        # the comment
-        res, _, _ = S.evaluate(body(sub_of(name="wind_calm"), good), lib)
-        url = "https://github.com/o/r/actions/runs/123"
-        md = S.comment_markdown(res, url, "issue-7.freq")
-        check(md.startswith("**PASS**") and url in md and "`issue-7.freq`" in md and "Artifacts" in md and "sign in" in md
-              and "open the `.freq` in the FreqShow app" in md, "pass comment with the download line: %s" % md)
-        # every pass comment ends with the reviewer's instructions: each command form with its example, as parse_command reads it
-        check("### For the reviewer" in md and md.index("### For the reviewer") > md.index("Download:"), "reviewer section after the download")
-        tail = md[md.index("### For the reviewer"):]
-        check(len(tail.strip().splitlines()) <= 15, "reviewer section under 15 lines: %d" % len(tail.strip().splitlines()))
-        for ex, want in (("/approve", (None, None)), ("/approve sounds/metal/impact", ("sounds/metal/impact", None)),
-                         ("/approve anvil_ring", (None, "anvil_ring")),
-                         ("/approve sounds/metal/impact anvil_ring", ("sounds/metal/impact", "anvil_ring"))):
-            check("`%s`" % ex in tail, "the reviewer section shows %s" % ex)
-            c = S.parse_command(ex)
-            check(c["command"] == "approve" and (c["path"], c["name"]) == want, "%s reads as documented: %s" % (ex, c))
-        check("`/reject <reason>`" in tail and S.parse_command("/reject Too close to metal/impact/anvil.")["command"] == "reject",
-              "the reject form and its example")
-        check("gates run again at the final place" in tail and "collaborator" in tail, "the final-place and who-counts lines")
-        check("Library gate" not in md and "Preview" not in md, "no library gate or preview lines")
-        md = S.comment_markdown(res)
-        check(md.startswith("**PASS**") and "Download unavailable" in md and "### For the reviewer" in md
-              and "save the recipe in the issue body" in md, "pass comment without a run URL")
-        res, _, _ = S.evaluate(body(sub_of(category="photons"), good), lib)
-        md = S.comment_markdown(res, url, "issue-7.freq")
-        check(md.startswith("**Gate failed") and "`S5`" in md and url not in md, "S5 listed in the fail comment, no download line")
-        tail = md[md.index("### For the reviewer"):] if "### For the reviewer" in md else ""
-        check("`/reject <reason>`" in tail and "/approve" not in tail and "collaborator" in tail, "fail comment: the reject form only: %s" % tail)
-
-        # a reviewer re-filing into a family not there yet: it is created, titled from its folder name
-        res, sound, _ = S.evaluate(body(sub_of(name="wind_eddy"), good), lib, "sounds/wind/eddies", None)
-        check(res["pass"] and res["target"]["family_new"] and res["target"]["family_title"] == "Eddies", "re-file creates the family: %s" % res)
-        S.place(lib, res["target"], sound)
-        fj = json.load(open(os.path.join(lib, "sounds/wind/eddies/family.json"), encoding="utf-8"))
-        check(fj["ucs"] == "WIND / EDDIES" and fj["title"] == "Eddies" and fj["description"] == "A family of wind eddies Sounds.",
-              "family.json for the re-filed family: %s" % fj)
+        test_basics(tmp, lib, wind, good)
+        test_parity(tmp, lib, wind, good)
+        test_families(tmp, lib, wind, good)
+        test_commands_and_comments(tmp, lib, good)
+        test_refile(tmp, lib, good)
+        test_ci(tmp, lib, good)
+        test_sample_and_event(tmp)
+        test_workflows()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("test_submission: %d checks passed" % CHECKS)
     return 0
+
+
+def test_basics(tmp, lib, wind, good):
+    # a valid Synth
+    res, sound, data = S.evaluate(body(sub_of(), good), lib)
+    check(res["pass"], "valid synth passes: %s" % res["failures"])
+    check(data == good, "json freq block decodes to the exact file (CRLF read as LF)")
+    check(res["target"]["path"] == "sounds/wind/general/wind_gusty.freq", "target path")
+    check(res["target"]["id"] == "wind/wind_gusty", "target id")
+
+    # the gz path decodes the exact bytes
+    res, sound, data = S.evaluate(body(sub_of(), good, gz=True), lib)
+    check(res["pass"] and data == good, "gz path passes with identical bytes: %s" % res["failures"])
+
+    # the earlier body form (no <details> wrappers, tickets before 2026-12-05) reads the same
+    res, sound, data = S.evaluate(body(sub_of(), good, details=False), lib)
+    check(res["pass"] and data == good, "body without <details> wrappers passes with identical bytes")
+    res, sound, data = S.evaluate(body(sub_of(), good, gz=True, details=False), lib)
+    check(res["pass"] and data == good, "gz body without <details> wrappers passes")
+
+    # a Layered file
+    layered = {"format": 1, "type": "layered", "name": "Layer", "tracks": [{"blocks": [
+        {"id": "a", "sound": {"embed": {"type": "synth", "units": []}}, "length": 1}]}]}
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(layered)), lib)
+    check(rules(res) == ["S3"], "layered fails S3: %s" % rules(res))
+    check("tracks" in msg(res), "S3 names the tracks key")
+
+    # a Synth with an effects slot carrying a link
+    linked = copy.deepcopy(wind)
+    linked["effects"] = [{"id": "room", "sound": {"link": "addons/freqshow/library/effects/space/reverb/room.freq"}}]
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(linked)), lib)
+    check(rules(res) == ["S3"] and "'link'" in msg(res), "effects link fails S3: %s" % res["failures"])
+
+    # a Synth embedding a Recorded Sound
+    rec = copy.deepcopy(wind)
+    rec["effects"] = [{"id": "x", "sound": {"embed": {"type": "recorded", "file": "a.wav"}}}]
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(rec)), lib)
+    check(rules(res) == ["S3"], "embedded recorded fails S3: %s" % rules(res))
+
+    # bad category, bad kind, parts
+    res, _, _ = S.evaluate(body(sub_of(category="lasers"), good), lib)
+    check(rules(res) == ["S5"] and "does not exist yet" in msg(res), "unknown category fails S5: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(kind="parts"), good), lib)
+    check("S4" in rules(res), "parts fails S4: %s" % rules(res))
+
+    # unknown family with no new-family facts
+    res, _, _ = S.evaluate(body(sub_of(family="squall"), good), lib)
+    check(rules(res) == ["S6"] and "does not exist" in msg(res), "unknown family without family_new fails S6: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(family="Squall Big"), good), lib)
+    check(rules(res) == ["S6"], "bad family name fails S6: %s" % rules(res))
+
+    # duplicate name (same folder), id taken in another family of the category, bad name
+    res, _, _ = S.evaluate(body(sub_of(name="wind"), good), lib)
+    check(rules(res) == ["S7"], "duplicate file fails S7: %s" % rules(res))
+    res, _, _ = S.evaluate(body(sub_of(name="wind_breeze"), good), lib)
+    check(rules(res) == ["S7"] and "taken" in msg(res), "id taken elsewhere fails S7: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(name="Wind-2"), good), lib)
+    check(rules(res) == ["S7"], "bad name fails S7: %s" % rules(res))
+
+    # ids are found by walking the tree (no index file): another kind's folder, a library_id, a retired name
+    ids = os.path.join(tmp, "ids")
+    S.copy_tree(lib, ids)
+    roots = sorted(f for f in os.listdir(ids) if f.endswith(".json"))
+    check(roots == ["manifest.json"], "no index or registry file at the root: %s" % roots)
+    os.makedirs(os.path.join(ids, "parts/wind/bits"))
+    shutil.copy(os.path.join(ids, "sounds/wind/general/wind.freq"), os.path.join(ids, "parts/wind/bits/wind_ghost.freq"))
+    res, _, _ = S.evaluate(body(sub_of(name="wind_ghost"), good), ids)
+    check(rules(res) == ["S7"] and "taken" in msg(res), "an id taken in another kind fails S7: %s" % res["failures"])
+    relabelled = dict(json.load(open(os.path.join(ids, "sounds/wind/general/wind.freq"), encoding="utf-8")), library_id="wind/wind_old")
+    with open(os.path.join(ids, "sounds/wind/vegetation/wind_new.freq"), "w", encoding="utf-8") as f:
+        json.dump(relabelled, f)
+    res, _, _ = S.evaluate(body(sub_of(name="wind_old"), good), ids)
+    check(rules(res) == ["S7"], "an id held as another file's library_id fails S7: %s" % rules(res))
+    fjp = os.path.join(ids, "sounds/wind/general/family.json")
+    fj = json.load(open(fjp, encoding="utf-8"))
+    fj.setdefault("sounds", {})["wind_gone"] = {"retired": "2026-12-05", "replaced_by": "wind/wind"}
+    with open(fjp, "w", encoding="utf-8") as f:
+        json.dump(fj, f)
+    res, _, _ = S.evaluate(body(sub_of(name="wind_gone"), good), ids)
+    check(rules(res) == ["S7"], "a retired id fails S7: %s" % rules(res))
+    res, _, _ = S.evaluate(body(sub_of(name="wind_free"), good), ids)
+    check(res["pass"], "a free id passes: %s" % res["failures"])
+    shutil.rmtree(ids)
+
+    # malformed bodies
+    res, _, _ = S.evaluate(body(sub_of(), good, marker=False), lib)
+    check(rules(res) == ["S2"], "no marker fails S2")
+    res, _, _ = S.evaluate(body(sub_of(), b'{"format": 2, "type": "synth"}\n'), lib)
+    check(rules(res) == ["S2"] and msg(res) == "the recipe's format is 2; must be 1", "format 2 fails S2: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), b'not json\n'), lib)
+    check(rules(res) == ["S2"], "not JSON fails S2: %s" % rules(res))
+    res, _, _ = S.evaluate(body(sub_of(), b'{"format": 1, "type": "synth", "x": NaN}\n'), lib)
+    check(rules(res) == ["S2"] and "not JSON" in msg(res), "NaN is not JSON (the app's parser refuses it too): %s" % res["failures"])
+
+    # S8: a full family
+    fdir = os.path.join(lib, "sounds/wind/general")
+    full = os.path.join(tmp, "full")
+    S.copy_tree(lib, full)
+    for i in range(19):
+        shutil.copy(os.path.join(fdir, "wind.freq"), os.path.join(full, "sounds/wind/general/w%s.freq" % chr(97 + i)))
+    res, _, _ = S.evaluate(body(sub_of(), good), full)
+    check(rules(res) == ["S8"], "a 21st Sound fails S8: %s" % rules(res))
+    shutil.rmtree(full)
+
+    # overrides: /approve path and name
+    res, _, _ = S.evaluate(body(sub_of(category="lasers"), good), lib, "sounds/wind/vegetation", "wind_rustle")
+    check(res["pass"] and res["target"]["path"] == "sounds/wind/vegetation/wind_rustle.freq", "overrides apply: %s" % res)
+
+    # approve a valid Synth into an existing family (on a copy: the fixture stays as built for the later tests)
+    lib2 = os.path.join(tmp, "approve")
+    S.copy_tree(lib, lib2)
+    shutil.copy(os.path.join(lib, "README.md"), lib2)
+    v0 = manifest.build(lib2)["version"]
+    res, sound, _ = S.evaluate(body(sub_of(), good), lib2)
+    fp = S.place(lib2, res["target"], sound)
+    placed = json.load(open(fp, encoding="utf-8"))
+    keys = list(placed)
+    check(placed["library_id"] == "wind/wind_gusty" and placed["library_version"] == 1, "library_id and version set")
+    check(keys.index("library_id") == keys.index("tags") + 1, "library_id placed after tags")
+    _, m = manifest.update(lib2)
+    check(m["version"] != v0 and any(f["path"] == "sounds/wind/general/wind_gusty.freq" for f in m["files"]), "manifest updated")
+    check(manifest.main([lib2, "--check"]) == 0, "manifest --check is clean after update")
+    written, _ = manifest.update(lib2)
+    check(not written, "an unchanged library leaves manifest.json untouched")
+    res, _, _ = S.evaluate(body(sub_of(), good), lib2)
+    check(rules(res) == ["S7"], "the same submission again fails S7")
+    shutil.rmtree(lib2)
+
+
+def test_parity(tmp, lib, wind, good):
+    """The S1-S8 details the app's fq_submit_gates.gd reads the same way (the review of 2026-12-05)."""
+    # names and folders are matched whole: "$" would let a final newline through
+    for bad in ("wind_zz\n", "wind\n", "a" * 25):
+        check(not S.folder_ok(bad), "folder %r is refused" % bad)
+    check(S.folder_ok("a" * 24) and S.name_ok("a" * 32) and not S.name_ok("a" * 33) and not S.name_ok("wind_x\n"),
+          "folder and name lengths, and a newline in a name")
+    res, _, _ = S.evaluate(body(sub_of(family="wind_zz\n", family_new={"title": "Z", "description": "Z.", "ucs": "WIND / ZZ"}), good), lib)
+    check(rules(res) == ["S6"] and "at most 24 characters" in msg(res), "a family with a final newline fails S6: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(name="wind_x\n"), good), lib)
+    check(rules(res) == ["S7"], "a name with a final newline fails S7: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(category="wind\n"), good), lib)
+    check(rules(res)[:1] == ["S5"] and "at most 24 characters" in msg(res), "a category with a final newline fails S5: %s" % res["failures"])
+    check(S.LIB_FILE_RE.fullmatch("sounds/wind/general/wind.freq") and not S.LIB_FILE_RE.fullmatch("sounds/wind/general/wind.freq\n")
+          and not S.LIB_FILE_RE.fullmatch("sounds/../general/x.freq"), "the apply job's path pattern is matched whole")
+
+    # S2 format: the number 1 (1.0 too: the app's JSON reads every number as a float); true is not 1
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(dict(wind, format=True))), lib)
+    check(rules(res) == ["S2"] and msg(res) == "the recipe's format is true; must be 1", "format true fails S2: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(dict(wind, format=1.0))), lib)
+    check(res["pass"], "format 1.0 passes: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(dict(wind, format="1"))), lib)
+    check(rules(res) == ["S2"] and msg(res) == "the recipe's format is '1'; must be 1", "format '1' fails S2: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), b'{"type": "synth"}\n'), lib)
+    check(rules(res) == ["S2"] and msg(res) == "the recipe's format is None; must be 1", "no format fails S2: %s" % res["failures"])
+
+    # S1: a gz body over 100 KB says its real size; over 2 MB says so
+    big = copy.deepcopy(wind)
+    big["description"] = "Wind. " + "x" * 110000
+    res, _, _ = S.evaluate(body(sub_of(), freq_bytes(big), gz=True), lib)
+    check(rules(res) == ["S1"] and msg(res) == "the file is %d bytes; at most 102400 (100 KB)" % len(freq_bytes(big)),
+          "over 100 KB fails S1 only, with the real size: %s" % res["failures"])
+    huge = dict(wind, description="x" * (S.MAX_READ + 10))
+    res, _, data = S.evaluate(body(sub_of(), freq_bytes(huge), gz=True), lib)
+    check(rules(res) == ["S1"] and msg(res) == "the file is over 2 MB; at most 102400 (100 KB)" and len(data) == S.MAX_READ + 1,
+          "over 2 MB fails S1, decoded no further: %s" % res["failures"])
+
+    # S2: a byte order mark is refused, in either block
+    bom = S.BOM + good
+    res, _, _ = S.evaluate(body(sub_of(), bom, gz=True), lib)
+    check(rules(res) == ["S2"] and msg(res) == "the file starts with a UTF-8 byte order mark (BOM): save it without one",
+          "a BOM in the gz block fails S2: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), bom), lib)
+    check(rules(res) == ["S2"] and "byte order mark" in msg(res), "a BOM in the json freq block fails S2: %s" % res["failures"])
+
+    # S2: nesting, checked before parsing (64 levels pass, 65 fail; a deep file never crashes the job)
+    def nested(levels):
+        inner = "[" * (levels - 1) + "]" * (levels - 1)
+        return ('{"format": 1, "type": "synth", "deep": %s, "s": "[[[[{{{{"}\n' % inner).encode("utf-8")
+    check(S.nesting(nested(64)) == 64, "nesting counts levels, not brackets in strings: %d" % S.nesting(nested(64)))
+    res, _, _ = S.evaluate(body(sub_of(), nested(64)), lib)
+    check(res["pass"], "64 levels pass: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), nested(65)), lib)
+    check(rules(res) == ["S2"] and msg(res) == "the file is nested too deeply (more than 64 levels)", "65 levels fail S2: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(), nested(40000), gz=True), lib)
+    check(rules(res) == ["S2"] and "nested too deeply" in msg(res), "40,000 levels fail S2: %s" % res["failures"])
+    deep_sub = S.MARKER + "\n```json submission\n" + "[" * 100000 + "]" * 100000 + "\n```\n```json freq\n{}\n```\n"
+    res, _, _ = S.evaluate(deep_sub, lib)
+    check(rules(res) == ["S2"] and "nested too deeply" in msg(res), "a deep submission block fails S2: %s" % res["failures"])
+    out = os.path.join(tmp, "deep_out")
+    bp = os.path.join(tmp, "deep_body.md")
+    put(bp, deep_sub)
+    check(ci.main(["check", "--body", bp, "--library", lib, "--out", out]) == 0, "ci.py check survives a deep body")
+    r = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+    check(r["pass"] is False and rules(r) == ["S2"], "ci.py writes the S2 failure for a deep body (so a comment is posted)")
+    shutil.rmtree(out)
+
+    # S6 UCS: exactly one " / "; required for a new sounds family in an existing category too; its category part is
+    # the tree's
+    check(not S.ucs_ok("WIND / SQUALL / X") and S.ucs_ok("WIND / SEA GUSTS"), "ucs_ok: exactly one ' / '")
+    res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
+                                       family_new={"title": "S", "description": "S.", "ucs": "WIND / SQUALL / X"}), good), lib)
+    check(rules(res) == ["S6"] and "UCS" in msg(res), "two ' / ' fail S6: %s" % res["failures"])
+    for empty in ("", None):
+        fn = {"title": "Squalls", "description": "Sudden squalls."}
+        if empty is not None:
+            fn["ucs"] = empty
+        res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall", family_new=fn), good), lib)
+        check(rules(res) == ["S6"] and msg(res) == "new family 'squall' needs its UCS name in family_new.ucs: \"CATEGORY / "
+              "FAMILY\" in upper case (got '')", "no UCS in an existing category fails S6 (%r): %s" % (empty, res["failures"]))
+    res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
+                                       family_new={"title": "S", "description": "S.", "ucs": "GUST / SQUALL"}), good), lib)
+    check(rules(res) == ["S6"] and msg(res) == "new family 'squall' has the UCS name 'GUST / SQUALL': it must start with "
+          "'WIND / ' like the other families of sounds/wind", "a UCS category part unlike the tree's fails S6: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
+                                       family_new={"title": "S", "description": "S.", "ucs": "WIND / SQUALL"}), good), lib)
+    check(res["pass"] and res["target"]["family_ucs"] == "WIND / SQUALL", "the tree's category part passes: %s" % res["failures"])
+    # families that disagree: the first in name order names the category
+    odd = os.path.join(tmp, "odd")
+    S.copy_tree(lib, odd)
+    put(os.path.join(odd, "sounds/wind/aaa/family.json"), json.dumps(family_json("sounds", "wind", "aaa", "AIR / AAA", "A")))
+    check(S.category_ucs(S.families(odd, "sounds", "wind")) == "AIR", "disagreeing families: the first in name order")
+    res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
+                                       family_new={"title": "S", "description": "S.", "ucs": "WIND / SQUALL"}), good), odd)
+    check(rules(res) == ["S6"] and "'AIR / '" in msg(res), "disagreeing families: checked against the first: %s" % res["failures"])
+    shutil.rmtree(odd)
+    check(S.show(True) == "true" and S.show(None) == "None" and S.show(2.0) == "2" and S.show("x") == "'x'"
+          and S.show(1.5) == "1.5", "values in messages read as the app writes them")
+
+
+def test_families(tmp, lib, wind, good):
+    lib = os.path.join(tmp, "fam")
+    make_library(lib)
+    # a new family (ucs as the app sends it since 2026-12-05)
+    sub = sub_of(family="storm", name="wind_storm",
+                 family_new={"title": "Storm wind", "description": "Heavy storm winds.", "ucs": "WIND / STORM"})
+    res, sound, _ = S.evaluate(body(sub, good), lib)
+    check(res["pass"] and res["target"]["family_new"] and not res["target"]["category_new"], "new family passes: %s" % res["failures"])
+    S.place(lib, res["target"], sound)
+    fj = json.load(open(os.path.join(lib, "sounds/wind/storm/family.json"), encoding="utf-8"))
+    check(fj == {"kind": "sounds", "category": "wind", "family": "storm", "ucs": "WIND / STORM", "title": "Storm wind",
+                 "pattern": "", "description": "Heavy storm winds."}, "family.json for the new family: %s" % fj)
+    check(list(fj) == list(json.load(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8"))),
+          "the new family.json has the existing files' fields in their order")
+    check(sorted(f for f in os.listdir(lib) if f.endswith(".json")) == ["manifest.json"], "no registry written at the root")
+    manifest.update(lib)
+    check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new family")
+    # the family exists now: a second Sound joins it and family_new is ignored
+    res, _, _ = S.evaluate(body(dict(sub, name="wind_gale"), good), lib)
+    check(res["pass"] and not res["target"]["family_new"], "the new family exists now: %s" % res["failures"])
+    # a family ucs that is not "CATEGORY / FAMILY" in upper case fails S6
+    for bad in ("wind / squall", "SQUALL", " / SQUALL"):
+        res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
+                                           family_new={"title": "S", "description": "S.", "ucs": bad}), good), lib)
+        check(rules(res) == ["S6"] and "UCS" in msg(res), "ucs %r fails S6: %s" % (bad, res["failures"]))
+    before = open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read()
+    res, sound, _ = S.evaluate(body(sub_of(name="wind_still"), good), lib)
+    S.place(lib, res["target"], sound)
+    check(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read() == before,
+          "an existing family.json is left as it is")
+
+    # a folder without family.json is not a family, and a category with no family.json is not a category
+    os.makedirs(os.path.join(lib, "sounds/wind/empty"))
+    res, _, _ = S.evaluate(body(sub_of(family="empty", name="wind_empty"), good), lib)
+    check(rules(res) == ["S6"], "a folder without family.json is not a family: %s" % rules(res))
+    os.makedirs(os.path.join(lib, "sounds/hollow/nothing"))
+    res, _, _ = S.evaluate(body(sub_of(category="hollow", family="nothing", name="hollow_x"), good), lib)
+    check(rules(res) == ["S5"], "a category with no family.json is not a category: %s" % rules(res))
+    shutil.rmtree(os.path.join(lib, "sounds/hollow"))
+    shutil.rmtree(os.path.join(lib, "sounds/wind/empty"))
+
+    # a new effects family gets no UCS
+    eff = json.load(open(os.path.join(lib, "effects/distortion/digital/crunch.freq"), encoding="utf-8"))
+    for k in ("library_id", "library_version"):
+        eff.pop(k, None)
+    sub = sub_of(kind="effects", category="distortion", family="fuzz", name="fuzz_box",
+                 family_new={"title": "Fuzz", "description": "Square-wave fuzz.", "ucs": ""})
+    res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
+    check(res["pass"], "new effects family passes: %s" % res["failures"])
+    S.place(lib, res["target"], sound)
+    fj = json.load(open(os.path.join(lib, "effects/distortion/fuzz/family.json"), encoding="utf-8"))
+    check(fj["ucs"] == "" and fj["kind"] == "effects" and fj["title"] == "Fuzz", "effects family.json: %s" % fj)
+
+    # a new category: a new family in a new folder; approve writes family.json there
+    fam_new = {"title": "Beams", "description": "Long laser beams.", "ucs": "LASERS / BEAM"}
+    sub = sub_of(category="lasers", family="beam", name="laser_beam", family_new=fam_new)
+    res, sound, _ = S.evaluate(body(sub, good), lib)
+    check(res["pass"] and res["target"]["category_new"] and res["target"]["family_new"], "new category passes: %s" % res["failures"])
+    check("category_new" not in res["submission"], "the submission record has no category_new")
+    S.place(lib, res["target"], sound)
+    fj = json.load(open(os.path.join(lib, "sounds/lasers/beam/family.json"), encoding="utf-8"))
+    check(fj == {"kind": "sounds", "category": "lasers", "family": "beam", "ucs": "LASERS / BEAM", "title": "Beams",
+                 "pattern": "", "description": "Long laser beams."}, "family.json in the new category: %s" % fj)
+    check(os.path.exists(os.path.join(lib, "sounds/lasers/beam/laser_beam.freq")), "the Sound in the new category")
+    manifest.update(lib)
+    check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new category")
+    # the category exists now: an old body's category_new.ucs still gives the category part; it must be the tree's
+    res, _, _ = S.evaluate(body(sub_of(category="lasers", family="pulse", name="laser_pulse",
+                                       category_new={"title": "X", "description": "X", "ucs": "LASERS"},
+                                       family_new={"title": "Pulses", "description": "Short pulses."}), good), lib)
+    check(res["pass"] and not res["target"]["category_new"] and res["target"]["family_ucs"] == "LASERS / PULSE",
+          "an old body's category_new.ucs in the new category: %s" % res)
+    res, _, _ = S.evaluate(body(sub_of(category="lasers", family="pulse", name="laser_pulse",
+                                       family_new={"title": "Pulses", "description": "Short pulses."}), good), lib)
+    check(rules(res) == ["S6"] and "needs its UCS" in msg(res), "no UCS at all fails S6, even in an existing category: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(category="lasers", family="beam", name="laser_zap",
+                                       category_new={"title": "X", "description": "X", "ucs": "LASERS"}), good), lib)
+    check(res["pass"] and not res["target"]["category_new"], "an old body proposing an existing category: %s" % res["failures"])
+    # a category that does not exist, without a new family, fails S5 only
+    res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc"), good), lib)
+    check(rules(res) == ["S5"] and "does not exist yet: propose a new family in it" in msg(res),
+          "a new category without a new family fails S5: %s" % res["failures"])
+    # a new sounds category needs the family's UCS name; an old body's category_new.ucs supplies the category part
+    res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
+                                       family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
+    check(rules(res) == ["S6"] and "UCS" in msg(res), "a new sounds category without UCS fails S6: %s" % res["failures"])
+    res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
+                                       category_new={"title": "Plasma", "description": "P.", "ucs": "PLASMA"},
+                                       family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
+    check(res["pass"] and res["target"]["category_new"] and res["target"]["family_ucs"] == "PLASMA / ARC",
+          "an old body's category_new.ucs as the category part: %s" % res)
+    res, _, _ = S.evaluate(body(sub_of(category="Plasma-Guns", family="arc", name="plasma_arc",
+                                       family_new={"title": "Arcs", "description": "Arcs.", "ucs": "PLASMA / ARC"}), good), lib)
+    check(rules(res)[:1] == ["S5"] and "at most 24 characters" in msg(res), "a bad category name fails S5: %s" % res["failures"])
+    # a new effects category needs no UCS
+    sub = sub_of(kind="effects", category="glitch", family="stutter", name="stutter_fast",
+                 family_new={"title": "Stutter", "description": "Repeats.", "ucs": ""})
+    res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
+    check(res["pass"] and res["target"]["category_new"], "new effects category passes: %s" % res["failures"])
+    S.place(lib, res["target"], sound)
+    fj = json.load(open(os.path.join(lib, "effects/glitch/stutter/family.json"), encoding="utf-8"))
+    check(fj["ucs"] == "" and fj["category"] == "glitch", "effects category family.json: %s" % fj)
+
+    # S8: a category of 30 families takes no new one (29 does)
+    cats = os.path.join(tmp, "cats")
+    S.copy_tree(lib, cats)
+    have = len(S.families(cats, "sounds", "wind"))
+    for i in range(S.FAMILIES_PER_CATEGORY - 1 - have):
+        d = os.path.join(cats, "sounds/wind/f%02d" % i)
+        os.makedirs(d)
+        shutil.copy(os.path.join(cats, "sounds/wind/general/family.json"), d)
+    newfam = sub_of(family="cyclone", name="wind_cyclone",
+                    family_new={"title": "Cyclone", "description": "Cyclones.", "ucs": "WIND / CYCLONE"})
+    res, _, _ = S.evaluate(body(newfam, good), cats)
+    check(res["pass"], "a 30th family passes: %s" % res["failures"])
+    d = os.path.join(cats, "sounds/wind/f99")
+    os.makedirs(d)
+    shutil.copy(os.path.join(cats, "sounds/wind/general/family.json"), d)
+    res, _, _ = S.evaluate(body(newfam, good), cats)
+    check(rules(res) == ["S8"] and "max 30" in msg(res), "a 31st family fails S8: %s" % res["failures"])
+    shutil.rmtree(cats)
+    shutil.rmtree(lib)
+
+
+def test_commands_and_comments(tmp, lib, good):
+    c = S.parse_command("/approve sounds/wind/storm wind_squall\r\nthanks")
+    check(c == {"command": "approve", "path": "sounds/wind/storm", "name": "wind_squall", "reason": ""}, "approve with path and name: %s" % c)
+    check(S.parse_command("/approve")["command"] == "approve", "bare approve")
+    c = S.parse_command("/approve wind_squall")
+    check(c["path"] is None and c["name"] == "wind_squall", "approve with a name only")
+    c = S.parse_command("/reject Too loud.\nTry again.")
+    check(c["command"] == "reject" and c["reason"] == "Too loud.\nTry again.", "reject with a reason: %s" % c)
+    check(S.parse_command("Looks good, /approve later")["command"] is None, "a command must start the comment")
+    # the command word in any case (GitHub's startsWith, which starts the job, ignores case)
+    c = S.parse_command("/Approve sounds/wind/storm Wind_X")
+    check(c["command"] == "approve" and c["path"] == "sounds/wind/storm" and c["name"] == "Wind_X", "/Approve reads as /approve: %s" % c)
+    check(S.parse_command("/REJECT Nope")["command"] == "reject" and S.parse_command("/REJECT Nope")["reason"] == "Nope", "/REJECT")
+    for w in ("/approved", "/Approve:", "/rejects"):
+        c = S.parse_command(w + " please")
+        check(c["command"] == "unknown" and c["reason"] == w, "%s is an unknown command: %s" % (w, c))
+    reply = S.reply_markdown(S.parse_command("/approved"))
+    check(reply.startswith("Unknown command `/approved`: nothing was done.") and all(f in reply for f in S.COMMAND_FORMS)
+          and "collaborator" in reply, "the unknown-command reply lists the five forms: %s" % reply)
+    check(len(S.COMMAND_FORMS) == 5, "five command forms")
+    check(S.reply_markdown(S.parse_command("/reject Too loud.")) == "**Rejected.**\n\nToo loud.\n", "the reject reply")
+    check(S.reply_markdown(S.parse_command("/reject")) == "**Rejected.**\n", "a reject with no reason")
+
+    # the gate comment
+    res, _, _ = S.evaluate(body(sub_of(name="wind_calm"), good), lib)
+    url = "https://github.com/o/r/actions/runs/123"
+    md = S.comment_markdown(res, url, "issue-7.freq")
+    check(md.startswith("**PASS**") and url in md and "`issue-7.freq`" in md and "Artifacts" in md and "sign in" in md
+          and "open the `.freq` in the FreqShow app" in md, "pass comment with the download line: %s" % md)
+    # every pass comment ends with the reviewer's instructions: each command form with its example, as parse_command reads it
+    check("### For the reviewer" in md and md.index("### For the reviewer") > md.index("Download:"), "reviewer section after the download")
+    tail = md[md.index("### For the reviewer"):]
+    check(len(tail.strip().splitlines()) <= 15, "reviewer section under 15 lines: %d" % len(tail.strip().splitlines()))
+    for ex, want in (("/approve", (None, None)), ("/approve sounds/metal/impact", ("sounds/metal/impact", None)),
+                     ("/approve anvil_ring", (None, "anvil_ring")),
+                     ("/approve sounds/metal/impact anvil_ring", ("sounds/metal/impact", "anvil_ring"))):
+        check("`%s`" % ex in tail, "the reviewer section shows %s" % ex)
+        c = S.parse_command(ex)
+        check(c["command"] == "approve" and (c["path"], c["name"]) == want, "%s reads as documented: %s" % (ex, c))
+    check("`/reject <reason>`" in tail and S.parse_command("/reject Too close to metal/impact/anvil.")["command"] == "reject",
+          "the reject form and its example")
+    check("gates run again at the final place" in tail and "collaborator" in tail, "the final-place and who-counts lines")
+    check("Library gate" not in md and "Preview" not in md, "no library gate or preview lines")
+    md = S.comment_markdown(res)
+    check(md.startswith("**PASS**") and "Download unavailable" in md and "### For the reviewer" in md
+          and "save the recipe in the issue body" in md, "pass comment without a run URL")
+    res, _, _ = S.evaluate(body(sub_of(category="photons"), good), lib)
+    md = S.comment_markdown(res, url, "issue-7.freq")
+    check(md.startswith("**Gate failed") and "`S5`" in md and url not in md, "S5 listed in the fail comment, no download line")
+    tail = md[md.index("### For the reviewer"):] if "### For the reviewer" in md else ""
+    check("`/reject <reason>`" in tail and "/approve" not in tail and "collaborator" in tail, "fail comment: the reject form only: %s" % tail)
+
+
+def test_refile(tmp, lib, good):
+    """A reviewer's path: the body's family_new only when the path keeps the body's family (docs/library.md 12.3)."""
+    lib = os.path.join(tmp, "refile")
+    make_library(lib)
+    squall = sub_of(family="squall", name="wind_squall",
+                    family_new={"title": "Squalls", "description": "Sudden squalls.", "ucs": "WIND / SQUALL"})
+    # kept: the body's title, description and UCS
+    res, _, _ = S.evaluate(body(squall, good), lib, "sounds/wind/squall", None)
+    t = res["target"]
+    check(res["pass"] and t["family_title"] == "Squalls" and t["family_description"] == "Sudden squalls."
+          and t["family_ucs"] == "WIND / SQUALL", "a path that keeps the body's family keeps its proposal: %s" % t)
+    check("To do" not in S.approved_markdown(res, "https://x/y"), "no to-do when the body's description is used")
+    # moved: titled from the folder, empty description, the to-do in the approve comment
+    res, sound, _ = S.evaluate(body(squall, good), lib, "sounds/wind/sea_breeze", None)
+    t = res["target"]
+    check(res["pass"] and t["family_new"] and t["family_title"] == "Sea Breeze" and t["family_description"] == ""
+          and t["family_ucs"] == "WIND / SEA BREEZE", "a re-file to another family drops the body's proposal: %s" % t)
+    S.place(lib, t, sound)
+    fj = json.load(open(os.path.join(lib, "sounds/wind/sea_breeze/family.json"), encoding="utf-8"))
+    check(fj["title"] == "Sea Breeze" and fj["description"] == "" and fj["ucs"] == "WIND / SEA BREEZE",
+          "family.json for the re-filed family: %s" % fj)
+    md = S.approved_markdown(res, "https://github.com/o/r/blob/master/sounds/wind/sea_breeze/wind_squall.freq")
+    check(md.startswith("**Approved** and added to the library: https://github.com/o/r/blob/master/")
+          and "**To do:**" in md and "`sounds/wind/sea_breeze/family.json`" in md and "\"Sea Breeze\"" in md,
+          "the approve comment asks for the description: %s" % md)
+    # a reviewer's path into a family not there yet with no proposal in the body: the same
+    res, _, _ = S.evaluate(body(sub_of(name="wind_eddy"), good), lib, "sounds/wind/eddies", None)
+    check(res["pass"] and res["target"]["family_new"] and res["target"]["family_title"] == "Eddies"
+          and res["target"]["family_description"] == "" and res["target"]["family_ucs"] == "WIND / EDDIES",
+          "re-file without a proposal creates the family: %s" % res)
+    # a reviewer's path to a new category: created there, its UCS from the folder name, titled from the folder
+    res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
+                                       family_new={"title": "Arcs", "description": "Arcs.", "ucs": "PLASMA / ARC"}), good),
+                           lib, "sounds/ion/arc", None)
+    check(res["pass"] and res["target"]["category_new"] and res["target"]["path"] == "sounds/ion/arc/plasma_arc.freq"
+          and res["target"]["family_ucs"] == "ION / ARC" and res["target"]["family_title"] == "Arc"
+          and res["target"]["family_description"] == "", "a reviewer's path to a new category name: %s" % res)
+    res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc"), good), lib, "sounds/zap/bolt", None)
+    check(res["pass"] and res["target"]["family_title"] == "Bolt" and res["target"]["family_ucs"] == "ZAP / BOLT",
+          "a reviewer's path to a new category without a proposal: %s" % res)
+    shutil.rmtree(lib)
+
+
+def test_ci(tmp, lib, good):
+    """ci.py apply: the write job's copy into master as it is then."""
+    gate = os.path.join(tmp, "gate")
+    master = os.path.join(tmp, "master")
+    out = os.path.join(tmp, "out")
+    make_library(gate)
+    make_library(master)
+    sub = sub_of(family="squall", name="wind_squall",
+                 family_new={"title": "Squalls", "description": "Sudden squalls.", "ucs": "WIND / SQUALL"})
+    res, sound, _ = S.evaluate(body(sub, good), gate)
+    S.place(gate, res["target"], sound)
+    manifest.update(gate)
+    res["files"] = ["manifest.json", "sounds/wind/squall/family.json", "sounds/wind/squall/wind_squall.freq"]
+
+    def stage(r):
+        if os.path.exists(out):
+            shutil.rmtree(out)
+        for p in r.get("files") or []:
+            src = os.path.join(gate, *p.split("/"))
+            if os.path.isfile(src):
+                dst = os.path.join(out, "files", *p.split("/"))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(src, dst)
+        put(os.path.join(out, "result.json"), json.dumps(r))
+
+    msg_path = os.path.join(tmp, "apply.md")
+    stage(res)
+    man_before = open(os.path.join(master, "manifest.json"), encoding="utf-8").read()
+    check(ci.apply(master, out, msg_path) == 0, "apply copies a passing result")
+    check(os.path.isfile(os.path.join(master, "sounds/wind/squall/wind_squall.freq"))
+          and os.path.isfile(os.path.join(master, "sounds/wind/squall/family.json")), "the Sound and the new family.json are copied")
+    check(open(os.path.join(master, "manifest.json"), encoding="utf-8").read() == man_before,
+          "manifest.json is not copied (the caller regenerates it)")
+    # master has it now: a second apply of the same result is refused with a comment, not a crash
+    check(ci.apply(master, out, msg_path) == 3, "apply onto a master that has the Sound is refused")
+    m = open(msg_path, encoding="utf-8").read()
+    check(m.startswith("**Not approved: master changed") and "`S7` sounds/wind/squall/wind_squall.freq already exists" in m,
+          "the refusal says why: %s" % m)
+    # the id taken on master in another family meanwhile
+    master2 = os.path.join(tmp, "master2")
+    make_library(master2)
+    put(os.path.join(master2, "sounds/wind/vegetation/wind_squall.freq"), json.dumps(WIND))
+    check(ci.apply(master2, out, msg_path) == 3 and "the id wind/wind_squall is taken" in open(msg_path, encoding="utf-8").read(),
+          "an id taken on master meanwhile is refused")
+    # the family made on master meanwhile: its family.json stays
+    master3 = os.path.join(tmp, "master3")
+    make_library(master3)
+    mine = json.dumps(family_json("sounds", "wind", "squall", "WIND / SQUALL", "Master's squalls"))
+    put(os.path.join(master3, "sounds/wind/squall/family.json"), mine)
+    check(ci.apply(master3, out, msg_path) == 0 and open(os.path.join(master3, "sounds/wind/squall/family.json"),
+          encoding="utf-8").read() == mine, "a family.json made on master meanwhile is kept")
+    # a path outside the pattern (a newline, a parent folder, another root file) is refused with a comment
+    for bad in ("sounds/wind/squall/wind_squall.freq\n", "../x.json", ".github/workflows/x.yml"):
+        r = dict(res, files=res["files"] + [bad])
+        put(os.path.join(out, "result.json"), json.dumps(r))
+        rc = ci.apply(os.path.join(tmp, "master4"), out, msg_path)
+        check(rc == 3 and "outside the library's pattern" in open(msg_path, encoding="utf-8").read(), "path %r refused: %d" % (bad, rc))
+    put(os.path.join(out, "result.json"), json.dumps(dict(res, **{"pass": False})))
+    check(ci.apply(master, out, msg_path) == 3, "a failed result is never applied")
+    for d in (gate, master, master2, master3, out):
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def test_sample_and_event(tmp):
+    # the push-time sample: the library's Wind when it is there, else the first Synth Sound; it passes the gates
+    for wind, want in ((True, "sounds/wind/general/wind_sample.freq"), (False, "sounds/wind/vegetation/wind_breeze_sample.freq")):
+        lib = os.path.join(tmp, "sample")
+        make_library(lib, wind=wind)
+        bp = os.path.join(tmp, "sample.md")
+        S.write_sample(lib, bp)
+        res, _, _ = S.evaluate(open(bp, encoding="utf-8").read(), lib)
+        check(res["pass"] and res["target"]["path"] == want, "the sample (wind=%s) passes as %s: %s" % (wind, want, res))
+        shutil.rmtree(lib)
+    # the event payload to files: a 65,536-character body of multi-byte text, and a null body
+    text = ("é水\U0001f30a\r\n" * 20000)[:65536]
+    ev = os.path.join(tmp, "event.json")
+    put(ev, json.dumps({"issue": {"number": 3, "body": text}, "comment": {"body": "/approve"}}))
+    bo, co = os.path.join(tmp, "b.md"), os.path.join(tmp, "c.md")
+    check(S.main(["event", "--event", ev, "--body", bo, "--comment", co]) == 0, "event writes the files")
+    with open(bo, encoding="utf-8", newline="") as f:
+        check(f.read() == text, "the body is written as it is (CRLF kept, multi-byte text)")
+    check(len(text.encode("utf-8")) > 128 * 1024, "the test body is over the 128 KiB environment cap")
+    check(open(co, encoding="utf-8").read() == "/approve", "the comment is written")
+    put(ev, json.dumps({"issue": {"number": 3, "body": None}}))
+    S.write_event(ev, bo, co)
+    check(open(bo, encoding="utf-8").read() == "" and open(co, encoding="utf-8").read() == "", "a null body or no comment is ''")
+
+
+def test_workflows():
+    """What a hand trace of the workflows rests on (GitHub runs them; these guard the edits)."""
+    def read(name):
+        with open(os.path.join(WORKFLOWS, name), encoding="utf-8") as f:
+            return f.read()
+    if not os.path.isdir(WORKFLOWS):
+        return
+    texts = {n: read(n) for n in sorted(os.listdir(WORKFLOWS)) if n.endswith(".yml")}
+    for n, t in texts.items():
+        check("\t" not in t, "%s has no tabs" % n)
+        check("BODY: ${{" not in t and "COMMENT: ${{" not in t, "%s passes no issue text through the environment" % n)
+    review = texts.get("review.yml", "")
+    check(review.count("ref: master") == 2, "both review checkouts take master as it is now")
+    check("--remove-label gate-passed" in review, "a refused approve swaps gate-passed for gate-failed")
+    check("cancel-in-progress: false" in review and "'library-write'" in review, "commands queue in one group, none cancelled in progress")
+    check("Review command on #" in review and "Review command on #" in texts.get("review-cancelled.yml", ""),
+          "the cancelled-run notice reads the issue from review.yml's run-name")
+    check("submission.py event" in texts.get("submission.yml", "") and "submission.py event" in review,
+          "the issue text comes from the event payload")
+    man = texts.get("manifest.yml", "")
+    check(man.index("selftest:") > man.index("Regenerate and commit"), "the self-test is its own job after the manifest's")
 
 
 if __name__ == "__main__":

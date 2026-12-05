@@ -1,0 +1,32 @@
+name: Review cancelled
+# docs/library.md 12.3 (FreqShow repository): review.yml runs maintainers' commands one at a time in the concurrency
+# group `library-write`, and GitHub keeps at most one run waiting in a group: a third command posted while one runs and
+# one waits cancels the waiting one before any of its steps run, so that run cannot answer for itself. This workflow
+# answers it: when a Review run started by a comment ends cancelled, it reads the issue number from the run's name
+# (review.yml's run-name "Review command on #N") and, if the issue is still open, asks for the command again.
+on:
+  workflow_run:
+    workflows: [Review]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  notice:
+    if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.event == 'issue_comment'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: ${{ github.event.workflow_run.display_title }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: Ask for the command again
+        run: |
+          n=$(printf '%s' "$TITLE" | sed -n 's/^Review command on #\([0-9][0-9]*\)$/\1/p')
+          if [ -z "$n" ]; then echo "not a command run: $TITLE"; exit 0; fi
+          state=$(gh issue view "$n" --json state -q .state)
+          if [ "$state" != "OPEN" ]; then echo "issue #$n is $state: nothing to say"; exit 0; fi
+          printf 'A review command on this issue was cancelled before it ran ([run](%s)): GitHub keeps only one command waiting while another runs. Nothing was changed; post the command again.\n' "$RUN_URL" > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$n" --body-file "$RUNNER_TEMP/comment.md"
