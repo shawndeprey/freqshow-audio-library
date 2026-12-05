@@ -5,7 +5,7 @@
                         [--stage LIBDIR] [--out RESULT.json]
       parse the issue body, run the submission gates S1-S8 against the library DIR; with --stage and a pass,
       LIBDIR becomes a copy of DIR with the Sound placed (library_id, library_version, family.json, registry
-      entry). Prints the result JSON; exit 0 on a pass, 1 otherwise.
+      entries for a new category and family). Prints the result JSON; exit 0 on a pass, 1 otherwise.
   submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--out RESULT.json]
       the same gates, then the Sound is placed in DIR itself (JSON with two-space indent, not the engine's
       canonical form) and catalogue.json and manifest.json are regenerated.
@@ -20,7 +20,9 @@
 No engine runs here: the reviewer downloads the recipe and listens in the FreqShow app.
 
 The issue body (written by the app): the marker <!-- freqshow-submission v1 -->, a fenced `json submission` block
-{"kind", "category", "family", "family_new": {"title", "description"} | null, "name", "app_version", "note"},
+{"kind", "category", "category_new": {"title", "description", "ucs"} | null, "family",
+"family_new": {"title", "description"} | null, "name", "app_version", "note"} (category_new is absent from bodies
+written before 2026-12-05: read as null),
 and the recipe as a fenced `json freq` block (the file's text; CRLF read as LF; a final newline is added when
 missing) or a fenced `text freq-gz` block (base64 of the gzip of the file's exact bytes; whitespace ignored).
 """
@@ -172,6 +174,13 @@ def used_ids(lib, category):
     return ids
 
 
+def new_category_ok(kind, cat_new):
+    """A proposed category's facts are complete: a title and a description, and for sounds its UCS category name."""
+    return (isinstance(cat_new, dict) and bool(str(cat_new.get("title", "")).strip())
+            and bool(str(cat_new.get("description", "")).strip())
+            and (kind != "sounds" or bool(str(cat_new.get("ucs", "")).strip())))
+
+
 def walk(obj, fn, path="$"):
     fn(obj, path)
     if isinstance(obj, dict):
@@ -199,6 +208,7 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
             kind, category, family = parts
     name = name_override or sub.get("name")
     fam_new = sub.get("family_new")
+    cat_new = sub.get("category_new")
 
     # S1 size
     if len(data) > MAX_BYTES:
@@ -243,18 +253,36 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
     reg, kinds = registry_kinds(lib)
     if kind not in SUBMIT_KINDS:
         fail("S4", "kind '%s' must be sounds, instruments or effects" % kind)
-    # S5 category
+    # S5 category (or a new one: a valid folder name not in the registry, with a title and description; UCS for
+    # sounds). A reviewer's path naming a category that exists uses it and ignores a proposal.
     cats = kinds.get(kind, {}) if kind in SUBMIT_KINDS else {}
-    if kind in SUBMIT_KINDS and category not in cats:
-        fail("S5", "category '%s' is not in categories.json for %s" % (category, kind))
+    is_new_cat = False
+    if kind in SUBMIT_KINDS and category in cats and isinstance(cat_new, dict) and not path_override:
+        fail("S5", "category '%s' is already in categories.json for %s: choose it instead of proposing it" % (category, kind))
+    elif kind in SUBMIT_KINDS and category not in cats:
+        if not isinstance(cat_new, dict):
+            fail("S5", "category '%s' is not in categories.json for %s" % (category, kind))
+        elif not isinstance(category, str) or not FOLDER_RE.match(category):
+            fail("S5", "category '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters"
+                 % category)
+        elif new_category_ok(kind, cat_new):
+            is_new_cat = True
+        else:
+            fail("S5", "category '%s' is not in categories.json for %s and no new category %s were given"
+                 % (category, kind, "title, description and UCS name" if kind == "sounds" else "title and description"))
     # S6 family
     is_new = False
     if not isinstance(family, str) or not FOLDER_RE.match(family):
         fail("S6", "family '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters" % family)
-    elif category in cats:
-        if family not in (cats[category].get("families") or {}):
+    elif category in cats or is_new_cat:
+        if is_new_cat or family not in (cats[category].get("families") or {}):
             if isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip() and str(fam_new.get("description", "")).strip():
                 is_new = True
+            elif path_override:
+                # a reviewer re-filing into a family that does not exist yet: it is created, titled from its folder name
+                is_new = True
+                fam_new = {"title": " ".join(w.capitalize() for w in family.split("_") if w),
+                           "description": "A family of %s %s Sounds." % (str(category).replace("_", " "), family.replace("_", " "))}
             else:
                 fail("S6", "family '%s' is not in categories.json under %s/%s and no new family title and description were given"
                      % (family, kind, category))
@@ -270,19 +298,23 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
     # S8 limits
     limits = reg.get("limits", {})
     max_s, max_f = int(limits.get("sounds_per_family", 20)), int(limits.get("families_per_category", 30))
-    if category in cats and isinstance(family, str) and FOLDER_RE.match(family):
+    if (category in cats or is_new_cat) and isinstance(family, str) and FOLDER_RE.match(family):
         n = len(freq_files(os.path.join(lib, kind, category, family)))
         if n + 1 > max_s:
             fail("S8", "family %s/%s/%s would hold %d Sounds (max %d)" % (kind, category, family, n + 1, max_s))
         if is_new:
-            nf = len(cats[category].get("families") or {})
+            nf = 0 if is_new_cat else len(cats[category].get("families") or {})
             if nf + 1 > max_f:
                 fail("S8", "category %s/%s would hold %d families (max %d)" % (kind, category, nf + 1, max_f))
     target = None
     if not fails:
         target = {"kind": kind, "category": category, "family": family, "name": name,
                   "path": "%s/%s/%s/%s.freq" % (kind, category, family, name),
-                  "id": "%s/%s" % (category, name), "family_new": is_new,
+                  "id": "%s/%s" % (category, name), "category_new": is_new_cat,
+                  "category_title": str(cat_new.get("title", "")).strip() if is_new_cat else "",
+                  "category_description": str(cat_new.get("description", "")).strip() if is_new_cat else "",
+                  "category_ucs": str(cat_new.get("ucs", "")).strip() if is_new_cat and kind == "sounds" else "",
+                  "family_new": is_new,
                   "family_title": (fam_new or {}).get("title", "") if is_new else "",
                   "family_description": (fam_new or {}).get("description", "") if is_new else ""}
     return fails, target, sound
@@ -311,18 +343,23 @@ def ucs_for(kinds, target):
 
 
 def place(lib, target, sound):
-    """Writes the Sound, the registry entry for a new family, and family.json when the folder has none. Returns the path."""
+    """Writes the registry entries for a new category (first) and a new family, the Sound, and family.json when the
+    folder has none. Returns the path."""
     reg_path = os.path.join(lib, "categories.json")
+    if target.get("category_new") or target["family_new"]:
+        raw = read_json(reg_path)
+        if target.get("category_new"):
+            entry = {"ucs": target["category_ucs"]} if target["kind"] == "sounds" else {}
+            entry.update({"title": target["category_title"], "description": target["category_description"], "families": {}})
+            raw["kinds"][target["kind"]][target["category"]] = entry
+        if target["family_new"]:
+            raw["kinds"][target["kind"]][target["category"]].setdefault("families", {})[target["family"]] = \
+                {"ucs": ucs_for(raw["kinds"], target)} if target["kind"] == "sounds" else {}
+        with open(reg_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     reg, kinds = registry_kinds(lib)
     fdir = os.path.join(lib, target["kind"], target["category"], target["family"])
     os.makedirs(fdir, exist_ok=True)
-    if target["family_new"]:
-        ucs = ucs_for(kinds, target)
-        raw = read_json(reg_path)
-        raw["kinds"][target["kind"]][target["category"]].setdefault("families", {})[target["family"]] = \
-            {"ucs": ucs} if target["kind"] == "sounds" else {}
-        with open(reg_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     fjp = os.path.join(fdir, "family.json")
     if not os.path.exists(fjp):
         # A new family: title and description from the submission. A planned family (in categories.json, no folder
@@ -361,8 +398,32 @@ def evaluate(body, lib, path=None, name=None):
                 "submission": None, "bytes": None}, None, None
     fails, target, sound = run_gates(sub, data, lib, path, name)
     res = {"pass": not fails, "failures": fails, "target": target, "bytes": len(data),
-           "submission": {k: sub.get(k) for k in ("kind", "category", "family", "family_new", "name", "app_version", "note")}}
+           "submission": {k: sub.get(k) for k in ("kind", "category", "category_new", "family", "family_new", "name",
+                                                   "app_version", "note")}}
     return res, sound, data
+
+
+REVIEW_HEAD = "### For the reviewer"
+REJECT_LINE = "- `/reject <reason>` closes the issue with the reason, e.g. `/reject Too close to metal/impact/anvil.`"
+ONLY_MAINTAINERS = "Only a command from the repository's owner, a member or a collaborator counts; it must start the comment."
+
+
+def reviewer_lines(res, artifact_name=None):
+    """The reviewer's instructions every gate comment ends with (the reject form only when the gates failed)."""
+    if not res.get("pass"):
+        return [REVIEW_HEAD, "", REJECT_LINE, "", ONLY_MAINTAINERS]
+    listen = ("1. Listen: download `%s` from the run's Artifacts (a zip), unzip it and open the `.freq` in the FreqShow app."
+              % artifact_name) if artifact_name else         ("1. Listen: save the recipe in the issue body as a `.freq` file (a `text freq-gz` block is base64 of its gzip) "
+         "and open it in the FreqShow app.")
+    return [REVIEW_HEAD, "", listen,
+            "2. Comment one command:",
+            "   - `/approve` adds it as submitted.",
+            "   - `/approve sounds/metal/impact` re-files it to kind/category/family (a family not there yet is created).",
+            "   - `/approve anvil_ring` renames the file and its id.",
+            "   - `/approve sounds/metal/impact anvil_ring` does both.",
+            "   " + REJECT_LINE,
+            "",
+            "The gates run again at the final place; a refused approve says why: fix it and comment again. " + ONLY_MAINTAINERS]
 
 
 def comment_markdown(res, artifact_url=None, artifact_name=None):
@@ -379,16 +440,13 @@ def comment_markdown(res, artifact_url=None, artifact_name=None):
                          "(a zip holding `%s`; sign in to GitHub to download; kept 90 days)." % (artifact_url, name, name))
         else:
             lines.append("Download unavailable: the recipe is in the issue body above.")
-        lines.append("")
-        lines.append("Maintainers: listen in the FreqShow app, then comment `/approve [kind/category/family] [name]` "
-                     "or `/reject <reason>`.")
     else:
         lines.append("**Gate failed:**")
         lines.append("")
         for f in res.get("failures") or []:
             lines.append("- `%s` %s" % (f.get("rule"), f.get("message")))
-        lines.append("")
-        lines.append("Maintainers: `/approve [kind/category/family] [name]` or `/reject <reason>`.")
+    lines.append("")
+    lines += reviewer_lines(res, (artifact_name or "issue.freq") if artifact_url else None)
     return "\n".join(lines) + "\n"
 
 

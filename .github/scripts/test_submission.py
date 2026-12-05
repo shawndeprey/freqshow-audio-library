@@ -220,6 +220,56 @@ def main():
         reg = json.load(open(os.path.join(lib, "categories.json"), encoding="utf-8"))
         check(reg["kinds"]["effects"]["distortion"]["families"]["fuzz"] == {}, "effects registry entry is empty")
 
+        # a new category (sounds: with its UCS name), then its first family; /approve writes the category first
+        cat_new = {"title": "Lasers", "description": "Sci-fi beams and zaps.", "ucs": "LASERS"}
+        sub = sub_of(category="lasers", category_new=cat_new, family="beam", name="laser_beam",
+                     family_new={"title": "Beams", "description": "Long laser beams."})
+        res, sound, _ = S.evaluate(body(sub, good), lib)
+        check(res["pass"] and res["target"]["category_new"] and res["target"]["family_new"], "new category passes: %s" % res["failures"])
+        check(res["submission"]["category_new"] == cat_new, "the submission carries category_new")
+        S.place(lib, res["target"], sound)
+        reg = json.load(open(os.path.join(lib, "categories.json"), encoding="utf-8"))
+        check(reg["kinds"]["sounds"]["lasers"] == {"ucs": "LASERS", "title": "Lasers", "description": "Sci-fi beams and zaps.",
+                                                   "families": {"beam": {"ucs": "LASERS / BEAM"}}},
+              "registry entry for the new category: %s" % reg["kinds"]["sounds"].get("lasers"))
+        fj = json.load(open(os.path.join(lib, "sounds/lasers/beam/family.json"), encoding="utf-8"))
+        check(fj["category"] == "lasers" and fj["ucs"] == "LASERS / BEAM" and fj["title"] == "Beams", "family.json in the new category: %s" % fj)
+        check(os.path.exists(os.path.join(lib, "sounds/lasers/beam/laser_beam.freq")), "the Sound in the new category")
+        cat, _ = catalogue.write(lib)
+        check(any(r["path"] == "sounds/lasers/beam/laser_beam.freq" for r in cat["sounds"]), "catalogue row in the new category")
+        manifest.update(lib)
+        check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new category")
+        # proposing a category that exists now fails S5; a reviewer's path to it uses it
+        res, _, _ = S.evaluate(body(sub_of(category="lasers", category_new=cat_new, family="beam", name="laser_zap"), good), lib)
+        check(rules(res) == ["S5"] and "already in categories.json" in res["failures"][0]["message"], "an existing category proposed fails S5: %s" % res["failures"])
+        res, _, _ = S.evaluate(body(sub_of(category="lasers", category_new=cat_new, family="beam", name="laser_zap"), good), lib,
+                               "sounds/lasers/beam", None)
+        check(res["pass"] and not res["target"]["category_new"], "a reviewer's path to an existing category ignores the proposal: %s" % res["failures"])
+        # incomplete proposals
+        no_ucs = dict(cat_new, ucs=" ")
+        res, _, _ = S.evaluate(body(sub_of(category="plasma", category_new=no_ucs, family="arc", name="plasma_arc",
+                                           family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
+        check(rules(res) == ["S5"] and "UCS name" in res["failures"][0]["message"], "a sounds category without UCS fails S5: %s" % res["failures"])
+        res, _, _ = S.evaluate(body(sub_of(category="Plasma-Guns", category_new=cat_new, family="arc", name="plasma_arc",
+                                           family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
+        check(rules(res)[:1] == ["S5"] and "at most 24 characters" in res["failures"][0]["message"], "a bad category name fails S5: %s" % res["failures"])
+        res, _, _ = S.evaluate(body(sub_of(category="plasma", category_new=cat_new, family="arc", name="plasma_arc"), good), lib)
+        check(rules(res) == ["S6"], "a new category without a new family fails S6: %s" % rules(res))
+        # a reviewer's path to a new category name takes the proposal there
+        res, _, _ = S.evaluate(body(sub_of(category="plasma", category_new=cat_new, family="arc", name="plasma_arc",
+                                           family_new={"title": "Arcs", "description": "Arcs."}), good), lib, "sounds/ion/arc", None)
+        check(res["pass"] and res["target"]["category_new"] and res["target"]["path"] == "sounds/ion/arc/plasma_arc.freq",
+              "a reviewer's path to a new category name: %s" % res["failures"])
+        # a new effects category: no UCS in the registry or family.json
+        sub = sub_of(kind="effects", category="glitch", category_new={"title": "Glitch", "description": "Broken audio.", "ucs": ""},
+                     family="stutter", name="stutter_fast", family_new={"title": "Stutter", "description": "Repeats."})
+        res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
+        check(res["pass"], "new effects category passes: %s" % res["failures"])
+        S.place(lib, res["target"], sound)
+        reg = json.load(open(os.path.join(lib, "categories.json"), encoding="utf-8"))
+        check(reg["kinds"]["effects"]["glitch"] == {"title": "Glitch", "description": "Broken audio.", "families": {"stutter": {}}},
+              "effects category entry: %s" % reg["kinds"]["effects"].get("glitch"))
+
         # review commands
         c = S.parse_command("/approve sounds/wind/storm wind_squall\r\nthanks")
         check(c == {"command": "approve", "path": "sounds/wind/storm", "name": "wind_squall", "reason": ""}, "approve with path and name: %s" % c)
@@ -235,13 +285,36 @@ def main():
         url = "https://github.com/o/r/actions/runs/123"
         md = S.comment_markdown(res, url, "issue-7.freq")
         check(md.startswith("**PASS**") and url in md and "`issue-7.freq`" in md and "Artifacts" in md and "sign in" in md
-              and "listen in the FreqShow app" in md and "/approve" in md, "pass comment with the download line: %s" % md)
+              and "open the `.freq` in the FreqShow app" in md, "pass comment with the download line: %s" % md)
+        # every pass comment ends with the reviewer's instructions: each command form with its example, as parse_command reads it
+        check("### For the reviewer" in md and md.index("### For the reviewer") > md.index("Download:"), "reviewer section after the download")
+        tail = md[md.index("### For the reviewer"):]
+        check(len(tail.strip().splitlines()) <= 15, "reviewer section under 15 lines: %d" % len(tail.strip().splitlines()))
+        for ex, want in (("/approve", (None, None)), ("/approve sounds/metal/impact", ("sounds/metal/impact", None)),
+                         ("/approve anvil_ring", (None, "anvil_ring")),
+                         ("/approve sounds/metal/impact anvil_ring", ("sounds/metal/impact", "anvil_ring"))):
+            check("`%s`" % ex in tail, "the reviewer section shows %s" % ex)
+            c = S.parse_command(ex)
+            check(c["command"] == "approve" and (c["path"], c["name"]) == want, "%s reads as documented: %s" % (ex, c))
+        check("`/reject <reason>`" in tail and S.parse_command("/reject Too close to metal/impact/anvil.")["command"] == "reject",
+              "the reject form and its example")
+        check("gates run again at the final place" in tail and "collaborator" in tail, "the final-place and who-counts lines")
         check("Library gate" not in md and "Preview" not in md, "no library gate or preview lines")
         md = S.comment_markdown(res)
-        check(md.startswith("**PASS**") and "Download unavailable" in md, "pass comment without a run URL")
-        res, _, _ = S.evaluate(body(sub_of(category="lasers"), good), lib)
+        check(md.startswith("**PASS**") and "Download unavailable" in md and "### For the reviewer" in md
+              and "save the recipe in the issue body" in md, "pass comment without a run URL")
+        res, _, _ = S.evaluate(body(sub_of(category="photons"), good), lib)
         md = S.comment_markdown(res, url, "issue-7.freq")
         check(md.startswith("**Gate failed") and "`S5`" in md and url not in md, "S5 listed in the fail comment, no download line")
+        tail = md[md.index("### For the reviewer"):] if "### For the reviewer" in md else ""
+        check("`/reject <reason>`" in tail and "/approve" not in tail and "collaborator" in tail, "fail comment: the reject form only: %s" % tail)
+
+        # a reviewer re-filing into a family not there yet: it is created, titled from its folder name
+        res, sound, _ = S.evaluate(body(sub_of(name="wind_eddy"), good), lib, "sounds/wind/eddies", None)
+        check(res["pass"] and res["target"]["family_new"] and res["target"]["family_title"] == "Eddies", "re-file creates the family: %s" % res)
+        S.place(lib, res["target"], sound)
+        reg = json.load(open(os.path.join(lib, "categories.json"), encoding="utf-8"))
+        check(reg["kinds"]["sounds"]["wind"]["families"]["eddies"] == {"ucs": "WIND / EDDIES"}, "registry entry for the re-filed family")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("test_submission: %d checks passed" % CHECKS)
