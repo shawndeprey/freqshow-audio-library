@@ -118,6 +118,7 @@ def main():
         good = freq_bytes(wind)
         test_basics(tmp, lib, wind, good)
         test_parity(tmp, lib, wind, good)
+        test_text_fields(tmp, lib, good)
         test_families(tmp, lib, wind, good)
         test_commands_and_comments(tmp, lib, good)
         test_refile(tmp, lib, good)
@@ -264,7 +265,7 @@ def test_parity(tmp, lib, wind, good):
         check(not S.folder_ok(bad), "folder %r is refused" % bad)
     check(S.folder_ok("a" * 24) and S.name_ok("a" * 32) and not S.name_ok("a" * 33) and not S.name_ok("wind_x\n"),
           "folder and name lengths, and a newline in a name")
-    res, _, _ = S.evaluate(body(sub_of(family="wind_zz\n", family_new={"title": "Z", "description": "Z.", "ucs": "WIND / ZZ"}), good), lib)
+    res, _, _ = S.evaluate(body(sub_of(family="wind_zz\n", family_new={"title": "Zephyrs", "description": "Soft zephyrs in the long grass.", "ucs": "WIND / ZZ"}), good), lib)
     check(rules(res) == ["S6"] and "at most 24 characters" in msg(res), "a family with a final newline fails S6: %s" % res["failures"])
     res, _, _ = S.evaluate(body(sub_of(name="wind_x\n"), good), lib)
     check(rules(res) == ["S7"], "a name with a final newline fails S7: %s" % res["failures"])
@@ -328,21 +329,21 @@ def test_parity(tmp, lib, wind, good):
     # the tree's
     check(not S.ucs_ok("WIND / SQUALL / X") and S.ucs_ok("WIND / SEA GUSTS"), "ucs_ok: exactly one ' / '")
     res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                       family_new={"title": "S", "description": "S.", "ucs": "WIND / SQUALL / X"}), good), lib)
+                                       family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "WIND / SQUALL / X"}), good), lib)
     check(rules(res) == ["S6"] and "UCS" in msg(res), "two ' / ' fail S6: %s" % res["failures"])
     for empty in ("", None):
-        fn = {"title": "Squalls", "description": "Sudden squalls."}
+        fn = {"title": "Squalls", "description": "Sudden, short squalls of wind."}
         if empty is not None:
             fn["ucs"] = empty
         res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall", family_new=fn), good), lib)
         check(rules(res) == ["S6"] and msg(res) == "new family 'squall' needs its UCS name in family_new.ucs: \"CATEGORY / "
               "FAMILY\" in upper case (got '')", "no UCS in an existing category fails S6 (%r): %s" % (empty, res["failures"]))
     res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                       family_new={"title": "S", "description": "S.", "ucs": "GUST / SQUALL"}), good), lib)
+                                       family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "GUST / SQUALL"}), good), lib)
     check(rules(res) == ["S6"] and msg(res) == "new family 'squall' has the UCS name 'GUST / SQUALL': it must start with "
           "'WIND / ' like the other families of sounds/wind", "a UCS category part unlike the tree's fails S6: %s" % res["failures"])
     res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                       family_new={"title": "S", "description": "S.", "ucs": "WIND / SQUALL"}), good), lib)
+                                       family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "WIND / SQUALL"}), good), lib)
     check(res["pass"] and res["target"]["family_ucs"] == "WIND / SQUALL", "the tree's category part passes: %s" % res["failures"])
     # families that disagree: the first in name order names the category
     odd = os.path.join(tmp, "odd")
@@ -350,11 +351,140 @@ def test_parity(tmp, lib, wind, good):
     put(os.path.join(odd, "sounds/wind/aaa/family.json"), json.dumps(family_json("sounds", "wind", "aaa", "AIR / AAA", "A")))
     check(S.category_ucs(S.families(odd, "sounds", "wind")) == "AIR", "disagreeing families: the first in name order")
     res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                       family_new={"title": "S", "description": "S.", "ucs": "WIND / SQUALL"}), good), odd)
+                                       family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "WIND / SQUALL"}), good), odd)
     check(rules(res) == ["S6"] and "'AIR / '" in msg(res), "disagreeing families: checked against the first: %s" % res["failures"])
     shutil.rmtree(odd)
     check(S.show(True) == "true" and S.show(None) == "None" and S.show(2.0) == "2" and S.show("x") == "'x'"
           and S.show(1.5) == "1.5", "values in messages read as the app writes them")
+
+
+# S9: one list of vectors per field, the same as the app's suite_gates.gd (TEXT_VECTORS there): (field, value, why);
+# why "" passes. Values are given as they reach the rule (after strip).
+UCS_WHY = "must be CATEGORY / FAMILY: capitals A-Z, digits and -, each part starting with a letter and at most 24 characters"
+VERSION_WHY = "must be three numbers like 0.9.0"
+PRINT = "must hold only printable characters (it has U+%s)"
+PRINT_NL = "must hold only printable characters and new lines (it has U+%s)"
+TEXT_VECTORS = [
+    ("title", "Sea gusts", ""),
+    ("title", "Abc", ""),
+    ("title", "A" + "b" * 47, ""),
+    ("title", "Éclats de verre", ""),
+    ("title", "水の音", ""),
+    ("title", "Ab", "must be 3 to 48 characters (it has 2)"),
+    ("title", "A" + "b" * 48, "must be 3 to 48 characters (it has 49)"),
+    ("title", "Door\ncreaks", "must be one line"),
+    ("title", "Door\u2028creaks", "must be one line"),
+    ("title", "Door\u200bcreaks", PRINT % "200B"),
+    ("title", "Door\u202ecreaks", PRINT % "202E"),
+    ("title", "Door\tcreaks", PRINT % "0009"),
+    ("title", "\ufeffDoor", PRINT % "FEFF"),
+    ("title", "1 door", "must start with a letter"),
+    ("title", "\u00a0Door", "must start with a letter"),
+    ("title", "Door  creaks", "must not hold two spaces in a row"),
+    ("description", "Wind blowing in off the sea.", ""),
+    ("description", "x" * 19 + ".", ""),
+    ("description", "A" + "b" * 158 + ".", ""),
+    ("description", "Too short.", "must be 20 to 160 characters (it has 10)"),
+    ("description", "A" + "b" * 159 + ".", "must be 20 to 160 characters (it has 161)"),
+    ("description", "Wind blowing in off the sea", "must end with a full stop"),
+    ("description", "Wind blowing in.\nOff the sea.", "must be one line"),
+    ("description", "Wind blowing in\u0007 off the sea.", PRINT % "0007"),
+    ("description", "Wind blowing in off the sea.\u2066", PRINT % "2066"),
+    ("ucs", "WIND / SEA-GUSTS", ""),
+    ("ucs", "SCI-FI / LASER2", ""),
+    ("ucs", "W" * 24 + " / " + "G" * 24, ""),
+    ("ucs", "WIND / SEA GUSTS", UCS_WHY),
+    ("ucs", "WIND/GUSTS", UCS_WHY),
+    ("ucs", "WIND / gusts", UCS_WHY),
+    ("ucs", "1WIND / GUSTS", UCS_WHY),
+    ("ucs", "WIND / -GUSTS", UCS_WHY),
+    ("ucs", "W" * 25 + " / GUSTS", UCS_WHY),
+    ("ucs", "WIND / GUSTS\n", UCS_WHY),
+    ("ucs", "WIND / ÉTÉ", UCS_WHY),
+    ("note", "", ""),
+    ("note", "Made from scratch.\nListen for the tail.", ""),
+    ("note", "x" * 1000, ""),
+    ("note", "a\n" * 19 + "a", ""),
+    ("note", "x" * 1001, "must be at most 1000 characters (it has 1001)"),
+    ("note", "a\n" * 20 + "a", "must be at most 20 lines (it has 21)"),
+    ("note", "a\r\nb", PRINT_NL % "000D"),
+    ("note", "a\tb", PRINT_NL % "0009"),
+    ("note", "a\u200db", PRINT_NL % "200D"),
+    ("note", "a\u2029b", PRINT_NL % "2029"),
+    ("app_version", "", ""),
+    ("app_version", "0.9.0", ""),
+    ("app_version", "10.20.300", ""),
+    ("app_version", "0.9", VERSION_WHY),
+    ("app_version", "ci", VERSION_WHY),
+    ("app_version", "1.2.3.4", VERSION_WHY),
+    ("app_version", "1000.0.0", VERSION_WHY),
+    ("app_version", "0.9.0\n", VERSION_WHY),
+    ("app_version", "٠.٩.٠", VERSION_WHY),
+]
+
+
+def test_text_fields(tmp, lib, good):
+    """S9 (the app's suite_gates.gd _s9 holds the twins)."""
+    rule = {"title": S.title_problem, "description": S.description_problem, "ucs": S.ucs_problem,
+            "note": S.note_problem, "app_version": S.version_problem}
+    for field, value, why in TEXT_VECTORS:
+        check(rule[field](value) == why, "S9 %s %r: %r, not %r" % (field, value, rule[field](value), why))
+    check(S.show_text("a\nb\u200b" + "x" * 50) == "'a\\nb\\u200b" + "x" * 36 + "…'", "show_text: %s" % S.show_text("a\nb\u200b" + "x" * 50))
+    check(S.show_text("\U000e0001") == "'\\ue0001'" and S.show_text("") == "''", "show_text: a tag character, empty")
+    sq = dict(family="squall", name="wind_squall")
+    fn = {"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "WIND / SQUALL"}
+
+    def gate(**kw):
+        res, _, _ = S.evaluate(body(sub_of(**kw), good), lib)
+        return res
+    res = gate(**sq, family_new=dict(fn, title="Ab"))
+    check(rules(res) == ["S9"] and msg(res) == "family_new.title 'Ab' must be 3 to 48 characters (it has 2)",
+          "a short title fails S9: %s" % res["failures"])
+    res = gate(**sq, family_new=dict(fn, description="Wind " * 260))
+    check(rules(res) == ["S9"] and msg(res) == "family_new.description '" + "Wind " * 8 + "…' must be 20 to 160 "
+          "characters (it has 1299)", "a 1,300-character description fails S9: %s" % res["failures"])
+    res = gate(**sq, family_new=dict(fn, title="  Squalls  ", description=" Sudden, short squalls of wind.\n"))
+    check(res["pass"] and res["target"]["family_title"] == "Squalls", "texts are read stripped: %s" % res["failures"])
+    res = gate(**sq, family_new=dict(fn, ucs="WIND / SQUALL GUSTS"))
+    check(rules(res) == ["S9"] and msg(res) == "family_new.ucs 'WIND / SQUALL GUSTS' " + UCS_WHY, "a space in a UCS part: %s" % res["failures"])
+    res = gate(**sq, family_new=dict(fn, ucs="wind / squall"))
+    check(rules(res) == ["S6"], "a UCS not in the S6 form is S6's alone: %s" % res["failures"])
+    res = gate(family_new={"title": "T", "description": "D", "ucs": "x y"})
+    check(res["pass"], "an existing family ignores family_new's texts: %s" % res["failures"])
+    res = gate(kind="effects", category="distortion", family="fuzz", name="fuzz_box", family_new=dict(fn, ucs="any thing"))
+    check("S9" not in rules(res), "no UCS rule outside sounds: %s" % res["failures"])
+    res = gate(note="a\tb")
+    check(rules(res) == ["S9"] and msg(res) == "note 'a\\tb' must hold only printable characters and new lines (it has U+0009)",
+          "a tab in the note fails S9: %s" % res["failures"])
+    res = gate(note="  Made from scratch.\n\n")
+    check(res["pass"], "the note is read stripped: %s" % res["failures"])
+    res = gate(note="x" * 1300)
+    check(rules(res) == ["S9"] and msg(res).endswith("must be at most 1000 characters (it has 1300)"), "a long note: %s" % res["failures"])
+    res = gate(app_version="ci")
+    check(rules(res) == ["S9"] and msg(res) == "app_version 'ci' must be three numbers like 0.9.0", "app_version 'ci': %s" % res["failures"])
+    res = gate(app_version=None, note=None)
+    check(res["pass"], "null app_version and note read as '': %s" % res["failures"])
+    sub = sub_of()
+    del sub["app_version"], sub["note"]
+    res, _, _ = S.evaluate(body(sub, good), lib)
+    check(res["pass"], "a body without app_version and note passes: %s" % res["failures"])
+    res = gate(extra=5, category_new={"title": 3})
+    check(res["pass"], "unknown keys are ignored: %s" % res["failures"])
+    for kw, want in ((dict(kind=5), "kind must be a string (got a number)"),
+                     (dict(note=["a"]), "note must be a string (got a list)"),
+                     (dict(app_version=True), "app_version must be a string (got a boolean)"),
+                     (dict(name={"a": 1}), "name must be a string (got an object)"),
+                     (dict(family_new="x"), "family_new must be an object or null (got a string)"),
+                     (dict(sq, family_new=dict(fn, title=5)), "family_new.title must be a string (got a number)"),
+                     (dict(family_new={"title": "T", "ucs": False}), "family_new.ucs must be a string (got a boolean)")):
+        res = gate(**kw)
+        s9 = [f["message"] for f in res["failures"] if f["rule"] == "S9"]
+        check(s9 == [want], "%s: %s" % (want, res["failures"]))
+    # the comment writes a message on its line: no header, no HTML, no mention from the submitted text
+    res = gate(category="wind\n### Hi @someone <b>x")
+    md = S.comment_markdown(res)
+    line = [ln for ln in md.splitlines() if ln.startswith("- `S5`")]
+    check(len(line) == 1 and "\\n### Hi &#64;someone &lt;b>x" in line[0] and "\n### Hi" not in md, "the S5 line is escaped: %s" % md)
 
 
 def test_families(tmp, lib, wind, good):
@@ -362,13 +492,13 @@ def test_families(tmp, lib, wind, good):
     make_library(lib)
     # a new family (ucs as the app sends it since 2026-12-05)
     sub = sub_of(family="storm", name="wind_storm",
-                 family_new={"title": "Storm wind", "description": "Heavy storm winds.", "ucs": "WIND / STORM"})
+                 family_new={"title": "Storm wind", "description": "Heavy storm winds over open land.", "ucs": "WIND / STORM"})
     res, sound, _ = S.evaluate(body(sub, good), lib)
     check(res["pass"] and res["target"]["family_new"] and not res["target"]["category_new"], "new family passes: %s" % res["failures"])
     S.place(lib, res["target"], sound)
     fj = json.load(open(os.path.join(lib, "sounds/wind/storm/family.json"), encoding="utf-8"))
     check(fj == {"kind": "sounds", "category": "wind", "family": "storm", "ucs": "WIND / STORM", "title": "Storm wind",
-                 "pattern": "", "description": "Heavy storm winds."}, "family.json for the new family: %s" % fj)
+                 "pattern": "", "description": "Heavy storm winds over open land."}, "family.json for the new family: %s" % fj)
     check(list(fj) == list(json.load(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8"))),
           "the new family.json has the existing files' fields in their order")
     check(sorted(f for f in os.listdir(lib) if f.endswith(".json")) == ["manifest.json"], "no registry written at the root")
@@ -380,7 +510,7 @@ def test_families(tmp, lib, wind, good):
     # a family ucs that is not "CATEGORY / FAMILY" in upper case fails S6
     for bad in ("wind / squall", "SQUALL", " / SQUALL"):
         res, _, _ = S.evaluate(body(sub_of(family="squall", name="wind_squall",
-                                           family_new={"title": "S", "description": "S.", "ucs": bad}), good), lib)
+                                           family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": bad}), good), lib)
         check(rules(res) == ["S6"] and "UCS" in msg(res), "ucs %r fails S6: %s" % (bad, res["failures"]))
     before = open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read()
     res, sound, _ = S.evaluate(body(sub_of(name="wind_still"), good), lib)
@@ -403,7 +533,7 @@ def test_families(tmp, lib, wind, good):
     for k in ("library_id", "library_version"):
         eff.pop(k, None)
     sub = sub_of(kind="effects", category="distortion", family="fuzz", name="fuzz_box",
-                 family_new={"title": "Fuzz", "description": "Square-wave fuzz.", "ucs": ""})
+                 family_new={"title": "Fuzz", "description": "Square-wave fuzz, hard and bright.", "ucs": ""})
     res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
     check(res["pass"], "new effects family passes: %s" % res["failures"])
     S.place(lib, res["target"], sound)
@@ -411,7 +541,7 @@ def test_families(tmp, lib, wind, good):
     check(fj["ucs"] == "" and fj["kind"] == "effects" and fj["title"] == "Fuzz", "effects family.json: %s" % fj)
 
     # a new category: a new family in a new folder; approve writes family.json there
-    fam_new = {"title": "Beams", "description": "Long laser beams.", "ucs": "LASERS / BEAM"}
+    fam_new = {"title": "Beams", "description": "Long, bright laser beams.", "ucs": "LASERS / BEAM"}
     sub = sub_of(category="lasers", family="beam", name="laser_beam", family_new=fam_new)
     res, sound, _ = S.evaluate(body(sub, good), lib)
     check(res["pass"] and res["target"]["category_new"] and res["target"]["family_new"], "new category passes: %s" % res["failures"])
@@ -419,18 +549,18 @@ def test_families(tmp, lib, wind, good):
     S.place(lib, res["target"], sound)
     fj = json.load(open(os.path.join(lib, "sounds/lasers/beam/family.json"), encoding="utf-8"))
     check(fj == {"kind": "sounds", "category": "lasers", "family": "beam", "ucs": "LASERS / BEAM", "title": "Beams",
-                 "pattern": "", "description": "Long laser beams."}, "family.json in the new category: %s" % fj)
+                 "pattern": "", "description": "Long, bright laser beams."}, "family.json in the new category: %s" % fj)
     check(os.path.exists(os.path.join(lib, "sounds/lasers/beam/laser_beam.freq")), "the Sound in the new category")
     manifest.update(lib)
     check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new category")
     # the category exists now: an old body's category_new.ucs still gives the category part; it must be the tree's
     res, _, _ = S.evaluate(body(sub_of(category="lasers", family="pulse", name="laser_pulse",
                                        category_new={"title": "X", "description": "X", "ucs": "LASERS"},
-                                       family_new={"title": "Pulses", "description": "Short pulses."}), good), lib)
+                                       family_new={"title": "Pulses", "description": "Short laser pulses, one by one."}), good), lib)
     check(res["pass"] and not res["target"]["category_new"] and res["target"]["family_ucs"] == "LASERS / PULSE",
           "an old body's category_new.ucs in the new category: %s" % res)
     res, _, _ = S.evaluate(body(sub_of(category="lasers", family="pulse", name="laser_pulse",
-                                       family_new={"title": "Pulses", "description": "Short pulses."}), good), lib)
+                                       family_new={"title": "Pulses", "description": "Short laser pulses, one by one."}), good), lib)
     check(rules(res) == ["S6"] and "needs its UCS" in msg(res), "no UCS at all fails S6, even in an existing category: %s" % res["failures"])
     res, _, _ = S.evaluate(body(sub_of(category="lasers", family="beam", name="laser_zap",
                                        category_new={"title": "X", "description": "X", "ucs": "LASERS"}), good), lib)
@@ -441,19 +571,19 @@ def test_families(tmp, lib, wind, good):
           "a new category without a new family fails S5: %s" % res["failures"])
     # a new sounds category needs the family's UCS name; an old body's category_new.ucs supplies the category part
     res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
-                                       family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
+                                       family_new={"title": "Arcs", "description": "Electric arcs between two points."}), good), lib)
     check(rules(res) == ["S6"] and "UCS" in msg(res), "a new sounds category without UCS fails S6: %s" % res["failures"])
     res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
                                        category_new={"title": "Plasma", "description": "P.", "ucs": "PLASMA"},
-                                       family_new={"title": "Arcs", "description": "Arcs."}), good), lib)
+                                       family_new={"title": "Arcs", "description": "Electric arcs between two points."}), good), lib)
     check(res["pass"] and res["target"]["category_new"] and res["target"]["family_ucs"] == "PLASMA / ARC",
           "an old body's category_new.ucs as the category part: %s" % res)
     res, _, _ = S.evaluate(body(sub_of(category="Plasma-Guns", family="arc", name="plasma_arc",
-                                       family_new={"title": "Arcs", "description": "Arcs.", "ucs": "PLASMA / ARC"}), good), lib)
+                                       family_new={"title": "Arcs", "description": "Electric arcs between two points.", "ucs": "PLASMA / ARC"}), good), lib)
     check(rules(res)[:1] == ["S5"] and "at most 24 characters" in msg(res), "a bad category name fails S5: %s" % res["failures"])
     # a new effects category needs no UCS
     sub = sub_of(kind="effects", category="glitch", family="stutter", name="stutter_fast",
-                 family_new={"title": "Stutter", "description": "Repeats.", "ucs": ""})
+                 family_new={"title": "Stutter", "description": "Repeats of one short slice.", "ucs": ""})
     res, sound, _ = S.evaluate(body(sub, freq_bytes(eff)), lib)
     check(res["pass"] and res["target"]["category_new"], "new effects category passes: %s" % res["failures"])
     S.place(lib, res["target"], sound)
@@ -469,7 +599,7 @@ def test_families(tmp, lib, wind, good):
         os.makedirs(d)
         shutil.copy(os.path.join(cats, "sounds/wind/general/family.json"), d)
     newfam = sub_of(family="cyclone", name="wind_cyclone",
-                    family_new={"title": "Cyclone", "description": "Cyclones.", "ucs": "WIND / CYCLONE"})
+                    family_new={"title": "Cyclone", "description": "Cyclones, turning and roaring.", "ucs": "WIND / CYCLONE"})
     res, _, _ = S.evaluate(body(newfam, good), cats)
     check(res["pass"], "a 30th family passes: %s" % res["failures"])
     d = os.path.join(cats, "sounds/wind/f99")
@@ -539,21 +669,21 @@ def test_refile(tmp, lib, good):
     lib = os.path.join(tmp, "refile")
     make_library(lib)
     squall = sub_of(family="squall", name="wind_squall",
-                    family_new={"title": "Squalls", "description": "Sudden squalls.", "ucs": "WIND / SQUALL"})
+                    family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "WIND / SQUALL"})
     # kept: the body's title, description and UCS
     res, _, _ = S.evaluate(body(squall, good), lib, "sounds/wind/squall", None)
     t = res["target"]
-    check(res["pass"] and t["family_title"] == "Squalls" and t["family_description"] == "Sudden squalls."
+    check(res["pass"] and t["family_title"] == "Squalls" and t["family_description"] == "Sudden, short squalls of wind."
           and t["family_ucs"] == "WIND / SQUALL", "a path that keeps the body's family keeps its proposal: %s" % t)
     check("To do" not in S.approved_markdown(res, "https://x/y"), "no to-do when the body's description is used")
     # moved: titled from the folder, empty description, the to-do in the approve comment
     res, sound, _ = S.evaluate(body(squall, good), lib, "sounds/wind/sea_breeze", None)
     t = res["target"]
     check(res["pass"] and t["family_new"] and t["family_title"] == "Sea Breeze" and t["family_description"] == ""
-          and t["family_ucs"] == "WIND / SEA BREEZE", "a re-file to another family drops the body's proposal: %s" % t)
+          and t["family_ucs"] == "WIND / SEA-BREEZE", "a re-file to another family drops the body's proposal: %s" % t)
     S.place(lib, t, sound)
     fj = json.load(open(os.path.join(lib, "sounds/wind/sea_breeze/family.json"), encoding="utf-8"))
-    check(fj["title"] == "Sea Breeze" and fj["description"] == "" and fj["ucs"] == "WIND / SEA BREEZE",
+    check(fj["title"] == "Sea Breeze" and fj["description"] == "" and fj["ucs"] == "WIND / SEA-BREEZE",
           "family.json for the re-filed family: %s" % fj)
     md = S.approved_markdown(res, "https://github.com/o/r/blob/master/sounds/wind/sea_breeze/wind_squall.freq")
     check(md.startswith("**Approved** and added to the library: https://github.com/o/r/blob/master/")
@@ -566,7 +696,7 @@ def test_refile(tmp, lib, good):
           "re-file without a proposal creates the family: %s" % res)
     # a reviewer's path to a new category: created there, its UCS from the folder name, titled from the folder
     res, _, _ = S.evaluate(body(sub_of(category="plasma", family="arc", name="plasma_arc",
-                                       family_new={"title": "Arcs", "description": "Arcs.", "ucs": "PLASMA / ARC"}), good),
+                                       family_new={"title": "Arcs", "description": "Electric arcs between two points.", "ucs": "PLASMA / ARC"}), good),
                            lib, "sounds/ion/arc", None)
     check(res["pass"] and res["target"]["category_new"] and res["target"]["path"] == "sounds/ion/arc/plasma_arc.freq"
           and res["target"]["family_ucs"] == "ION / ARC" and res["target"]["family_title"] == "Arc"
@@ -585,7 +715,7 @@ def test_ci(tmp, lib, good):
     make_library(gate)
     make_library(master)
     sub = sub_of(family="squall", name="wind_squall",
-                 family_new={"title": "Squalls", "description": "Sudden squalls.", "ucs": "WIND / SQUALL"})
+                 family_new={"title": "Squalls", "description": "Sudden, short squalls of wind.", "ucs": "WIND / SQUALL"})
     res, sound, _ = S.evaluate(body(sub, good), gate)
     S.place(gate, res["target"], sound)
     manifest.update(gate)

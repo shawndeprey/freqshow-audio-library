@@ -3,7 +3,7 @@
 
   submission.py gate    --body BODY.md --library DIR [--path kind/category/family] [--name NAME]
                         [--stage LIBDIR] [--out RESULT.json]
-      parse the issue body, run the submission gates S1-S8 against the library DIR; with --stage and a pass,
+      parse the issue body, run the submission gates S1-S9 against the library DIR; with --stage and a pass,
       LIBDIR becomes a copy of DIR with the Sound placed (library_id, library_version, family.json for a new
       family). Prints the result JSON; exit 0 on a pass, 1 otherwise.
   submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--out RESULT.json]
@@ -52,8 +52,17 @@ in the body, so bodies with and without the wrapper read the same.
                reviewer to write one), its UCS from the tree's category part, else the body's, else the category
                folder name in upper case.
 
-The gates S1-S8 here and in the app (project/app/editor/submit/fq_submit_gates.gd) are the same rules, order and
-messages; change both together.
+  S9 text fields (2026-12-05): every field of the block is a string (null or missing reads as ""; family_new an
+               object or null; other keys are ignored). After stripping the characters up to U+0020 at either end,
+               lengths in characters (code points): a new family's title 3 to 48, one line, printable (no Unicode
+               category Cc or Cf, no U+2028/U+2029), starting with a letter, no two spaces in a row; its description
+               20 to 160, one line, printable, ending with a full stop; for sounds its ucs matched whole by UCS_RE;
+               the note at most 1,000 characters and 20 lines, printable but for new lines; app_version "" or three
+               numbers. family_new's texts are read only for a family that does not exist and is kept from the body,
+               and only when given (an empty one is S6's, and so is a ucs that is not "X / Y" in upper case).
+
+The gates S1-S9 here and in the app (project/app/editor/submit/fq_submit_gates.gd) are the same rules, order and
+messages; change both together. test_submission.py's TEXT_VECTORS and the app's suite_gates.gd hold the same vectors.
 """
 from __future__ import annotations
 
@@ -67,6 +76,7 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -86,6 +96,15 @@ FORBIDDEN_KEYS = ("link", "file", "use", "shared", "tracks")
 # Matched whole (fullmatch: "$" would also match before a final newline, so "wind\n" would pass).
 FOLDER_RE = re.compile(r"[a-z][a-z0-9_]{0,23}")   # N1: folders start with a letter, at most 24
 NAME_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")     # S7: start with a letter, at most 32
+# S9 text fields: lengths in characters (code points) after strip(EDGE)
+TITLE_MIN, TITLE_MAX = 3, 48
+DESCRIPTION_MIN, DESCRIPTION_MAX = 20, 160
+UCS_RE = re.compile(r"[A-Z][A-Z0-9-]{0,23} / [A-Z][A-Z0-9-]{0,23}")   # matched whole
+NOTE_MAX, NOTE_LINES = 1000, 20
+VERSION_RE = re.compile(r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}")        # matched whole; "" allowed
+SHOW_MAX = 40                # a value in an S9 message: at most this many characters, then an ellipsis
+EDGE = "".join(chr(i) for i in range(33))   # what the app's strip_edges removes: U+0000 to U+0020
+LINE_BREAKS = ("\n", "\r", "\u2028", "\u2029")
 # The library files an approve may write (the apply job refuses any other path from the gate job).
 LIB_FILE_RE = re.compile(r"(sounds|instruments|effects)/[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+\.(freq|json)|manifest\.json")
 FENCE_RE = re.compile(r"^(?P<fence>`{3,}|~{3,})[ \t]*(?P<info>[^\n`]*?)[ \t]*\n(?P<body>.*?)\n?^(?P=fence)[ \t]*$",
@@ -102,6 +121,98 @@ def folder_ok(s):
 
 def name_ok(s):
     return isinstance(s, str) and NAME_RE.fullmatch(s) is not None
+
+
+def hidden(ch):
+    """A control (Cc) or format character (Cf: zero-width, bidi override, BOM), or a line or paragraph separator."""
+    return unicodedata.category(ch) in ("Cc", "Cf") or ch in "\u2028\u2029"
+
+
+def hidden_char(s, allow=""):
+    """The code of the first hidden character of s, those in allow aside; -1 when there is none."""
+    for ch in s:
+        if ch not in allow and hidden(ch):
+            return ord(ch)
+    return -1
+
+
+def show_text(s):
+    """A text in an S9 message as the app writes it (fq_submit_gates.gd show_text): the first 40 characters (then an
+    ellipsis), hidden characters as \\n, \\r, \\t or \\uXXXX, in single quotes."""
+    return "'%s'" % escape_hidden(s[:SHOW_MAX] + ("\u2026" if len(s) > SHOW_MAX else ""))
+
+
+def escape_hidden(s):
+    """s with each hidden character written as \\n, \\r, \\t or \\uXXXX (lower-case hex, at least four digits)."""
+    esc = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
+    return "".join(esc.get(ch, "\\u%04x" % ord(ch)) if hidden(ch) else ch for ch in s)
+
+
+def type_name(v):
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "a boolean"
+    if isinstance(v, (int, float)):
+        return "a number"
+    if isinstance(v, list):
+        return "a list"
+    if isinstance(v, dict):
+        return "an object"
+    if isinstance(v, str):
+        return "a string"
+    return type(v).__name__
+
+
+def _line_problem(s):
+    if any(b in s for b in LINE_BREAKS):
+        return "must be one line"
+    c = hidden_char(s)
+    return "must hold only printable characters (it has U+%04X)" % c if c >= 0 else ""
+
+
+def title_problem(s):
+    """S9: what is wrong with a new family's title ("" when nothing); s is stripped."""
+    if not TITLE_MIN <= len(s) <= TITLE_MAX:
+        return "must be %d to %d characters (it has %d)" % (TITLE_MIN, TITLE_MAX, len(s))
+    why = _line_problem(s)
+    if why:
+        return why
+    if not s[0].isalpha():
+        return "must start with a letter"
+    if "  " in s:
+        return "must not hold two spaces in a row"
+    return ""
+
+
+def description_problem(s):
+    if not DESCRIPTION_MIN <= len(s) <= DESCRIPTION_MAX:
+        return "must be %d to %d characters (it has %d)" % (DESCRIPTION_MIN, DESCRIPTION_MAX, len(s))
+    why = _line_problem(s)
+    if why:
+        return why
+    return "" if s.endswith(".") else "must end with a full stop"
+
+
+def ucs_problem(s):
+    if UCS_RE.fullmatch(s) is None:
+        return ("must be CATEGORY / FAMILY: capitals A-Z, digits and -, each part starting with a letter and at most 24 "
+                "characters")
+    return ""
+
+
+def note_problem(s):
+    if len(s) > NOTE_MAX:
+        return "must be at most %d characters (it has %d)" % (NOTE_MAX, len(s))
+    lines = s.count("\n") + 1
+    if lines > NOTE_LINES:
+        return "must be at most %d lines (it has %d)" % (NOTE_LINES, lines)
+    c = hidden_char(s, "\n")
+    return "must hold only printable characters and new lines (it has U+%04X)" % c if c >= 0 else ""
+
+
+def version_problem(s):
+    return "must be three numbers like 0.9.0" if s and VERSION_RE.fullmatch(s) is None else ""
 
 
 def show(v):
@@ -311,7 +422,7 @@ def submitted_ucs(sub):
         return u
     cu = str(cn.get("ucs") or "").strip() if isinstance(cn, dict) else ""
     if cu and " / " not in cu and isinstance(sub.get("family"), str):
-        cu = "%s / %s" % (cu, sub["family"].upper().replace("_", " "))
+        cu = "%s / %s" % (cu, sub["family"].upper().replace("_", "-"))
     return cu
 
 
@@ -419,11 +530,11 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
     if not folder_ok(family):
         fail("S6", "family '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters" % family)
     elif cat_ok and family not in fams:
-        proposed = (isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip()
-                    and str(fam_new.get("description", "")).strip())
+        proposed = (isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip(EDGE)
+                    and str(fam_new.get("description", "")).strip(EDGE))
         if kept and proposed:
             is_new = True
-            fam_title, fam_desc = str(fam_new["title"]).strip(), str(fam_new["description"]).strip()
+            fam_title, fam_desc = str(fam_new["title"]).strip(EDGE), str(fam_new["description"]).strip(EDGE)
         elif path_override:
             is_new = True
             fam_title = from_folder(family)
@@ -440,8 +551,8 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
                 if not part and given and category == sub.get("category"):
                     part = given.split(" / ", 1)[0].strip()
                 if not part:
-                    part = category.upper().replace("_", " ")
-                fam_ucs = "%s / %s" % (part, family.upper().replace("_", " "))
+                    part = category.upper().replace("_", "-")
+                fam_ucs = "%s / %s" % (part, family.upper().replace("_", "-"))
             else:
                 fam_ucs = given
             if not ucs_ok(fam_ucs):
@@ -469,6 +580,33 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
         if is_new and len(fams) + 1 > FAMILIES_PER_CATEGORY:
             fail("S8", "category %s/%s would hold %d families (max %d)"
                  % (kind, category, len(fams) + 1, FAMILIES_PER_CATEGORY))
+    # S9 text fields (the module text). family_new's texts only for a family that does not exist, kept from the body.
+    new_fam = isinstance(fam_new, dict) and kept and not (isinstance(family, str) and family in fams)
+    for k in ("kind", "category", "family", "family_new", "name", "app_version", "note"):
+        v = sub.get(k)
+        if k == "family_new":
+            if v is not None and not isinstance(v, dict):
+                fail("S9", "family_new must be an object or null (got %s)" % type_name(v))
+                continue
+            for sk in ("title", "description", "ucs"):
+                sv = v.get(sk) if isinstance(v, dict) else None
+                if sv is not None and not isinstance(sv, str):
+                    fail("S9", "family_new.%s must be a string (got %s)" % (sk, type_name(sv)))
+                    continue
+                st = (sv or "").strip(EDGE)
+                if not new_fam or not st or (sk == "ucs" and (kind != "sounds" or not ucs_ok(st))):
+                    continue
+                why = (title_problem if sk == "title" else description_problem if sk == "description" else ucs_problem)(st)
+                if why:
+                    fail("S9", "family_new.%s %s %s" % (sk, show_text(st), why))
+            continue
+        if v is not None and not isinstance(v, str):
+            fail("S9", "%s must be a string (got %s)" % (k, type_name(v)))
+            continue
+        s = (v or "").strip(EDGE)
+        why = version_problem(s) if k == "app_version" else note_problem(s) if k == "note" else ""
+        if why:
+            fail("S9", "%s %s %s" % (k, show_text(s), why))
     target = None
     if not fails:
         target = {"kind": kind, "category": category, "family": family, "name": name,
@@ -560,6 +698,12 @@ def reviewer_lines(res, artifact_name=None):
             "The gates run again at the final place; a refused approve says why: fix it and comment again. " + ONLY_MAINTAINERS]
 
 
+def md_text(s):
+    """A gate message on one line of a comment: S5-S7 messages echo the submitted text as it is, so hidden characters
+    are written as escapes (no line of its own, no header), < as &lt; (no HTML) and @ as &#64; (no mention)."""
+    return escape_hidden(s).replace("<", "&lt;").replace("@", "&#64;")
+
+
 def comment_markdown(res, artifact_url=None, artifact_name=None):
     """artifact_url: the workflow run holding the submitted recipe as the artifact artifact_name."""
     t = res.get("target") or {}
@@ -578,7 +722,7 @@ def comment_markdown(res, artifact_url=None, artifact_name=None):
         lines.append("**Gate failed:**")
         lines.append("")
         for f in res.get("failures") or []:
-            lines.append("- `%s` %s" % (f.get("rule"), f.get("message")))
+            lines.append("- `%s` %s" % (f.get("rule"), md_text(str(f.get("message")))))
     lines.append("")
     lines += reviewer_lines(res, (artifact_name or "issue.freq") if artifact_url else None)
     return "\n".join(lines) + "\n"
@@ -649,7 +793,7 @@ def write_sample(lib, out):
         name, i = "%s_sample%d" % (stem[:22], i), i + 1
     data = (json.dumps(d, indent=2) + "\n").encode("utf-8")
     sub = {"kind": kind, "category": cat, "family": fam, "family_new": None, "name": name,
-           "app_version": "ci", "note": "The Actions' own sample submission."}
+           "app_version": "", "note": "The Actions' own sample submission."}
     enc = base64.b64encode(gzip.compress(data, mtime=0)).decode("ascii")
     text = "\n".join([MARKER, "", "Sample submission.", "", "```json submission", json.dumps(sub), "```", "",
                       "```text freq-gz"] + [enc[i:i + 76] for i in range(0, len(enc), 76)] + ["```", ""])

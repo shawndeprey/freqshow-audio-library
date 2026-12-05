@@ -2,7 +2,7 @@ name: Submission
 # docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated and answered. No engine runs here
 # (no render, no preview, no release or tag): the app ran the library gate before opening the issue, and the
 # reviewer listens in their own FreqShow app. Two jobs: `check` (ubuntu, read-only token) reads the untrusted issue
-# body, runs the submission gates S1-S8 and, on a pass, uploads the submitted recipe as the run artifact
+# body, runs the submission gates S1-S9 and, on a pass, uploads the submitted recipe as the run artifact
 # `issue-<N>.freq` (a zip holding that file, kept 90 days); `report` holds the write permission (comment, labels)
 # and reads only the JSON `check` produced. Its comment links to this run, where the recipe is downloadable under
 # Artifacts (GitHub asks for a sign-in). A push that changes .github/ runs the same path on a sample submission

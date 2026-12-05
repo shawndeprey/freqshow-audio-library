@@ -2,7 +2,7 @@
 """The submission and review Actions' steps (FreqShow docs/library.md section 12.3).
 
   ci.py check   --body BODY.md --library LIB --out OUT [--freq FILE] [--path P] [--name N]
-      the submission gates S1-S8; with a pass and --freq, the submitted recipe (its exact bytes, as decoded from
+      the submission gates S1-S9; with a pass and --freq, the submitted recipe (its exact bytes, as decoded from
       the issue) is written to FILE for the run's artifact, so a reviewer can download it and listen in the app.
   ci.py approve --body BODY.md --library LIB --out OUT [--path P] [--name N]
       the same gates at the final place, then the Sound is written into LIB (JSON with two-space indent) with
