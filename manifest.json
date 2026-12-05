@@ -1,18 +1,13 @@
 {
  "format": 1,
- "version": "bd71ba4de5d5eded8daf4a19d5ac214d24ecef7ae71f75260e78bc9ce8a65aa5",
- "generated": "2026-12-05T17:49:13Z",
- "count": 54,
+ "version": "ca3926ba0a986c9f109ccb408ae74d4137fd2e349d3e0fa3aa0ea8b7196a2afb",
+ "generated": "2026-12-05T18:02:23Z",
+ "count": 53,
  "files": [
   {
    "path": "README.md",
-   "bytes": 2260,
-   "sha256": "805b17834e67dcc0aa606be3092a84ce7d8ea97694ffdaae9d28e15c1824f564"
-  },
-  {
-   "path": "catalogue.json",
-   "bytes": 57274,
-   "sha256": "e6aad97073b59d9e1e785e26e61bd1f3deb35467b0470b1fb05477ae4ce10915"
+   "bytes": 2157,
+   "sha256": "48bd3aaf381fe44c6d11760d6633f4cc33e8cd297e4d8046f578279181c2eb7a"
   },
   {
    "path": "categories.json",

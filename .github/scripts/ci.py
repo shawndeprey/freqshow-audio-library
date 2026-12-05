@@ -6,12 +6,11 @@
       the issue) is written to FILE for the run's artifact, so a reviewer can download it and listen in the app.
   ci.py approve --body BODY.md --library LIB --out OUT [--path P] [--name N]
       the same gates at the final place, then the Sound is written into LIB (JSON with two-space indent),
-      family.json and the registry entry where needed, catalogue.json and manifest.json regenerated; the changed
-      files are copied to OUT/files/ for the job that commits.
+      family.json and the registry entry where needed, manifest.json regenerated; the changed files are copied to
+      OUT/files/ for the job that commits.
 
-The engine never runs here: no render, no library gate (the app runs that before the issue is opened). The catalogue
-row of a Sound placed here carries null engine facts (length, instance memory, content hash) until catalogue.json is
-regenerated with the engine from a clone (catalogue.py --exe).
+The engine never runs here: no render, no library gate (the app runs that before the issue is opened). The library
+holds no index of its Sounds: the app derives one from the files.
 
 Writes OUT/result.json (submission.py's result) and OUT/status.json {"pass": bool}. Never runs git writes and needs
 no token. Paths in the JSON are "/"-separated on every platform.
@@ -26,7 +25,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import catalogue  # noqa: E402
 import manifest  # noqa: E402
 import submission as S  # noqa: E402
 
@@ -73,8 +71,6 @@ def main(argv):
             log("recipe written to %s (%d bytes)" % (dst, len(data)))
         if mode == "approve":
             res["written"] = os.path.relpath(S.place(lib, res["target"], sound), lib).replace(os.sep, "/")
-            _, notes = catalogue.write(lib)
-            res["catalogue_notes"] = notes
             _, m = manifest.update(lib)
             res["manifest_version"] = m["version"]
             res["files"] = changed_files(lib, out)

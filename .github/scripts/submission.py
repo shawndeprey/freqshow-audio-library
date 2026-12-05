@@ -8,7 +8,7 @@
       entries for a new category and family). Prints the result JSON; exit 0 on a pass, 1 otherwise.
   submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--out RESULT.json]
       the same gates, then the Sound is placed in DIR itself (JSON with two-space indent, not the engine's
-      canonical form) and catalogue.json and manifest.json are regenerated.
+      canonical form) and manifest.json is regenerated.
   submission.py sample  --library DIR --out BODY.md
       a valid body (the library's Wind as sounds/wind/general/wind_sample.freq) for the Actions' push-time test.
   submission.py command --comment COMMENT.md
@@ -41,12 +41,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import catalogue  # noqa: E402
 import manifest  # noqa: E402
 
 MARKER = "<!-- freqshow-submission v1 -->"
 MAX_BYTES = 102400
 SUBMIT_KINDS = ("sounds", "instruments", "effects")
+KINDS = ("sounds", "instruments", "effects", "parts")   # every kind folder of the tree
 FORBIDDEN_KEYS = ("link", "file", "use", "shared", "tracks")
 FOLDER_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")   # N1: folders start with a letter, at most 24
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")     # S7: start with a letter, at most 32
@@ -143,9 +143,10 @@ def freq_files(folder):
 
 
 def used_ids(lib, category):
-    """Ids <category>/<name> taken in this category (every kind): live Sounds and retired names."""
+    """Ids <category>/<name> taken in this category, found by walking the tree (every kind): each Sound's file name
+    and library_id, and the names family.json lists as retired."""
     ids = set()
-    for kind in catalogue.KINDS:
+    for kind in KINDS:
         cdir = os.path.join(lib, kind, category)
         if not os.path.isdir(cdir):
             continue
@@ -167,12 +168,6 @@ def used_ids(lib, category):
                             ids.add("%s/%s" % (category, stem))
                 except (OSError, ValueError):
                     pass
-    try:
-        for r in read_json(os.path.join(lib, "catalogue.json")).get("sounds", []):
-            if r.get("category") == category and r.get("id"):
-                ids.add(r["id"])
-    except (OSError, ValueError):
-        pass
     return ids
 
 
@@ -505,8 +500,6 @@ def main(argv):
             res["staged_file"] = place(stage, res["target"], sound)
         if res["pass"] and cmd == "approve":
             res["written"] = place(lib, res["target"], sound)
-            cat, notes = catalogue.write(lib)
-            res["catalogue_notes"] = notes
             _, m = manifest.update(lib)
             res["manifest_version"] = m["version"]
         write_out(res, o.get("--out"))

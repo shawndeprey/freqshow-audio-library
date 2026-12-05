@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test of submission.py, manifest.py and catalogue.py (no engine, no network, standard library only).
+"""Self-test of submission.py and manifest.py (no engine, no network, standard library only).
 
   python -I .github/scripts/test_submission.py
 
@@ -141,6 +141,31 @@ def main():
         res, _, _ = S.evaluate(body(sub_of(name="Wind-2"), good), lib)
         check(rules(res) == ["S7"], "bad name fails S7: %s" % rules(res))
 
+        # ids are found by walking the tree (no index file): another kind's folder, a library_id, a retired name
+        ids = os.path.join(tmp, "ids")
+        S.copy_tree(lib, ids)
+        roots = sorted(f for f in os.listdir(ids) if f.endswith(".json"))
+        check(roots == ["categories.json", "manifest.json"], "no index file at the root: %s" % roots)
+        os.makedirs(os.path.join(ids, "parts/wind/bits"))
+        shutil.copy(os.path.join(ids, "sounds/wind/general/wind.freq"), os.path.join(ids, "parts/wind/bits/wind_ghost.freq"))
+        res, _, _ = S.evaluate(body(sub_of(name="wind_ghost"), good), ids)
+        check(rules(res) == ["S7"] and "taken" in res["failures"][0]["message"], "an id taken in another kind fails S7: %s" % res["failures"])
+        relabelled = dict(json.load(open(os.path.join(ids, "sounds/wind/general/wind.freq"), encoding="utf-8")), library_id="wind/wind_old")
+        with open(os.path.join(ids, "sounds/wind/vegetation/wind_new.freq"), "w", encoding="utf-8") as f:
+            json.dump(relabelled, f)
+        res, _, _ = S.evaluate(body(sub_of(name="wind_old"), good), ids)
+        check(rules(res) == ["S7"], "an id held as another file's library_id fails S7: %s" % rules(res))
+        fjp = os.path.join(ids, "sounds/wind/general/family.json")
+        fj = json.load(open(fjp, encoding="utf-8"))
+        fj.setdefault("sounds", {})["wind_gone"] = {"retired": "2026-12-05", "replaced_by": "wind/wind"}
+        with open(fjp, "w", encoding="utf-8") as f:
+            json.dump(fj, f)
+        res, _, _ = S.evaluate(body(sub_of(name="wind_gone"), good), ids)
+        check(rules(res) == ["S7"], "a retired id fails S7: %s" % rules(res))
+        res, _, _ = S.evaluate(body(sub_of(name="wind_free"), good), ids)
+        check(res["pass"], "a free id passes: %s" % res["failures"])
+        shutil.rmtree(ids)
+
         # malformed bodies
         res, _, _ = S.evaluate(body(sub_of(), good, marker=False), lib)
         check(rules(res) == ["S2"], "no marker fails S2")
@@ -170,11 +195,6 @@ def main():
         keys = list(placed)
         check(placed["library_id"] == "wind/wind_gusty" and placed["library_version"] == 1, "library_id and version set")
         check(keys.index("library_id") == keys.index("tags") + 1, "library_id placed after tags")
-        import catalogue
-        cat, notes = catalogue.write(lib)
-        row = [r for r in cat["sounds"] if r["path"] == "sounds/wind/general/wind_gusty.freq"]
-        check(len(row) == 1 and row[0]["id"] == "wind/wind_gusty" and row[0]["type"] == "synth", "catalogue row for the new Sound")
-        check(notes == ["sounds/wind/general/wind_gusty.freq"], "only the new Sound lacks engine facts: %s" % notes)
         _, m = manifest.update(lib)
         check(m["version"] != v0 and any(f["path"] == "sounds/wind/general/wind_gusty.freq" for f in m["files"]), "manifest updated")
         check(manifest.main([lib, "--check"]) == 0, "manifest --check is clean after update")
@@ -193,8 +213,6 @@ def main():
         fj = json.load(open(os.path.join(lib, "sounds/wind/storm/family.json"), encoding="utf-8"))
         check(fj["kind"] == "sounds" and fj["family"] == "storm" and fj["title"] == "Storm wind" and fj["ucs"] == "WIND / STORM",
               "family.json for the new family: %s" % fj)
-        cat, _ = catalogue.write(lib)
-        check(any(f["path"] == "sounds/wind/storm" and f["title"] == "Storm wind" for f in cat["families"]), "catalogue family row")
         manifest.update(lib)
         check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new family")
 
@@ -215,9 +233,6 @@ def main():
         S.place(lib, res["target"], sound)
         check(open(os.path.join(lib, "sounds/wind/general/family.json"), encoding="utf-8").read() == before,
               "an existing family.json is left as it is")
-        cat, _ = catalogue.write(lib)
-        check(any(f["path"] == "sounds/ambience/restaurant_and_bar" and f["title"] == "Restaurant And Bar"
-                  for f in cat["families"]), "catalogue row for the planned family")
 
         # a new effects family gets no UCS and an empty registry entry
         eff = json.load(open(os.path.join(lib, "effects/distortion/digital/crunch.freq"), encoding="utf-8"))
@@ -246,8 +261,6 @@ def main():
         fj = json.load(open(os.path.join(lib, "sounds/lasers/beam/family.json"), encoding="utf-8"))
         check(fj["category"] == "lasers" and fj["ucs"] == "LASERS / BEAM" and fj["title"] == "Beams", "family.json in the new category: %s" % fj)
         check(os.path.exists(os.path.join(lib, "sounds/lasers/beam/laser_beam.freq")), "the Sound in the new category")
-        cat, _ = catalogue.write(lib)
-        check(any(r["path"] == "sounds/lasers/beam/laser_beam.freq" for r in cat["sounds"]), "catalogue row in the new category")
         manifest.update(lib)
         check(manifest.main([lib, "--check"]) == 0, "manifest clean after the new category")
         # proposing a category that exists now fails S5; a reviewer's path to it uses it

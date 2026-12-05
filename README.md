@@ -12,7 +12,6 @@ its installed copy and, on Sync, swaps in the whole snapshot of `master`.
 ```
 README.md          this page
 categories.json    the registry: every kind, category and family allowed (UCS names where they fit)
-catalogue.json     one row per Sound (name, description, tags, sliders, cost); generated, never edited
 manifest.json      every file with its size and sha256, and the snapshot's version; generated on every push
 sounds/<category>/<family>/<name>.freq        plain Sounds (one-shots and loops)
 instruments/<category>/<family>/<name>.freq   Sounds that play notes
