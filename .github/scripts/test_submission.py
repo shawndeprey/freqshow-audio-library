@@ -33,15 +33,20 @@ def check(cond, what):
         sys.exit(1)
 
 
-def body(sub, freq_bytes=None, gz=False, marker=True):
-    parts = [S.MARKER if marker else "", "", "A Sound for the library.", "", "```json submission",
-             json.dumps(sub), "```", ""]
+def body(sub, freq_bytes=None, gz=False, marker=True, details=True):
+    """The app's body: since 2026-12-05 each block sits in a <details> element (details=False: the earlier form)."""
+    o = ["<details><summary>Submission data (read by the Action)</summary>", ""] if details else []
+    c = ["", "</details>"] if details else []
+    parts = [S.MARKER if marker else "", "", "A Sound for the library."] + [""] + o + ["```json submission",
+             json.dumps(sub), "```"] + c + [""]
+    if details:
+        parts += ["<details><summary>The recipe: %s.freq (%d B)</summary>" % (sub.get("name", "x"), len(freq_bytes or b"")), ""]
     if gz:
         enc = base64.b64encode(gzip.compress(freq_bytes)).decode("ascii")
         parts += ["```text freq-gz"] + [enc[i:i + 76] for i in range(0, len(enc), 76)] + ["```"]
     else:
         parts += ["```json freq", freq_bytes.decode("utf-8").rstrip("\n"), "```"]
-    return "\r\n".join(parts) + "\r\n"   # GitHub stores issue bodies with CRLF
+    return "\r\n".join(parts + c) + "\r\n"   # GitHub stores issue bodies with CRLF
 
 
 def sub_of(**kw):
@@ -84,6 +89,12 @@ def main():
         # the gz path decodes the exact bytes
         res, sound, data = S.evaluate(body(sub_of(), good, gz=True), lib)
         check(res["pass"] and data == good, "gz path passes with identical bytes: %s" % res["failures"])
+
+        # the earlier body form (no <details> wrappers, tickets before 2026-12-05) reads the same
+        res, sound, data = S.evaluate(body(sub_of(), good, details=False), lib)
+        check(res["pass"] and data == good, "body without <details> wrappers passes with identical bytes")
+        res, sound, data = S.evaluate(body(sub_of(), good, gz=True, details=False), lib)
+        check(res["pass"] and data == good, "gz body without <details> wrappers passes")
 
         # over 100 KB
         big = copy.deepcopy(wind)

@@ -25,6 +25,8 @@ The issue body (written by the app): the marker <!-- freqshow-submission v1 -->,
 written before 2026-12-05: read as null),
 and the recipe as a fenced `json freq` block (the file's text; CRLF read as LF; a final newline is added when
 missing) or a fenced `text freq-gz` block (base64 of the gzip of the file's exact bytes; whitespace ignored).
+Since 2026-12-05 the app puts each block in a <details> element (collapsed on GitHub); fences are found anywhere
+in the body, so bodies with and without the wrapper read the same.
 """
 from __future__ import annotations
 
