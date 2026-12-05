@@ -1,0 +1,1562 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Fire 01",
+  "description": "An endless indoor fireplace: a steady crackle of small snaps with rare big pops over a low flame roar and hiss. Each crack has a spike, a low-mid punch, a bright fizz and, on the bigger ones, a deep thud and a bright ringing tail; a small room adds a touch of slap. Under the flame a faint breeze swells and flutters like a draught. Large pops come in short series as muffled thocks, crunches, bright snaps or full branch snaps, with an occasional log-shift thump. Sliders set the large pops' rate (0 for none), level, snap against softness, and body; the flame breeze is an advanced slider.",
+  "tags": [
+    "fire",
+    "fireplace",
+    "crackle",
+    "campfire",
+    "texture",
+    "endless",
+    "ambience",
+    "loop"
+  ],
+  "library_id": "fire/fire_01",
+  "library_version": 1,
+  "endless": true,
+  "seed": 462262,
+  "params": [
+    {
+      "id": "crackle_rate",
+      "label": "Crackle rate",
+      "min": 5,
+      "max": 80,
+      "default": 40,
+      "curve": "exp",
+      "unit": "1/s",
+      "description": "Average crackles per second (steady, like the recording: no surges)."
+    },
+    {
+      "id": "crackle_level",
+      "label": "Crackle level",
+      "min": -24,
+      "max": 6,
+      "unit": "dB",
+      "description": "Loudness of every crackle (0 = the biggest pops peak near -1 dBFS, never limited)."
+    },
+    {
+      "id": "big_pops",
+      "label": "Big pops",
+      "max": 2,
+      "default": 0.5,
+      "unit": "1/s",
+      "description": "Big, full snaps per second on top of the crackling (0 = none)."
+    },
+    {
+      "id": "pop_body",
+      "label": "Pop body",
+      "min": -18,
+      "max": 12,
+      "default": 5,
+      "unit": "dB",
+      "description": "The short low-mid punch inside each crack that makes big pops full-bodied."
+    },
+    {
+      "id": "flame_hiss",
+      "label": "Flame hiss",
+      "min": -24,
+      "max": 12,
+      "default": -5.0136986,
+      "unit": "dB",
+      "description": "The steady 'shhh' of the flame: the roar's sound tuned higher."
+    },
+    {
+      "id": "hiss_pitch",
+      "label": "Hiss pitch",
+      "min": 300,
+      "max": 2500,
+      "default": 1600,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Where the flame hiss sits: low = a deeper rush, high = a thinner, brighter shhh (the roar's sound tuned up)."
+    },
+    {
+      "id": "flame_roar",
+      "label": "Flame roar",
+      "min": -24,
+      "max": 12,
+      "unit": "dB",
+      "description": "The low rumble of the flame."
+    },
+    {
+      "id": "low_throb",
+      "label": "Low throb",
+      "min": -70,
+      "max": -20,
+      "default": -46,
+      "unit": "dB",
+      "description": "Loudness of the slow low flicker."
+    },
+    {
+      "id": "flame_breeze",
+      "label": "Breeze level",
+      "min": -24,
+      "max": 12,
+      "unit": "dB",
+      "description": "The very subtle draught through the flame at the core of the fire: a centred, gusting, fluttering breath (-24 = almost none)."
+    },
+    {
+      "id": "flicker_speed",
+      "label": "Breeze flicker speed",
+      "min": 2,
+      "max": 40,
+      "default": 12,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "How fast the flame breeze flutters."
+    },
+    {
+      "id": "flicker_depth",
+      "label": "Breeze flicker depth",
+      "default": 1,
+      "description": "How strongly the flame breeze flutters (0 = smooth breath)."
+    },
+    {
+      "id": "gust_speed",
+      "label": "Breeze gust speed",
+      "min": 0.1,
+      "max": 4,
+      "default": 1,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "How fast the flame breeze swells and fades."
+    },
+    {
+      "id": "breeze_body",
+      "label": "Breeze body",
+      "default": 0.5,
+      "description": "The breeze's weight: 0 = thin and airy (400-3000 Hz), 0.5 = as tuned (200-1500 Hz), 1 = full and low (80-800 Hz)."
+    },
+    {
+      "id": "gust_depth",
+      "label": "Breeze gust depth",
+      "default": 0.7,
+      "description": "How much the breeze swells and fades with each gust (0 = steady)."
+    },
+    {
+      "id": "large_pops",
+      "label": "Large pops",
+      "max": 2,
+      "default": 0.4,
+      "unit": "1/s",
+      "description": "Large pops per second, in short series of ~4 (0 = none): muffled thocks, crunches, bright snaps and full branch snaps."
+    },
+    {
+      "id": "large_pop_level",
+      "label": "Large pop level",
+      "min": -24,
+      "max": 12,
+      "default": 7.972603,
+      "unit": "dB",
+      "description": "Loudness of the large pops."
+    },
+    {
+      "id": "large_pop_snap",
+      "label": "Large pop snap",
+      "default": 0.796347,
+      "description": "0 = all soft (muffled thocks and crunches), 1 = all snaps (bright and full branch snaps)."
+    },
+    {
+      "id": "large_pop_body",
+      "label": "Large pop body",
+      "min": -18,
+      "max": 12,
+      "unit": "dB",
+      "description": "The body and low weight under the large pops."
+    }
+  ],
+  "units": [
+    {
+      "id": "go",
+      "type": "start@1"
+    },
+    {
+      "id": "cr_big",
+      "type": "events@1",
+      "set": {
+        "density": {
+          "param": "big_pops"
+        },
+        "exponent": 1,
+        "range": 10,
+        "follow": 0.15,
+        "follow_gap": 0.035,
+        "follow_level": -6,
+        "activity": 0
+      }
+    },
+    {
+      "id": "cr_ev",
+      "type": "events@1",
+      "set": {
+        "density": {
+          "param": "crackle_rate"
+        },
+        "exponent": 0.9,
+        "range": 40,
+        "follow": 0.12,
+        "follow_gap": 0.03,
+        "follow_level": -4,
+        "activity": 0
+      }
+    },
+    {
+      "id": "cr_spike",
+      "type": "shot@1",
+      "set": {
+        "level": {
+          "param": "crackle_level",
+          "to": [
+            -18.5,
+            11.5
+          ]
+        },
+        "click": 1,
+        "attack_min": 0,
+        "attack_max": 0,
+        "decay_min": 0.001,
+        "decay_max": 0.0025,
+        "highpass_min": 80,
+        "highpass_max": 2000,
+        "lowpass_min": 5000,
+        "lowpass_max": 9000,
+        "size_length": 0.4,
+        "size_tone": 0.5,
+        "range": 40,
+        "pan": 0.15,
+        "decorrelate": 0.15,
+        "time_spread": 5e-05,
+        "voices": 32
+      }
+    },
+    {
+      "id": "cr_body",
+      "type": "shot@1",
+      "set": {
+        "attack_min": 0.0001,
+        "attack_max": 0.0003,
+        "decay_min": 0.002,
+        "decay_max": 0.005,
+        "highpass_min": 120,
+        "highpass_max": 250,
+        "lowpass_min": 600,
+        "lowpass_max": 1400,
+        "size_length": 0.6,
+        "threshold": 0.15,
+        "range": 40,
+        "pan": 0.15,
+        "decorrelate": 0.1,
+        "voices": 32,
+        "level": {
+          "param": "pop_body",
+          "to": [
+            -31.5,
+            -1.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "cr_fizz",
+      "type": "shot@1",
+      "set": {
+        "level": {
+          "param": "crackle_level",
+          "to": [
+            -42.5,
+            -12.5
+          ]
+        },
+        "attack_min": 0.003,
+        "attack_max": 0.004,
+        "decay_min": 0.008,
+        "decay_max": 0.016,
+        "highpass_min": 4000,
+        "highpass_max": 6000,
+        "lowpass_min": 7000,
+        "lowpass_max": 10000,
+        "size_length": 0.5,
+        "range": 40,
+        "pan": 0.5,
+        "decorrelate": 0.4,
+        "slope": "steep",
+        "voices": 32
+      }
+    },
+    {
+      "id": "bd_roar_n",
+      "type": "noise@1",
+      "set": {
+        "color": "pink"
+      }
+    },
+    {
+      "id": "bd_roar_lp",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 300,
+        "q": 0.6
+      }
+    },
+    {
+      "id": "bd_roar_hp",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 55,
+        "q": 0.7
+      }
+    },
+    {
+      "id": "bd_roar_g",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "flame_roar",
+          "to": [
+            -58,
+            -22
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd_roar_side",
+      "type": "noise@1",
+      "set": {
+        "color": "pink"
+      }
+    },
+    {
+      "id": "bd_roar_sg",
+      "type": "gain@1",
+      "set": {
+        "db": -13
+      }
+    },
+    {
+      "id": "bd_roar_sg_r",
+      "type": "gain@1",
+      "set": {
+        "db": -13
+      }
+    },
+    {
+      "id": "bd_roar_lp_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 300,
+        "q": 0.6
+      }
+    },
+    {
+      "id": "bd_roar_hp_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 55,
+        "q": 0.7
+      }
+    },
+    {
+      "id": "bd_roar_g_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "flame_roar",
+          "to": [
+            -58,
+            -22
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd_hside_n",
+      "type": "noise@1",
+      "set": {
+        "color": "pink"
+      }
+    },
+    {
+      "id": "bd_hside_g_l",
+      "type": "gain@1",
+      "set": {
+        "db": -3
+      }
+    },
+    {
+      "id": "bd_hiss_lp_l",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.6,
+        "cutoff": {
+          "param": "hiss_pitch",
+          "to": [
+            2400,
+            20000
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd_hiss_hp_l",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "q": 0.7,
+        "cutoff": {
+          "param": "hiss_pitch"
+        }
+      }
+    },
+    {
+      "id": "bd_hiss_g_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "flame_hiss",
+          "to": [
+            -74.5,
+            -38.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd_hside_g_r",
+      "type": "gain@1",
+      "set": {
+        "db": -3
+      }
+    },
+    {
+      "id": "bd_hiss_lp_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.6,
+        "cutoff": {
+          "param": "hiss_pitch",
+          "to": [
+            2400,
+            20000
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd_hiss_hp_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "q": 0.7,
+        "cutoff": {
+          "param": "hiss_pitch"
+        }
+      }
+    },
+    {
+      "id": "bd_hiss_g_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "flame_hiss",
+          "to": [
+            -74.5,
+            -38.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "th_n",
+      "type": "noise@1",
+      "set": {
+        "color": "brown"
+      }
+    },
+    {
+      "id": "th_bp",
+      "type": "svf@1",
+      "set": {
+        "mode": "bandpass",
+        "cutoff": 63,
+        "q": 6
+      }
+    },
+    {
+      "id": "th_wander",
+      "type": "wander@1",
+      "set": {
+        "rate": 3
+      }
+    },
+    {
+      "id": "th_mod",
+      "type": "scale@1",
+      "set": {
+        "mul": 0.6,
+        "add": 1
+      }
+    },
+    {
+      "id": "th_amp",
+      "type": "mul@1"
+    },
+    {
+      "id": "th_g",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "low_throb"
+        }
+      }
+    },
+    {
+      "id": "sum_l",
+      "type": "add@1"
+    },
+    {
+      "id": "sum_r",
+      "type": "add@1"
+    },
+    {
+      "id": "mic_r",
+      "type": "delay@1",
+      "set": {
+        "time": 6.5e-05,
+        "feedback": 0,
+        "damp": 20000,
+        "mix": 1,
+        "max_time": 0.01
+      }
+    },
+    {
+      "id": "fade",
+      "type": "adsr@1",
+      "set": {
+        "attack": 0.05,
+        "decay": 0.1,
+        "sustain": 1,
+        "release": 1
+      }
+    },
+    {
+      "id": "fade_l",
+      "type": "mul@1"
+    },
+    {
+      "id": "fade_r",
+      "type": "mul@1"
+    },
+    {
+      "id": "master_lim",
+      "type": "limiter@1",
+      "set": {
+        "ceiling": -1.3
+      }
+    },
+    {
+      "id": "out",
+      "type": "output@1"
+    },
+    {
+      "id": "cr_room_sl",
+      "type": "add@1"
+    },
+    {
+      "id": "cr_room_sr",
+      "type": "add@1"
+    },
+    {
+      "id": "cr_room",
+      "type": "reverb@1",
+      "set": {
+        "size": 0.15,
+        "decay": 0.3,
+        "damping": 0.3,
+        "predelay": 0.002,
+        "diffusion": 0.6,
+        "low_cut": 200,
+        "modulation": 0.1,
+        "mix": 1
+      }
+    },
+    {
+      "id": "cr_room_gl",
+      "type": "gain@1",
+      "set": {
+        "db": -12
+      }
+    },
+    {
+      "id": "cr_room_gr",
+      "type": "gain@1",
+      "set": {
+        "db": -12
+      }
+    },
+    {
+      "id": "cr_thud",
+      "type": "shot@1",
+      "set": {
+        "level": {
+          "param": "pop_body",
+          "to": [
+            -28,
+            2
+          ]
+        },
+        "range": 40,
+        "voices": 32,
+        "threshold": 0.4,
+        "attack_min": 0.0003,
+        "attack_max": 0.001,
+        "decay_min": 0.006,
+        "decay_max": 0.012,
+        "highpass_min": 60,
+        "highpass_max": 90,
+        "lowpass_min": 300,
+        "lowpass_max": 500,
+        "slope": "steep",
+        "size_length": 0.5,
+        "pan": 0.1,
+        "decorrelate": 0.1
+      }
+    },
+    {
+      "id": "cr_tail",
+      "type": "shot@1",
+      "set": {
+        "level": {
+          "param": "crackle_level",
+          "to": [
+            -36,
+            -6
+          ]
+        },
+        "range": 40,
+        "voices": 32,
+        "threshold": 0.2,
+        "attack_min": 0.0002,
+        "attack_max": 0.0005,
+        "decay_min": 0.006,
+        "decay_max": 0.015,
+        "highpass_min": 1500,
+        "highpass_max": 3000,
+        "lowpass_min": 8000,
+        "lowpass_max": 12000,
+        "slope": "gentle",
+        "size_length": 0.5,
+        "pan": 0.3,
+        "decorrelate": 0.5
+      }
+    },
+    {
+      "id": "fl_n",
+      "type": "noise@1",
+      "set": {
+        "color": "pink"
+      }
+    },
+    {
+      "id": "fl_hp",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": {
+          "param": "breeze_body",
+          "points": [
+            [
+              0,
+              400
+            ],
+            [
+              0.5,
+              200
+            ],
+            [
+              1,
+              80
+            ]
+          ]
+        },
+        "q": 0.7
+      }
+    },
+    {
+      "id": "fl_lp",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": {
+          "param": "breeze_body",
+          "points": [
+            [
+              0,
+              3000
+            ],
+            [
+              0.5,
+              1500
+            ],
+            [
+              1,
+              800
+            ]
+          ]
+        },
+        "q": 0.7
+      }
+    },
+    {
+      "id": "fl_gust",
+      "type": "wander@1",
+      "set": {
+        "rate": {
+          "param": "gust_speed"
+        }
+      }
+    },
+    {
+      "id": "fl_gusts",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "gust_depth"
+        },
+        "add": 1
+      }
+    },
+    {
+      "id": "fl_gustm",
+      "type": "mul@1"
+    },
+    {
+      "id": "fl_flut",
+      "type": "wander@1",
+      "set": {
+        "rate": {
+          "param": "flicker_speed"
+        }
+      }
+    },
+    {
+      "id": "fl_fluts",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "flicker_depth"
+        },
+        "add": 1
+      }
+    },
+    {
+      "id": "fl_flutm",
+      "type": "mul@1"
+    },
+    {
+      "id": "fl_g",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "flame_breeze",
+          "to": [
+            -79,
+            -43
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_ev",
+      "type": "events@1",
+      "set": {
+        "density": {
+          "param": "large_pops"
+        },
+        "exponent": 1,
+        "range": 6,
+        "follow": 3,
+        "follow_gap": 0.08,
+        "follow_level": -3,
+        "activity": 0
+      }
+    },
+    {
+      "id": "lp_c1",
+      "type": "chance@1",
+      "set": {
+        "probability": {
+          "param": "large_pop_snap"
+        }
+      }
+    },
+    {
+      "id": "lp_c2",
+      "type": "chance@1",
+      "set": {
+        "probability": 0.5
+      }
+    },
+    {
+      "id": "lp_c3",
+      "type": "chance@1",
+      "set": {
+        "probability": 0.5
+      }
+    },
+    {
+      "id": "lp_muff",
+      "type": "shot@1",
+      "set": {
+        "level": 0,
+        "range": 40,
+        "voices": 16,
+        "pan": 0.15,
+        "decorrelate": 0.1,
+        "click": 0.3,
+        "attack_min": 0.0003,
+        "attack_max": 0.0008,
+        "decay_min": 0.01,
+        "decay_max": 0.02,
+        "highpass_min": 700,
+        "highpass_max": 900,
+        "lowpass_min": 1500,
+        "lowpass_max": 2200,
+        "slope": "steep"
+      }
+    },
+    {
+      "id": "lp_mlow",
+      "type": "shot@1",
+      "set": {
+        "level": 8,
+        "range": 40,
+        "voices": 16,
+        "pan": 0.05,
+        "decorrelate": 0.05,
+        "attack_min": 0.0005,
+        "attack_max": 0.0012,
+        "decay_min": 0.015,
+        "decay_max": 0.03,
+        "highpass_min": 80,
+        "highpass_max": 120,
+        "lowpass_min": 300,
+        "lowpass_max": 450,
+        "slope": "steep"
+      }
+    },
+    {
+      "id": "lp_bsnap",
+      "type": "shot@1",
+      "set": {
+        "level": 6,
+        "range": 40,
+        "voices": 16,
+        "pan": 0.15,
+        "decorrelate": 0.6,
+        "click": 1.5,
+        "attack_min": 0,
+        "attack_max": 0,
+        "decay_min": 0.001,
+        "decay_max": 0.003,
+        "highpass_min": 2500,
+        "highpass_max": 4000,
+        "lowpass_min": 14000,
+        "lowpass_max": 18000,
+        "time_spread": 0.0001
+      }
+    },
+    {
+      "id": "lp_sbody",
+      "type": "shot@1",
+      "set": {
+        "level": 0,
+        "range": 40,
+        "voices": 16,
+        "pan": 0.15,
+        "decorrelate": 0.3,
+        "attack_min": 0.0002,
+        "attack_max": 0.0005,
+        "decay_min": 0.008,
+        "decay_max": 0.015,
+        "highpass_min": 300,
+        "highpass_max": 500,
+        "lowpass_min": 5000,
+        "lowpass_max": 7000,
+        "slope": "steep"
+      }
+    },
+    {
+      "id": "lp_crunch",
+      "type": "shot@1",
+      "set": {
+        "level": -1,
+        "range": 40,
+        "voices": 16,
+        "pan": 0.15,
+        "decorrelate": 0.5,
+        "click": 0.5,
+        "attack_min": 0,
+        "attack_max": 0.0002,
+        "decay_min": 0.002,
+        "decay_max": 0.006,
+        "highpass_min": 300,
+        "highpass_max": 600,
+        "lowpass_min": 6000,
+        "lowpass_max": 10000
+      }
+    },
+    {
+      "id": "lp_cb",
+      "type": "burst@1",
+      "set": {
+        "count": 10,
+        "duration": 0.04,
+        "curve": 0.4,
+        "min_strength": 0.2
+      }
+    },
+    {
+      "id": "lp_thump",
+      "type": "shot@1",
+      "set": {
+        "level": -12,
+        "range": 40,
+        "voices": 16,
+        "pan": 0.05,
+        "decorrelate": 0.05,
+        "attack_min": 0.002,
+        "attack_max": 0.004,
+        "decay_min": 0.06,
+        "decay_max": 0.15,
+        "highpass_min": 50,
+        "highpass_max": 70,
+        "lowpass_min": 150,
+        "lowpass_max": 250,
+        "slope": "steep"
+      }
+    },
+    {
+      "id": "lp_c4",
+      "type": "chance@1",
+      "set": {
+        "probability": 0.3
+      }
+    },
+    {
+      "id": "lp_msp",
+      "type": "gain@1",
+      "set": {
+        "db": -8
+      }
+    },
+    {
+      "id": "lp_gmuff",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_level",
+          "to": [
+            -30.7,
+            5.3
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_bmuff",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_body",
+          "to": [
+            -18,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_gbsnap",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_level",
+          "to": [
+            -27.9,
+            8.1
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_gfsnap",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_level",
+          "to": [
+            -24,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_bfsnap",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_body",
+          "to": [
+            -18,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_gcrunch",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_level",
+          "to": [
+            -36,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp_bcrunch",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "large_pop_body",
+          "to": [
+            -18,
+            12
+          ]
+        }
+      }
+    }
+  ],
+  "wires": [
+    [
+      "go.gate",
+      "cr_big.gate"
+    ],
+    [
+      "go.gate",
+      "cr_ev.gate"
+    ],
+    [
+      "cr_ev.out",
+      "cr_spike.trigger"
+    ],
+    [
+      "cr_big.out",
+      "cr_spike.trigger"
+    ],
+    [
+      "cr_spike.left",
+      "sum_l.a"
+    ],
+    [
+      "cr_spike.right",
+      "sum_r.a"
+    ],
+    [
+      "cr_ev.out",
+      "cr_body.trigger"
+    ],
+    [
+      "cr_big.out",
+      "cr_body.trigger"
+    ],
+    [
+      "cr_body.left",
+      "sum_l.a"
+    ],
+    [
+      "cr_body.right",
+      "sum_r.a"
+    ],
+    [
+      "cr_ev.out",
+      "cr_fizz.trigger"
+    ],
+    [
+      "cr_big.out",
+      "cr_fizz.trigger"
+    ],
+    [
+      "cr_fizz.left",
+      "sum_l.a"
+    ],
+    [
+      "cr_fizz.right",
+      "sum_r.a"
+    ],
+    [
+      "bd_roar_n.out",
+      "bd_roar_lp.in"
+    ],
+    [
+      "bd_roar_lp.out",
+      "bd_roar_hp.in"
+    ],
+    [
+      "bd_roar_hp.out",
+      "bd_roar_g.in"
+    ],
+    [
+      "bd_roar_side.out",
+      "bd_roar_sg.in"
+    ],
+    [
+      "bd_roar_side.right",
+      "bd_roar_sg_r.in"
+    ],
+    [
+      "bd_roar_sg_r.out",
+      "bd_roar_lp_r.in"
+    ],
+    [
+      "bd_roar_n.out",
+      "bd_roar_lp_r.in"
+    ],
+    [
+      "bd_roar_lp_r.out",
+      "bd_roar_hp_r.in"
+    ],
+    [
+      "bd_roar_hp_r.out",
+      "bd_roar_g_r.in"
+    ],
+    [
+      "bd_roar_sg.out",
+      "bd_roar_lp.in"
+    ],
+    [
+      "bd_roar_g.out",
+      "sum_l.a"
+    ],
+    [
+      "bd_roar_g_r.out",
+      "sum_r.a"
+    ],
+    [
+      "bd_hside_n.out",
+      "bd_hside_g_l.in"
+    ],
+    [
+      "bd_roar_n.out",
+      "bd_hiss_lp_l.in"
+    ],
+    [
+      "bd_hside_g_l.out",
+      "bd_hiss_lp_l.in"
+    ],
+    [
+      "bd_hiss_lp_l.out",
+      "bd_hiss_hp_l.in"
+    ],
+    [
+      "bd_hiss_hp_l.out",
+      "bd_hiss_g_l.in"
+    ],
+    [
+      "bd_hiss_g_l.out",
+      "sum_l.a"
+    ],
+    [
+      "bd_hside_n.right",
+      "bd_hside_g_r.in"
+    ],
+    [
+      "bd_roar_n.out",
+      "bd_hiss_lp_r.in"
+    ],
+    [
+      "bd_hside_g_r.out",
+      "bd_hiss_lp_r.in"
+    ],
+    [
+      "bd_hiss_lp_r.out",
+      "bd_hiss_hp_r.in"
+    ],
+    [
+      "bd_hiss_hp_r.out",
+      "bd_hiss_g_r.in"
+    ],
+    [
+      "bd_hiss_g_r.out",
+      "sum_r.a"
+    ],
+    [
+      "th_n.out",
+      "th_bp.in"
+    ],
+    [
+      "th_bp.out",
+      "th_amp.a"
+    ],
+    [
+      "th_wander.out",
+      "th_mod.in"
+    ],
+    [
+      "th_mod.out",
+      "th_amp.b"
+    ],
+    [
+      "th_amp.out",
+      "th_g.in"
+    ],
+    [
+      "th_g.out",
+      "sum_l.a"
+    ],
+    [
+      "th_g.out",
+      "sum_r.a"
+    ],
+    [
+      "go.gate",
+      "fade.gate"
+    ],
+    [
+      "fade.out",
+      "fade_l.b"
+    ],
+    [
+      "fade.out",
+      "fade_r.b"
+    ],
+    [
+      "sum_l.out",
+      "master_lim.left"
+    ],
+    [
+      "sum_r.out",
+      "master_lim.right"
+    ],
+    [
+      "master_lim.left",
+      "fade_l.a"
+    ],
+    [
+      "master_lim.right",
+      "fade_r.a"
+    ],
+    [
+      "fade_l.out",
+      "out.left"
+    ],
+    [
+      "fade_r.out",
+      "mic_r.in"
+    ],
+    [
+      "mic_r.out",
+      "out.right"
+    ],
+    [
+      "cr_spike.left",
+      "cr_room_sl.a"
+    ],
+    [
+      "cr_spike.right",
+      "cr_room_sr.a"
+    ],
+    [
+      "cr_fizz.left",
+      "cr_room_sl.a"
+    ],
+    [
+      "cr_fizz.right",
+      "cr_room_sr.a"
+    ],
+    [
+      "cr_room_sl.out",
+      "cr_room.left"
+    ],
+    [
+      "cr_room_sr.out",
+      "cr_room.right"
+    ],
+    [
+      "cr_room.left",
+      "cr_room_gl.in"
+    ],
+    [
+      "cr_room.right",
+      "cr_room_gr.in"
+    ],
+    [
+      "cr_room_gl.out",
+      "sum_l.a"
+    ],
+    [
+      "cr_room_gr.out",
+      "sum_r.a"
+    ],
+    [
+      "cr_ev.out",
+      "cr_thud.trigger"
+    ],
+    [
+      "cr_big.out",
+      "cr_thud.trigger"
+    ],
+    [
+      "cr_thud.left",
+      "sum_l.a"
+    ],
+    [
+      "cr_thud.right",
+      "sum_r.a"
+    ],
+    [
+      "cr_ev.out",
+      "cr_tail.trigger"
+    ],
+    [
+      "cr_big.out",
+      "cr_tail.trigger"
+    ],
+    [
+      "cr_tail.left",
+      "sum_l.a"
+    ],
+    [
+      "cr_tail.right",
+      "sum_r.a"
+    ],
+    [
+      "fl_n.out",
+      "fl_hp.in"
+    ],
+    [
+      "fl_hp.out",
+      "fl_lp.in"
+    ],
+    [
+      "fl_gust.out",
+      "fl_gusts.in"
+    ],
+    [
+      "fl_lp.out",
+      "fl_gustm.a"
+    ],
+    [
+      "fl_gusts.out",
+      "fl_gustm.b"
+    ],
+    [
+      "fl_flut.out",
+      "fl_fluts.in"
+    ],
+    [
+      "fl_gustm.out",
+      "fl_flutm.a"
+    ],
+    [
+      "fl_fluts.out",
+      "fl_flutm.b"
+    ],
+    [
+      "fl_flutm.out",
+      "fl_g.in"
+    ],
+    [
+      "fl_g.out",
+      "sum_l.a"
+    ],
+    [
+      "fl_g.out",
+      "sum_r.a"
+    ],
+    [
+      "go.gate",
+      "lp_ev.gate"
+    ],
+    [
+      "lp_ev.out",
+      "lp_c1.trigger"
+    ],
+    [
+      "lp_c1.out",
+      "lp_c2.trigger"
+    ],
+    [
+      "lp_c1.rejected",
+      "lp_c3.trigger"
+    ],
+    [
+      "lp_muff.left",
+      "sum_l.a"
+    ],
+    [
+      "lp_muff.right",
+      "sum_r.a"
+    ],
+    [
+      "lp_mlow.left",
+      "sum_l.a"
+    ],
+    [
+      "lp_mlow.right",
+      "sum_r.a"
+    ],
+    [
+      "lp_bsnap.left",
+      "sum_l.a"
+    ],
+    [
+      "lp_bsnap.right",
+      "sum_r.a"
+    ],
+    [
+      "lp_sbody.left",
+      "sum_l.a"
+    ],
+    [
+      "lp_sbody.right",
+      "sum_r.a"
+    ],
+    [
+      "lp_crunch.left",
+      "sum_l.a"
+    ],
+    [
+      "lp_crunch.right",
+      "sum_r.a"
+    ],
+    [
+      "lp_cb.out",
+      "lp_crunch.trigger"
+    ],
+    [
+      "lp_thump.left",
+      "sum_l.a"
+    ],
+    [
+      "lp_thump.right",
+      "sum_r.a"
+    ],
+    [
+      "lp_ev.out",
+      "lp_c4.trigger"
+    ],
+    [
+      "lp_c4.out",
+      "lp_thump.trigger"
+    ],
+    [
+      "lp_msp.out",
+      "cr_spike.trigger"
+    ],
+    [
+      "lp_c3.out",
+      "lp_gmuff.in"
+    ],
+    [
+      "lp_gmuff.out",
+      "lp_msp.in"
+    ],
+    [
+      "lp_gmuff.out",
+      "lp_bmuff.in"
+    ],
+    [
+      "lp_bmuff.out",
+      "lp_muff.trigger"
+    ],
+    [
+      "lp_bmuff.out",
+      "lp_mlow.trigger"
+    ],
+    [
+      "lp_c2.rejected",
+      "lp_gbsnap.in"
+    ],
+    [
+      "lp_gbsnap.out",
+      "lp_bsnap.trigger"
+    ],
+    [
+      "lp_c2.out",
+      "lp_gfsnap.in"
+    ],
+    [
+      "lp_gfsnap.out",
+      "cr_body.trigger"
+    ],
+    [
+      "lp_gfsnap.out",
+      "cr_fizz.trigger"
+    ],
+    [
+      "lp_gfsnap.out",
+      "cr_spike.trigger"
+    ],
+    [
+      "lp_gfsnap.out",
+      "cr_tail.trigger"
+    ],
+    [
+      "lp_gfsnap.out",
+      "cr_thud.trigger"
+    ],
+    [
+      "lp_gfsnap.out",
+      "lp_bsnap.trigger"
+    ],
+    [
+      "lp_gfsnap.out",
+      "lp_bfsnap.in"
+    ],
+    [
+      "lp_bfsnap.out",
+      "lp_sbody.trigger"
+    ],
+    [
+      "lp_bfsnap.out",
+      "lp_mlow.trigger"
+    ],
+    [
+      "lp_c3.rejected",
+      "lp_gcrunch.in"
+    ],
+    [
+      "lp_gcrunch.out",
+      "lp_cb.trigger"
+    ],
+    [
+      "lp_gcrunch.out",
+      "lp_bcrunch.in"
+    ],
+    [
+      "lp_bcrunch.out",
+      "lp_mlow.trigger"
+    ]
+  ],
+  "editor": {
+    "graph/zoom": 0.2472,
+    "graph/scroll": [
+      461,
+      65
+    ]
+  }
+}
