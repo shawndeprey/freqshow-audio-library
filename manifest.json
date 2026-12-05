@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "d899fd05cdd4dc6770e757a61358f4fc3c7fcf5cc7a4518fa1cc2e1860a1b72d",
- "generated": "2026-12-05T16:38:45Z",
- "count": 52,
+ "version": "bd71ba4de5d5eded8daf4a19d5ac214d24ecef7ae71f75260e78bc9ce8a65aa5",
+ "generated": "2026-12-05T17:49:13Z",
+ "count": 54,
  "files": [
   {
    "path": "README.md",
@@ -11,13 +11,13 @@
   },
   {
    "path": "catalogue.json",
-   "bytes": 55088,
-   "sha256": "a83d66912ffbb4de798ea0463feea29296e2a327aeb911f17ec0496a68dd5a39"
+   "bytes": 57274,
+   "sha256": "e6aad97073b59d9e1e785e26e61bd1f3deb35467b0470b1fb05477ae4ce10915"
   },
   {
    "path": "categories.json",
-   "bytes": 12420,
-   "sha256": "12af6124fdc7f3d97f942385ef25c79c64605d586c2bf97794bce4737188eff1"
+   "bytes": 12473,
+   "sha256": "4dc5baa2b02b9835e73ba0c9a2bff3a43d1451dafdc770726c05cacfa7e160ea"
   },
   {
    "path": "effects/distortion/digital/crunch.freq",
@@ -213,6 +213,16 @@
    "path": "instruments/percussion/drum/frame_drum.freq",
    "bytes": 8450,
    "sha256": "f2835b889880b88d6182c1167ae1597a8f78a4987307ff51af5e3137e88b6b8c"
+  },
+  {
+   "path": "sounds/fight/scifi/blaster_shot_01.freq",
+   "bytes": 39873,
+   "sha256": "1252f2af1983e3bd9e5c87dc1e5fe1694481f7fecceaa4709ef3b12b5614fb9a"
+  },
+  {
+   "path": "sounds/fight/scifi/family.json",
+   "bytes": 175,
+   "sha256": "6a57c3605b8cc631d5cf27b3293d2810695b7b03b02a2eb506872faeb52e80af"
   },
   {
    "path": "sounds/metal/impact/anvil_hit.freq",

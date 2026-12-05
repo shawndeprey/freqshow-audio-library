@@ -1,0 +1,2724 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Blaster Shot 01",
+  "description": "Blaster shot copied from Blaster Ref: a saturated main PEW on the recording's pitch contour (about 5 kHz to 220 Hz) with five smaller, darker re-pews 55-70 ms apart, a bass thump under every pew, pulsing on the recording's measured dips, ringing spring echoes, measured noise bands and a sliding sub. Sliders: Length, Bass, PEW level, Aggression, Ring.",
+  "tags": [
+    "blaster",
+    "laser",
+    "sci-fi",
+    "weapon",
+    "shot",
+    "pew"
+  ],
+  "library_id": "fight/blaster_shot_01",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "length",
+      "label": "Length",
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1,
+      "unit": "x"
+    },
+    {
+      "id": "bass",
+      "label": "Bass",
+      "min": -12,
+      "max": 6,
+      "unit": "dB"
+    },
+    {
+      "id": "pew",
+      "label": "PEW level",
+      "min": -12,
+      "max": 6,
+      "default": -2.9268749,
+      "unit": "dB"
+    },
+    {
+      "id": "aggression",
+      "label": "Aggression",
+      "max": 30,
+      "default": 9,
+      "unit": "dB"
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "min": 0.3,
+      "max": 0.85,
+      "default": 0.8
+    }
+  ],
+  "units": [
+    {
+      "id": "go",
+      "type": "start@1"
+    },
+    {
+      "id": "nz_m",
+      "type": "noise@1"
+    },
+    {
+      "id": "nz_s",
+      "type": "noise@1"
+    },
+    {
+      "id": "sub_f",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            100,
+            0
+          ],
+          [
+            0.12,
+            58,
+            0
+          ],
+          [
+            0.2,
+            52,
+            0
+          ],
+          [
+            0.5,
+            32,
+            0
+          ],
+          [
+            1,
+            27,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "sub_osc",
+      "type": "sine@1"
+    },
+    {
+      "id": "sub_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.03,
+            0.03,
+            3
+          ],
+          [
+            0.055,
+            0.039,
+            0
+          ],
+          [
+            0.101,
+            0.08,
+            0
+          ],
+          [
+            0.147,
+            0.204,
+            0
+          ],
+          [
+            0.193,
+            0.285,
+            0
+          ],
+          [
+            0.239,
+            0.19,
+            0
+          ],
+          [
+            0.285,
+            0.18,
+            0
+          ],
+          [
+            0.332,
+            0.079,
+            0
+          ],
+          [
+            0.47,
+            0.088,
+            0
+          ],
+          [
+            0.562,
+            0.076,
+            0
+          ],
+          [
+            0.655,
+            0.045,
+            0
+          ],
+          [
+            0.747,
+            0.035,
+            0
+          ],
+          [
+            0.852,
+            0.015,
+            0
+          ],
+          [
+            0.981,
+            0.0065,
+            0
+          ],
+          [
+            1.11,
+            0.0041,
+            0
+          ],
+          [
+            1.238,
+            0.0014,
+            0
+          ],
+          [
+            1.5,
+            0.0003,
+            0
+          ],
+          [
+            1.8,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "sub_a",
+      "type": "mul@1"
+    },
+    {
+      "id": "bass_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.012,
+            1.2,
+            3
+          ],
+          [
+            0.055,
+            1.57,
+            0
+          ],
+          [
+            0.101,
+            2.48,
+            0
+          ],
+          [
+            0.147,
+            3.09,
+            0
+          ],
+          [
+            0.239,
+            2.43,
+            0
+          ],
+          [
+            0.285,
+            2.95,
+            0
+          ],
+          [
+            0.378,
+            2.09,
+            0
+          ],
+          [
+            0.47,
+            1.02,
+            0
+          ],
+          [
+            0.595,
+            0.74,
+            0
+          ],
+          [
+            0.724,
+            0.6,
+            0
+          ],
+          [
+            0.852,
+            0.31,
+            0
+          ],
+          [
+            0.981,
+            0.18,
+            0
+          ],
+          [
+            1.238,
+            0.071,
+            0
+          ],
+          [
+            1.496,
+            0.018,
+            0
+          ],
+          [
+            1.753,
+            0.0084,
+            0
+          ],
+          [
+            2.01,
+            0.0047,
+            0
+          ],
+          [
+            2.3,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "bass_a",
+      "type": "mul@1"
+    },
+    {
+      "id": "bass_hp",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 60
+      }
+    },
+    {
+      "id": "bass_lp",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 250
+      }
+    },
+    {
+      "id": "lm_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.012,
+            0.38,
+            3
+          ],
+          [
+            0.055,
+            0.44,
+            0
+          ],
+          [
+            0.101,
+            0.67,
+            0
+          ],
+          [
+            0.147,
+            0.57,
+            0
+          ],
+          [
+            0.193,
+            0.46,
+            0
+          ],
+          [
+            0.239,
+            0.69,
+            0
+          ],
+          [
+            0.285,
+            0.49,
+            0
+          ],
+          [
+            0.378,
+            0.3,
+            0
+          ],
+          [
+            0.47,
+            0.24,
+            0
+          ],
+          [
+            0.562,
+            0.14,
+            0
+          ],
+          [
+            0.724,
+            0.05,
+            0
+          ],
+          [
+            0.852,
+            0.018,
+            0
+          ],
+          [
+            1.11,
+            0.015,
+            0
+          ],
+          [
+            1.238,
+            0.006,
+            0
+          ],
+          [
+            1.496,
+            0.003,
+            0
+          ],
+          [
+            1.753,
+            0.0015,
+            0
+          ],
+          [
+            2.01,
+            0.0008,
+            0
+          ],
+          [
+            2.3,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "lm_a",
+      "type": "mul@1"
+    },
+    {
+      "id": "lm_hp",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 250
+      }
+    },
+    {
+      "id": "lm_lp",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 500
+      }
+    },
+    {
+      "id": "mid_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.012,
+            0.45,
+            3
+          ],
+          [
+            0.055,
+            0.5,
+            0
+          ],
+          [
+            0.101,
+            0.56,
+            0
+          ],
+          [
+            0.147,
+            0.79,
+            0
+          ],
+          [
+            0.193,
+            0.65,
+            0
+          ],
+          [
+            0.239,
+            0.57,
+            0
+          ],
+          [
+            0.285,
+            0.45,
+            0
+          ],
+          [
+            0.332,
+            0.33,
+            0
+          ],
+          [
+            0.378,
+            0.157,
+            0
+          ],
+          [
+            0.47,
+            0.126,
+            0
+          ],
+          [
+            0.562,
+            0.091,
+            0
+          ],
+          [
+            0.724,
+            0.059,
+            0
+          ],
+          [
+            0.852,
+            0.046,
+            0
+          ],
+          [
+            0.981,
+            0.03,
+            0
+          ],
+          [
+            1.11,
+            0.026,
+            0
+          ],
+          [
+            1.238,
+            0.013,
+            0
+          ],
+          [
+            1.367,
+            0.0089,
+            0
+          ],
+          [
+            1.496,
+            0.0069,
+            0
+          ],
+          [
+            1.624,
+            0.0033,
+            0
+          ],
+          [
+            2.01,
+            0.0015,
+            0
+          ],
+          [
+            2.3,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "mid_al",
+      "type": "mul@1"
+    },
+    {
+      "id": "mid_ar",
+      "type": "mul@1"
+    },
+    {
+      "id": "mid_hpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 500
+      }
+    },
+    {
+      "id": "mid_lpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 2000
+      }
+    },
+    {
+      "id": "mid_hpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 500
+      }
+    },
+    {
+      "id": "mid_lpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 2000
+      }
+    },
+    {
+      "id": "hm_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.02,
+            0.2,
+            3
+          ],
+          [
+            0.055,
+            0.94,
+            0
+          ],
+          [
+            0.101,
+            1.38,
+            0
+          ],
+          [
+            0.147,
+            0.84,
+            0
+          ],
+          [
+            0.193,
+            0.67,
+            0
+          ],
+          [
+            0.239,
+            0.52,
+            0
+          ],
+          [
+            0.285,
+            0.32,
+            0
+          ],
+          [
+            0.378,
+            0.2,
+            0
+          ],
+          [
+            0.47,
+            0.17,
+            0
+          ],
+          [
+            0.562,
+            0.15,
+            0
+          ],
+          [
+            0.724,
+            0.1,
+            0
+          ],
+          [
+            0.852,
+            0.052,
+            0
+          ],
+          [
+            1.11,
+            0.032,
+            0
+          ],
+          [
+            1.238,
+            0.018,
+            0
+          ],
+          [
+            1.367,
+            0.011,
+            0
+          ],
+          [
+            1.496,
+            0.0044,
+            0
+          ],
+          [
+            1.753,
+            0.0012,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "hm_al",
+      "type": "mul@1"
+    },
+    {
+      "id": "hm_ar",
+      "type": "mul@1"
+    },
+    {
+      "id": "hm_hpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 2000
+      }
+    },
+    {
+      "id": "hm_lpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 4000
+      }
+    },
+    {
+      "id": "hm_hpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 2000
+      }
+    },
+    {
+      "id": "hm_lpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 4000
+      }
+    },
+    {
+      "id": "pr_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.02,
+            0.14,
+            3
+          ],
+          [
+            0.055,
+            0.56,
+            0
+          ],
+          [
+            0.101,
+            0.56,
+            0
+          ],
+          [
+            0.147,
+            0.47,
+            0
+          ],
+          [
+            0.193,
+            0.47,
+            0
+          ],
+          [
+            0.239,
+            0.35,
+            0
+          ],
+          [
+            0.285,
+            0.32,
+            0
+          ],
+          [
+            0.332,
+            0.15,
+            0
+          ],
+          [
+            0.378,
+            0.12,
+            0
+          ],
+          [
+            0.47,
+            0.086,
+            0
+          ],
+          [
+            0.562,
+            0.059,
+            0
+          ],
+          [
+            0.724,
+            0.026,
+            0
+          ],
+          [
+            0.852,
+            0.011,
+            0
+          ],
+          [
+            0.981,
+            0.0064,
+            0
+          ],
+          [
+            1.11,
+            0.0051,
+            0
+          ],
+          [
+            1.367,
+            0.0025,
+            0
+          ],
+          [
+            1.624,
+            0.0009,
+            0
+          ],
+          [
+            1.9,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "pr_al",
+      "type": "mul@1"
+    },
+    {
+      "id": "pr_ar",
+      "type": "mul@1"
+    },
+    {
+      "id": "pr_hpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 4000
+      }
+    },
+    {
+      "id": "pr_lpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 8000
+      }
+    },
+    {
+      "id": "pr_hpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 4000
+      }
+    },
+    {
+      "id": "pr_lpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 8000
+      }
+    },
+    {
+      "id": "br_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.02,
+            0.54,
+            3
+          ],
+          [
+            0.055,
+            3.7,
+            0
+          ],
+          [
+            0.101,
+            2.56,
+            0
+          ],
+          [
+            0.147,
+            2.5,
+            0
+          ],
+          [
+            0.193,
+            2.24,
+            0
+          ],
+          [
+            0.239,
+            1.75,
+            0
+          ],
+          [
+            0.285,
+            1.7,
+            0
+          ],
+          [
+            0.332,
+            0.94,
+            0
+          ],
+          [
+            0.378,
+            0.89,
+            0
+          ],
+          [
+            0.47,
+            0.65,
+            0
+          ],
+          [
+            0.562,
+            0.3,
+            0
+          ],
+          [
+            0.724,
+            0.094,
+            0
+          ],
+          [
+            0.852,
+            0.03,
+            0
+          ],
+          [
+            0.981,
+            0.03,
+            0
+          ],
+          [
+            1.11,
+            0.019,
+            0
+          ],
+          [
+            1.238,
+            0.014,
+            0
+          ],
+          [
+            1.496,
+            0.012,
+            0
+          ],
+          [
+            1.753,
+            0.004,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "br_al",
+      "type": "mul@1"
+    },
+    {
+      "id": "br_ar",
+      "type": "mul@1"
+    },
+    {
+      "id": "br_hpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 8000
+      }
+    },
+    {
+      "id": "br_lpl",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10500
+      }
+    },
+    {
+      "id": "br_lpl2",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10500
+      }
+    },
+    {
+      "id": "br_hpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "highpass",
+        "cutoff": 8000
+      }
+    },
+    {
+      "id": "br_lpr",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10500
+      }
+    },
+    {
+      "id": "br_lpr2",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10500
+      }
+    },
+    {
+      "id": "wid",
+      "type": "width@1",
+      "set": {
+        "width": 0.38
+      }
+    },
+    {
+      "id": "lim",
+      "type": "limiter@1",
+      "set": {
+        "ceiling": -1,
+        "drive": -3.4
+      }
+    },
+    {
+      "id": "out",
+      "type": "output@1"
+    },
+    {
+      "id": "top_l1",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10000
+      }
+    },
+    {
+      "id": "top_l2",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10000
+      }
+    },
+    {
+      "id": "top_l3",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10000
+      }
+    },
+    {
+      "id": "top_r1",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10000
+      }
+    },
+    {
+      "id": "top_r2",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10000
+      }
+    },
+    {
+      "id": "top_r3",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "cutoff": 10000
+      }
+    },
+    {
+      "id": "chd_l",
+      "type": "delay@1",
+      "set": {
+        "time": 0.013,
+        "feedback": {
+          "param": "ring"
+        },
+        "damp": 5000,
+        "mix": 0.45,
+        "max_time": 0.1
+      }
+    },
+    {
+      "id": "chd_r",
+      "type": "delay@1",
+      "set": {
+        "time": 0.019,
+        "feedback": {
+          "param": "ring"
+        },
+        "damp": 5000,
+        "mix": 0.45,
+        "max_time": 0.1
+      }
+    },
+    {
+      "id": "chg_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "pew"
+        }
+      }
+    },
+    {
+      "id": "chg_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "pew"
+        }
+      }
+    },
+    {
+      "id": "air_nl1",
+      "type": "svf@1",
+      "set": {
+        "mode": "notch",
+        "cutoff": 13500,
+        "q": 0.8
+      }
+    },
+    {
+      "id": "air_nl2",
+      "type": "svf@1",
+      "set": {
+        "mode": "notch",
+        "cutoff": 18000,
+        "q": 0.8
+      }
+    },
+    {
+      "id": "air_nr1",
+      "type": "svf@1",
+      "set": {
+        "mode": "notch",
+        "cutoff": 13500,
+        "q": 0.8
+      }
+    },
+    {
+      "id": "air_nr2",
+      "type": "svf@1",
+      "set": {
+        "mode": "notch",
+        "cutoff": 18000,
+        "q": 0.8
+      }
+    },
+    {
+      "id": "f1",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            6000,
+            0
+          ],
+          [
+            0.03,
+            5500,
+            0
+          ],
+          [
+            0.06,
+            4500,
+            0
+          ],
+          [
+            0.09,
+            2800,
+            0
+          ],
+          [
+            0.115,
+            2000,
+            0
+          ],
+          [
+            0.145,
+            1250,
+            0
+          ],
+          [
+            0.2,
+            1000,
+            0
+          ],
+          [
+            0.27,
+            800,
+            0
+          ],
+          [
+            0.37,
+            600,
+            0
+          ],
+          [
+            0.52,
+            440,
+            0
+          ],
+          [
+            0.62,
+            340,
+            0
+          ],
+          [
+            0.72,
+            220,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "f2",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            7980,
+            0
+          ],
+          [
+            0.03,
+            7315,
+            0
+          ],
+          [
+            0.06,
+            5985,
+            0
+          ],
+          [
+            0.09,
+            3724,
+            0
+          ],
+          [
+            0.115,
+            2660,
+            0
+          ],
+          [
+            0.145,
+            1663,
+            0
+          ],
+          [
+            0.2,
+            1330,
+            0
+          ],
+          [
+            0.27,
+            1064,
+            0
+          ],
+          [
+            0.37,
+            798,
+            0
+          ],
+          [
+            0.52,
+            585,
+            0
+          ],
+          [
+            0.62,
+            452,
+            0
+          ],
+          [
+            0.72,
+            293,
+            0
+          ]
+        ],
+        "time_scale": 1.15
+      }
+    },
+    {
+      "id": "f3",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            4500,
+            0
+          ],
+          [
+            0.03,
+            4125,
+            0
+          ],
+          [
+            0.06,
+            3375,
+            0
+          ],
+          [
+            0.09,
+            2100,
+            0
+          ],
+          [
+            0.115,
+            1500,
+            0
+          ],
+          [
+            0.145,
+            938,
+            0
+          ],
+          [
+            0.2,
+            750,
+            0
+          ],
+          [
+            0.27,
+            600,
+            0
+          ],
+          [
+            0.37,
+            450,
+            0
+          ],
+          [
+            0.52,
+            330,
+            0
+          ],
+          [
+            0.62,
+            255,
+            0
+          ],
+          [
+            0.72,
+            165,
+            0
+          ]
+        ],
+        "time_scale": 0.9
+      }
+    },
+    {
+      "id": "f4",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            9600,
+            0
+          ],
+          [
+            0.03,
+            8800,
+            0
+          ],
+          [
+            0.06,
+            7200,
+            0
+          ],
+          [
+            0.09,
+            4480,
+            0
+          ],
+          [
+            0.115,
+            3200,
+            0
+          ],
+          [
+            0.145,
+            2000,
+            0
+          ],
+          [
+            0.2,
+            1600,
+            0
+          ],
+          [
+            0.27,
+            1280,
+            0
+          ],
+          [
+            0.37,
+            960,
+            0
+          ],
+          [
+            0.52,
+            704,
+            0
+          ],
+          [
+            0.62,
+            544,
+            0
+          ],
+          [
+            0.72,
+            352,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "o1",
+      "type": "sine@1"
+    },
+    {
+      "id": "o2",
+      "type": "sine@1"
+    },
+    {
+      "id": "o3",
+      "type": "sine@1"
+    },
+    {
+      "id": "o4",
+      "type": "sine@1"
+    },
+    {
+      "id": "e1",
+      "type": "decay@1",
+      "set": {
+        "time": 0.6,
+        "attack": 0.025
+      }
+    },
+    {
+      "id": "e2",
+      "type": "decay@1",
+      "set": {
+        "time": 0.5,
+        "attack": 0.025
+      }
+    },
+    {
+      "id": "e3",
+      "type": "decay@1",
+      "set": {
+        "time": 0.7,
+        "attack": 0.025
+      }
+    },
+    {
+      "id": "e4",
+      "type": "decay@1",
+      "set": {
+        "time": 0.35,
+        "attack": 0.025
+      }
+    },
+    {
+      "id": "a1",
+      "type": "mul@1"
+    },
+    {
+      "id": "a2",
+      "type": "mul@1"
+    },
+    {
+      "id": "a3",
+      "type": "mul@1"
+    },
+    {
+      "id": "a4",
+      "type": "mul@1"
+    },
+    {
+      "id": "nzg_l",
+      "type": "gain@1",
+      "set": {
+        "db": -8
+      }
+    },
+    {
+      "id": "nzg_r",
+      "type": "gain@1",
+      "set": {
+        "db": -8
+      }
+    },
+    {
+      "id": "sat_l",
+      "type": "saturate@1",
+      "set": {
+        "drive": {
+          "param": "aggression"
+        },
+        "type": "tanh"
+      }
+    },
+    {
+      "id": "sat_r",
+      "type": "saturate@1",
+      "set": {
+        "drive": {
+          "param": "aggression"
+        },
+        "type": "tanh"
+      }
+    },
+    {
+      "id": "td1",
+      "type": "trigger_delay@1",
+      "set": {
+        "time": 0.065
+      }
+    },
+    {
+      "id": "td2",
+      "type": "trigger_delay@1",
+      "set": {
+        "time": 0.12
+      }
+    },
+    {
+      "id": "td3",
+      "type": "trigger_delay@1",
+      "set": {
+        "time": 0.175
+      }
+    },
+    {
+      "id": "td4",
+      "type": "trigger_delay@1",
+      "set": {
+        "time": 0.235
+      }
+    },
+    {
+      "id": "td5",
+      "type": "trigger_delay@1",
+      "set": {
+        "time": 0.305
+      }
+    },
+    {
+      "id": "sp_m",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0.13,
+            1,
+            0
+          ],
+          [
+            0.19,
+            0.8,
+            0
+          ],
+          [
+            0.25,
+            0.75,
+            0
+          ],
+          [
+            0.33,
+            0.42,
+            0
+          ],
+          [
+            0.5,
+            0.35,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sp_lvl",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0.8,
+            0
+          ],
+          [
+            0.15,
+            0.72,
+            0
+          ],
+          [
+            0.25,
+            0.5,
+            0
+          ],
+          [
+            0.35,
+            0.28,
+            0
+          ],
+          [
+            0.5,
+            0.15,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sp1_f",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            7500,
+            0
+          ],
+          [
+            0.015,
+            4500,
+            0
+          ],
+          [
+            0.03,
+            2800,
+            0
+          ],
+          [
+            0.05,
+            1600,
+            0
+          ],
+          [
+            0.075,
+            900,
+            0
+          ],
+          [
+            0.1,
+            600,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sp2_f",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            9500,
+            0
+          ],
+          [
+            0.015,
+            6000,
+            0
+          ],
+          [
+            0.03,
+            3700,
+            0
+          ],
+          [
+            0.05,
+            2100,
+            0
+          ],
+          [
+            0.075,
+            1200,
+            0
+          ],
+          [
+            0.1,
+            800,
+            0
+          ]
+        ],
+        "time_scale": 1.1
+      }
+    },
+    {
+      "id": "sp1_fm",
+      "type": "mul@1"
+    },
+    {
+      "id": "sp2_fm",
+      "type": "mul@1"
+    },
+    {
+      "id": "sp1_o",
+      "type": "sine@1"
+    },
+    {
+      "id": "sp2_o",
+      "type": "sine@1"
+    },
+    {
+      "id": "sp_e",
+      "type": "decay@1",
+      "set": {
+        "attack": 0.008,
+        "time": 0.12
+      }
+    },
+    {
+      "id": "sp_ea",
+      "type": "mul@1"
+    },
+    {
+      "id": "sp1_a",
+      "type": "mul@1"
+    },
+    {
+      "id": "sp2_a",
+      "type": "mul@1"
+    },
+    {
+      "id": "pm_e",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0.04,
+            1,
+            1
+          ],
+          [
+            0.05,
+            0.6,
+            1
+          ],
+          [
+            0.085,
+            1,
+            1
+          ],
+          [
+            0.11,
+            0.55,
+            1
+          ],
+          [
+            0.145,
+            1,
+            1
+          ],
+          [
+            0.185,
+            0.55,
+            1
+          ],
+          [
+            0.197,
+            1,
+            1
+          ],
+          [
+            0.215,
+            0.7,
+            1
+          ],
+          [
+            0.23,
+            1,
+            1
+          ],
+          [
+            0.245,
+            0.55,
+            1
+          ],
+          [
+            0.285,
+            1,
+            1
+          ],
+          [
+            0.3,
+            0.55,
+            1
+          ],
+          [
+            0.34,
+            0.8,
+            1
+          ],
+          [
+            0.45,
+            1,
+            1
+          ]
+        ],
+        "time_scale": {
+          "param": "length"
+        }
+      }
+    },
+    {
+      "id": "pm_l",
+      "type": "mul@1"
+    },
+    {
+      "id": "pm_r",
+      "type": "mul@1"
+    },
+    {
+      "id": "th_f",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            140,
+            0
+          ],
+          [
+            0.03,
+            75,
+            0
+          ],
+          [
+            0.08,
+            50,
+            0
+          ],
+          [
+            0.15,
+            42,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "th_o",
+      "type": "sine@1"
+    },
+    {
+      "id": "th_e",
+      "type": "decay@1",
+      "set": {
+        "attack": 0.004,
+        "time": 0.18
+      }
+    },
+    {
+      "id": "th_lvl",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [
+            0,
+            0.32,
+            0
+          ],
+          [
+            0.1,
+            0.48,
+            0
+          ],
+          [
+            0.2,
+            0.64,
+            0
+          ],
+          [
+            0.3,
+            0.4,
+            0
+          ],
+          [
+            0.45,
+            0.19,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "th_a",
+      "type": "mul@1"
+    },
+    {
+      "id": "th_b",
+      "type": "mul@1"
+    },
+    {
+      "id": "th_g",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "bass"
+        }
+      }
+    }
+  ],
+  "wires": [
+    [
+      "go.trigger",
+      "sub_f.trigger"
+    ],
+    [
+      "go.trigger",
+      "sub_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "bass_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "lm_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "mid_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "hm_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "pr_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "br_e.trigger"
+    ],
+    [
+      "sub_f.out",
+      "sub_osc.freq"
+    ],
+    [
+      "sub_osc.out",
+      "sub_a.a"
+    ],
+    [
+      "sub_e.out",
+      "sub_a.b"
+    ],
+    [
+      "sub_a.out",
+      "wid.left"
+    ],
+    [
+      "sub_a.out",
+      "wid.right"
+    ],
+    [
+      "nz_m.out",
+      "bass_a.a"
+    ],
+    [
+      "bass_e.out",
+      "bass_a.b"
+    ],
+    [
+      "bass_a.out",
+      "bass_hp.in"
+    ],
+    [
+      "bass_hp.out",
+      "bass_lp.in"
+    ],
+    [
+      "bass_lp.out",
+      "wid.left"
+    ],
+    [
+      "bass_lp.out",
+      "wid.right"
+    ],
+    [
+      "nz_m.out",
+      "lm_a.a"
+    ],
+    [
+      "lm_e.out",
+      "lm_a.b"
+    ],
+    [
+      "lm_a.out",
+      "lm_hp.in"
+    ],
+    [
+      "lm_hp.out",
+      "lm_lp.in"
+    ],
+    [
+      "lm_lp.out",
+      "wid.left"
+    ],
+    [
+      "lm_lp.out",
+      "wid.right"
+    ],
+    [
+      "mid_e.out",
+      "mid_al.b"
+    ],
+    [
+      "mid_al.out",
+      "mid_hpl.in"
+    ],
+    [
+      "mid_hpl.out",
+      "mid_lpl.in"
+    ],
+    [
+      "mid_lpl.out",
+      "wid.left"
+    ],
+    [
+      "mid_e.out",
+      "mid_ar.b"
+    ],
+    [
+      "mid_ar.out",
+      "mid_hpr.in"
+    ],
+    [
+      "mid_hpr.out",
+      "mid_lpr.in"
+    ],
+    [
+      "mid_lpr.out",
+      "wid.right"
+    ],
+    [
+      "hm_e.out",
+      "hm_al.b"
+    ],
+    [
+      "hm_al.out",
+      "hm_hpl.in"
+    ],
+    [
+      "hm_hpl.out",
+      "hm_lpl.in"
+    ],
+    [
+      "hm_lpl.out",
+      "wid.left"
+    ],
+    [
+      "hm_e.out",
+      "hm_ar.b"
+    ],
+    [
+      "hm_ar.out",
+      "hm_hpr.in"
+    ],
+    [
+      "hm_hpr.out",
+      "hm_lpr.in"
+    ],
+    [
+      "hm_lpr.out",
+      "wid.right"
+    ],
+    [
+      "pr_e.out",
+      "pr_al.b"
+    ],
+    [
+      "pr_al.out",
+      "pr_hpl.in"
+    ],
+    [
+      "pr_hpl.out",
+      "pr_lpl.in"
+    ],
+    [
+      "pr_lpl.out",
+      "wid.left"
+    ],
+    [
+      "pr_e.out",
+      "pr_ar.b"
+    ],
+    [
+      "pr_ar.out",
+      "pr_hpr.in"
+    ],
+    [
+      "pr_hpr.out",
+      "pr_lpr.in"
+    ],
+    [
+      "pr_lpr.out",
+      "wid.right"
+    ],
+    [
+      "br_e.out",
+      "br_al.b"
+    ],
+    [
+      "br_al.out",
+      "br_hpl.in"
+    ],
+    [
+      "br_hpl.out",
+      "br_lpl.in"
+    ],
+    [
+      "br_lpl.out",
+      "br_lpl2.in"
+    ],
+    [
+      "br_lpl2.out",
+      "wid.left"
+    ],
+    [
+      "br_e.out",
+      "br_ar.b"
+    ],
+    [
+      "br_ar.out",
+      "br_hpr.in"
+    ],
+    [
+      "br_hpr.out",
+      "br_lpr.in"
+    ],
+    [
+      "br_lpr.out",
+      "br_lpr2.in"
+    ],
+    [
+      "br_lpr2.out",
+      "wid.right"
+    ],
+    [
+      "lim.left",
+      "out.left"
+    ],
+    [
+      "lim.right",
+      "out.right"
+    ],
+    [
+      "wid.left",
+      "top_l1.in"
+    ],
+    [
+      "top_l1.out",
+      "top_l2.in"
+    ],
+    [
+      "top_l2.out",
+      "top_l3.in"
+    ],
+    [
+      "wid.right",
+      "top_r1.in"
+    ],
+    [
+      "top_r1.out",
+      "top_r2.in"
+    ],
+    [
+      "top_r2.out",
+      "top_r3.in"
+    ],
+    [
+      "chg_l.out",
+      "wid.left"
+    ],
+    [
+      "chg_r.out",
+      "wid.right"
+    ],
+    [
+      "top_l3.out",
+      "air_nl1.in"
+    ],
+    [
+      "air_nl1.out",
+      "air_nl2.in"
+    ],
+    [
+      "air_nl2.out",
+      "lim.left"
+    ],
+    [
+      "top_r3.out",
+      "air_nr1.in"
+    ],
+    [
+      "air_nr1.out",
+      "air_nr2.in"
+    ],
+    [
+      "air_nr2.out",
+      "lim.right"
+    ],
+    [
+      "f1.out",
+      "o1.freq"
+    ],
+    [
+      "f2.out",
+      "o2.freq"
+    ],
+    [
+      "f3.out",
+      "o3.freq"
+    ],
+    [
+      "f4.out",
+      "o4.freq"
+    ],
+    [
+      "o1.out",
+      "a1.a"
+    ],
+    [
+      "e1.out",
+      "a1.b"
+    ],
+    [
+      "o2.out",
+      "a2.a"
+    ],
+    [
+      "e2.out",
+      "a2.b"
+    ],
+    [
+      "o3.out",
+      "a3.a"
+    ],
+    [
+      "e3.out",
+      "a3.b"
+    ],
+    [
+      "o4.out",
+      "a4.a"
+    ],
+    [
+      "e4.out",
+      "a4.b"
+    ],
+    [
+      "nz_s.out",
+      "nzg_l.in"
+    ],
+    [
+      "nz_s.right",
+      "nzg_r.in"
+    ],
+    [
+      "nzg_l.out",
+      "mid_al.a"
+    ],
+    [
+      "nzg_l.out",
+      "hm_al.a"
+    ],
+    [
+      "nzg_l.out",
+      "pr_al.a"
+    ],
+    [
+      "nzg_l.out",
+      "br_al.a"
+    ],
+    [
+      "nzg_r.out",
+      "mid_ar.a"
+    ],
+    [
+      "nzg_r.out",
+      "hm_ar.a"
+    ],
+    [
+      "nzg_r.out",
+      "pr_ar.a"
+    ],
+    [
+      "nzg_r.out",
+      "br_ar.a"
+    ],
+    [
+      "go.trigger",
+      "f1.trigger"
+    ],
+    [
+      "go.trigger",
+      "f2.trigger"
+    ],
+    [
+      "go.trigger",
+      "f3.trigger"
+    ],
+    [
+      "go.trigger",
+      "f4.trigger"
+    ],
+    [
+      "go.trigger",
+      "e1.trigger"
+    ],
+    [
+      "go.trigger",
+      "e2.trigger"
+    ],
+    [
+      "go.trigger",
+      "e3.trigger"
+    ],
+    [
+      "go.trigger",
+      "e4.trigger"
+    ],
+    [
+      "chd_l.out",
+      "sat_l.in"
+    ],
+    [
+      "chd_r.out",
+      "sat_r.in"
+    ],
+    [
+      "sat_l.out",
+      "chg_l.in"
+    ],
+    [
+      "sat_r.out",
+      "chg_r.in"
+    ],
+    [
+      "go.trigger",
+      "td1.trigger"
+    ],
+    [
+      "go.trigger",
+      "td2.trigger"
+    ],
+    [
+      "go.trigger",
+      "td3.trigger"
+    ],
+    [
+      "go.trigger",
+      "td4.trigger"
+    ],
+    [
+      "go.trigger",
+      "td5.trigger"
+    ],
+    [
+      "go.trigger",
+      "sp_m.trigger"
+    ],
+    [
+      "go.trigger",
+      "sp_lvl.trigger"
+    ],
+    [
+      "td1.out",
+      "sp1_f.trigger"
+    ],
+    [
+      "td2.out",
+      "sp1_f.trigger"
+    ],
+    [
+      "td3.out",
+      "sp1_f.trigger"
+    ],
+    [
+      "td4.out",
+      "sp1_f.trigger"
+    ],
+    [
+      "td5.out",
+      "sp1_f.trigger"
+    ],
+    [
+      "td1.out",
+      "sp2_f.trigger"
+    ],
+    [
+      "td2.out",
+      "sp2_f.trigger"
+    ],
+    [
+      "td3.out",
+      "sp2_f.trigger"
+    ],
+    [
+      "td4.out",
+      "sp2_f.trigger"
+    ],
+    [
+      "td5.out",
+      "sp2_f.trigger"
+    ],
+    [
+      "td1.out",
+      "sp_e.trigger"
+    ],
+    [
+      "td2.out",
+      "sp_e.trigger"
+    ],
+    [
+      "td3.out",
+      "sp_e.trigger"
+    ],
+    [
+      "td4.out",
+      "sp_e.trigger"
+    ],
+    [
+      "td5.out",
+      "sp_e.trigger"
+    ],
+    [
+      "sp1_f.out",
+      "sp1_fm.a"
+    ],
+    [
+      "sp_m.out",
+      "sp1_fm.b"
+    ],
+    [
+      "sp2_f.out",
+      "sp2_fm.a"
+    ],
+    [
+      "sp_m.out",
+      "sp2_fm.b"
+    ],
+    [
+      "sp1_fm.out",
+      "sp1_o.freq"
+    ],
+    [
+      "sp2_fm.out",
+      "sp2_o.freq"
+    ],
+    [
+      "sp_e.out",
+      "sp_ea.a"
+    ],
+    [
+      "sp_lvl.out",
+      "sp_ea.b"
+    ],
+    [
+      "sp1_o.out",
+      "sp1_a.a"
+    ],
+    [
+      "sp_ea.out",
+      "sp1_a.b"
+    ],
+    [
+      "sp2_o.out",
+      "sp2_a.a"
+    ],
+    [
+      "sp_ea.out",
+      "sp2_a.b"
+    ],
+    [
+      "sp1_a.out",
+      "chd_l.in"
+    ],
+    [
+      "sp2_a.out",
+      "chd_r.in"
+    ],
+    [
+      "go.trigger",
+      "pm_e.trigger"
+    ],
+    [
+      "a1.out",
+      "pm_l.a"
+    ],
+    [
+      "a2.out",
+      "pm_l.a"
+    ],
+    [
+      "a3.out",
+      "pm_r.a"
+    ],
+    [
+      "a4.out",
+      "pm_r.a"
+    ],
+    [
+      "pm_e.out",
+      "pm_l.b"
+    ],
+    [
+      "pm_e.out",
+      "pm_r.b"
+    ],
+    [
+      "pm_l.out",
+      "chd_l.in"
+    ],
+    [
+      "pm_r.out",
+      "chd_r.in"
+    ],
+    [
+      "go.trigger",
+      "th_f.trigger"
+    ],
+    [
+      "td1.out",
+      "th_f.trigger"
+    ],
+    [
+      "td2.out",
+      "th_f.trigger"
+    ],
+    [
+      "td3.out",
+      "th_f.trigger"
+    ],
+    [
+      "td4.out",
+      "th_f.trigger"
+    ],
+    [
+      "td5.out",
+      "th_f.trigger"
+    ],
+    [
+      "go.trigger",
+      "th_e.trigger"
+    ],
+    [
+      "td1.out",
+      "th_e.trigger"
+    ],
+    [
+      "td2.out",
+      "th_e.trigger"
+    ],
+    [
+      "td3.out",
+      "th_e.trigger"
+    ],
+    [
+      "td4.out",
+      "th_e.trigger"
+    ],
+    [
+      "td5.out",
+      "th_e.trigger"
+    ],
+    [
+      "go.trigger",
+      "th_lvl.trigger"
+    ],
+    [
+      "th_f.out",
+      "th_o.freq"
+    ],
+    [
+      "th_o.out",
+      "th_a.a"
+    ],
+    [
+      "th_e.out",
+      "th_a.b"
+    ],
+    [
+      "th_a.out",
+      "th_b.a"
+    ],
+    [
+      "th_lvl.out",
+      "th_b.b"
+    ],
+    [
+      "th_b.out",
+      "th_g.in"
+    ],
+    [
+      "th_g.out",
+      "wid.left"
+    ],
+    [
+      "th_g.out",
+      "wid.right"
+    ]
+  ],
+  "variation": {},
+  "editor": {
+    "graph/zoom": 1.5123,
+    "graph/scroll": [
+      -3539,
+      -3184
+    ],
+    "graph/pos": {
+      "th_g_2": [
+        2980,
+        2180
+      ]
+    }
+  }
+}

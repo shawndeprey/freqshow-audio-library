@@ -198,6 +198,9 @@
      },
      "bodyfall": {
       "ucs": "FIGHT / BODYFALL"
+     },
+     "scifi": {
+      "ucs": "FIGHT / SCIFI"
      }
     }
    },
