@@ -4,8 +4,8 @@
   submission.py gate    --body BODY.md --library DIR [--path kind/category/family] [--name NAME]
                         [--stage LIBDIR] [--out RESULT.json]
       parse the issue body, run the submission gates S1-S8 against the library DIR; with --stage and a pass,
-      LIBDIR becomes a copy of DIR with the Sound placed (library_id, library_version, family.json, registry
-      entries for a new category and family). Prints the result JSON; exit 0 on a pass, 1 otherwise.
+      LIBDIR becomes a copy of DIR with the Sound placed (library_id, library_version, family.json for a new
+      family). Prints the result JSON; exit 0 on a pass, 1 otherwise.
   submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--out RESULT.json]
       the same gates, then the Sound is placed in DIR itself (JSON with two-space indent, not the engine's
       canonical form) and manifest.json is regenerated.
@@ -19,14 +19,29 @@
 
 No engine runs here: the reviewer downloads the recipe and listens in the FreqShow app.
 
+The tree is the registry (2026-12-05): the kinds are fixed (KINDS); a category exists when <kind>/<category>/ holds
+at least one family folder with a family.json; a family exists when <kind>/<category>/<family>/family.json exists.
+A category has no facts of its own: its UCS name is the part before " / " in its families' ucs. The limits are
+SOUNDS_PER_FAMILY and FAMILIES_PER_CATEGORY below.
+
 The issue body (written by the app): the marker <!-- freqshow-submission v1 -->, a fenced `json submission` block
-{"kind", "category", "category_new": {"title", "description", "ucs"} | null, "family",
-"family_new": {"title", "description"} | null, "name", "app_version", "note"} (category_new is absent from bodies
-written before 2026-12-05: read as null),
+{"kind", "category", "family", "family_new": {"title", "description", "ucs"} | null, "name", "app_version", "note"},
 and the recipe as a fenced `json freq` block (the file's text; CRLF read as LF; a final newline is added when
 missing) or a fenced `text freq-gz` block (base64 of the gzip of the file's exact bytes; whitespace ignored).
 Since 2026-12-05 the app puts each block in a <details> element (collapsed on GitHub); fences are found anywhere
 in the body, so bodies with and without the wrapper read the same.
+
+  family_new   required when the family does not exist (S6), and so when the category does not exist (S5: a new
+               category is a new family in a new folder); ignored when the family exists. `ucs` is the family's
+               full UCS name "CATEGORY / FAMILY" in upper case, required for sounds, "" otherwise; it is written to
+               the new family.json with the title and description ({kind, category, family, ucs, title,
+               pattern: "", description}).
+  category_new no longer sent. In a body written before 2026-12-05 only its `ucs` is read, as a fallback for a
+               missing family_new.ucs (a bare "CATEGORY" is joined to the family); the rest is ignored. A body with
+               neither, in an existing category, takes the category part from the tree.
+  /approve kind/category/family  a reviewer's path may name a family or category not there yet: it is created,
+               titled from its folder name unless the body's family_new applies, its UCS from the tree's category
+               part, else the body's, else the category folder name in upper case.
 """
 from __future__ import annotations
 
@@ -45,6 +60,8 @@ import manifest  # noqa: E402
 
 MARKER = "<!-- freqshow-submission v1 -->"
 MAX_BYTES = 102400
+SOUNDS_PER_FAMILY = 20       # S8
+FAMILIES_PER_CATEGORY = 30   # S8
 SUBMIT_KINDS = ("sounds", "instruments", "effects")
 KINDS = ("sounds", "instruments", "effects", "parts")   # every kind folder of the tree
 FORBIDDEN_KEYS = ("link", "file", "use", "shared", "tracks")
@@ -129,13 +146,43 @@ def read_json(path):
         return json.load(f)
 
 
-def registry_kinds(lib):
-    reg = read_json(os.path.join(lib, "categories.json"))
-    kinds = reg["kinds"]
-    if "_same_as" in kinds.get("parts", {}):
-        kinds = dict(kinds)
-        kinds["parts"] = kinds[kinds["parts"]["_same_as"]]
-    return reg, kinds
+def families(lib, kind, category):
+    """{family: its family.json (a dict)} of <kind>/<category>/: the families that exist (a folder holding a
+    family.json). Empty when the category does not exist."""
+    out = {}
+    if kind not in KINDS or not isinstance(category, str) or not FOLDER_RE.match(category):
+        return out
+    cdir = os.path.join(lib, kind, category)
+    if not os.path.isdir(cdir):
+        return out
+    for fam in sorted(os.listdir(cdir)):
+        fjp = os.path.join(cdir, fam, "family.json")
+        if os.path.isfile(fjp):
+            try:
+                fj = read_json(fjp)
+            except (OSError, ValueError):
+                fj = {}
+            out[fam] = fj if isinstance(fj, dict) else {}
+    return out
+
+
+def category_ucs(fams):
+    """A category's UCS name: the part before " / " in its families' ucs (the first family that has one)."""
+    for fj in fams.values():
+        u = str(fj.get("ucs") or "")
+        if " / " in u:
+            return u.split(" / ", 1)[0].strip()
+    return ""
+
+
+def ucs_ok(u):
+    """A family's UCS name: "CATEGORY / FAMILY", upper case, both parts present."""
+    p = u.split(" / ", 1)
+    return len(p) == 2 and bool(p[0].strip()) and bool(p[1].strip()) and u == u.upper()
+
+
+def from_folder(name):
+    return " ".join(w.capitalize() for w in name.split("_") if w)
 
 
 def freq_files(folder):
@@ -171,11 +218,17 @@ def used_ids(lib, category):
     return ids
 
 
-def new_category_ok(kind, cat_new):
-    """A proposed category's facts are complete: a title and a description, and for sounds its UCS category name."""
-    return (isinstance(cat_new, dict) and bool(str(cat_new.get("title", "")).strip())
-            and bool(str(cat_new.get("description", "")).strip())
-            and (kind != "sounds" or bool(str(cat_new.get("ucs", "")).strip())))
+def submitted_ucs(sub):
+    """The family UCS the body gives: family_new.ucs; else (bodies before 2026-12-05) category_new.ucs, whole when it
+    holds " / ", else as the category part joined to the submitted family. "" when neither is there."""
+    fn, cn = sub.get("family_new"), sub.get("category_new")
+    u = str(fn.get("ucs") or "").strip() if isinstance(fn, dict) else ""
+    if u:
+        return u
+    cu = str(cn.get("ucs") or "").strip() if isinstance(cn, dict) else ""
+    if cu and " / " not in cu and isinstance(sub.get("family"), str):
+        cu = "%s / %s" % (cu, sub["family"].upper().replace("_", " "))
+    return cu
 
 
 def walk(obj, fn, path="$"):
@@ -205,7 +258,6 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
             kind, category, family = parts
     name = name_override or sub.get("name")
     fam_new = sub.get("family_new")
-    cat_new = sub.get("category_new")
 
     # S1 size
     if len(data) > MAX_BYTES:
@@ -247,42 +299,55 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
         if top:
             fail("S3", top)
     # S4 kind
-    reg, kinds = registry_kinds(lib)
     if kind not in SUBMIT_KINDS:
         fail("S4", "kind '%s' must be sounds, instruments or effects" % kind)
-    # S5 category (or a new one: a valid folder name not in the registry, with a title and description; UCS for
-    # sounds). A reviewer's path naming a category that exists uses it and ignores a proposal.
-    cats = kinds.get(kind, {}) if kind in SUBMIT_KINDS else {}
-    is_new_cat = False
-    if kind in SUBMIT_KINDS and category in cats and isinstance(cat_new, dict) and not path_override:
-        fail("S5", "category '%s' is already in categories.json for %s: choose it instead of proposing it" % (category, kind))
-    elif kind in SUBMIT_KINDS and category not in cats:
-        if not isinstance(cat_new, dict):
-            fail("S5", "category '%s' is not in categories.json for %s" % (category, kind))
-        elif not isinstance(category, str) or not FOLDER_RE.match(category):
+    # S5 category: it exists in the tree (a folder <kind>/<category>/ with a family.json under it), or it is new (a
+    # valid folder name) and the family is proposed as new with it. A reviewer's path may name a new category.
+    fams = families(lib, kind, category) if kind in SUBMIT_KINDS else {}
+    cat_ok = is_new_cat = False
+    if kind in SUBMIT_KINDS:
+        if not isinstance(category, str) or not FOLDER_RE.match(category):
             fail("S5", "category '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters"
                  % category)
-        elif new_category_ok(kind, cat_new):
-            is_new_cat = True
+        elif fams:
+            cat_ok = True
+        elif isinstance(fam_new, dict) or path_override:
+            cat_ok = is_new_cat = True
         else:
-            fail("S5", "category '%s' is not in categories.json for %s and no new category %s were given"
-                 % (category, kind, "title, description and UCS name" if kind == "sounds" else "title and description"))
-    # S6 family
-    is_new = False
+            fail("S5", "category '%s' does not exist yet: propose a new family in it" % category)
+    # S6 family: it exists (<kind>/<category>/<family>/family.json), or it is new with a title, a description and, for
+    # sounds, its UCS name. A reviewer's path into a family not there yet creates it, titled from its folder name.
+    is_new, fam_ucs = False, ""
     if not isinstance(family, str) or not FOLDER_RE.match(family):
         fail("S6", "family '%s' must be lowercase a-z, digits and _, start with a letter, at most 24 characters" % family)
-    elif category in cats or is_new_cat:
-        if is_new_cat or family not in (cats[category].get("families") or {}):
-            if isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip() and str(fam_new.get("description", "")).strip():
-                is_new = True
-            elif path_override:
-                # a reviewer re-filing into a family that does not exist yet: it is created, titled from its folder name
-                is_new = True
-                fam_new = {"title": " ".join(w.capitalize() for w in family.split("_") if w),
-                           "description": "A family of %s %s Sounds." % (str(category).replace("_", " "), family.replace("_", " "))}
+    elif cat_ok and family not in fams:
+        if isinstance(fam_new, dict) and str(fam_new.get("title", "")).strip() and str(fam_new.get("description", "")).strip():
+            is_new = True
+        elif path_override:
+            is_new = True
+            fam_new = {"title": from_folder(family),
+                       "description": "A family of %s %s Sounds." % (category.replace("_", " "), family.replace("_", " "))}
+        else:
+            fail("S6", "family '%s' does not exist under %s/%s and no new family title and description were given"
+                 % (family, kind, category))
+        if is_new and kind == "sounds":
+            given = submitted_ucs(sub)
+            moved = (category, family) != (sub.get("category"), sub.get("family"))
+            if given and not moved:
+                fam_ucs = given
             else:
-                fail("S6", "family '%s' is not in categories.json under %s/%s and no new family title and description were given"
-                     % (family, kind, category))
+                # a reviewer's path elsewhere (or an old body with no UCS): the category part from the tree, else from
+                # the submitted UCS when the category is the same, else (a reviewer's new category) its folder name
+                part = category_ucs(fams)
+                if not part and given and category == sub.get("category"):
+                    part = given.split(" / ", 1)[0].strip()
+                if not part and path_override:
+                    part = category.upper().replace("_", " ")
+                fam_ucs = "%s / %s" % (part, family.upper().replace("_", " ")) if part else ""
+            if not ucs_ok(fam_ucs):
+                is_new = False
+                fail("S6", "new family '%s' needs its UCS name in family_new.ucs: \"CATEGORY / FAMILY\" in upper case "
+                     "(got %r)" % (family, fam_ucs))
     # S7 name
     if not isinstance(name, str) or not NAME_RE.match(name):
         fail("S7", "name '%s' must be lowercase a-z, digits and _, start with a letter, at most 32 characters" % name)
@@ -293,27 +358,22 @@ def run_gates(sub, data, lib, path_override=None, name_override=None):
         elif "%s/%s" % (category, name) in used_ids(lib, category):
             fail("S7", "the id %s/%s is taken (by a Sound or a retired Sound)" % (category, name))
     # S8 limits
-    limits = reg.get("limits", {})
-    max_s, max_f = int(limits.get("sounds_per_family", 20)), int(limits.get("families_per_category", 30))
-    if (category in cats or is_new_cat) and isinstance(family, str) and FOLDER_RE.match(family):
+    if cat_ok and isinstance(family, str) and FOLDER_RE.match(family):
         n = len(freq_files(os.path.join(lib, kind, category, family)))
-        if n + 1 > max_s:
-            fail("S8", "family %s/%s/%s would hold %d Sounds (max %d)" % (kind, category, family, n + 1, max_s))
-        if is_new:
-            nf = 0 if is_new_cat else len(cats[category].get("families") or {})
-            if nf + 1 > max_f:
-                fail("S8", "category %s/%s would hold %d families (max %d)" % (kind, category, nf + 1, max_f))
+        if n + 1 > SOUNDS_PER_FAMILY:
+            fail("S8", "family %s/%s/%s would hold %d Sounds (max %d)" % (kind, category, family, n + 1, SOUNDS_PER_FAMILY))
+        if is_new and len(fams) + 1 > FAMILIES_PER_CATEGORY:
+            fail("S8", "category %s/%s would hold %d families (max %d)"
+                 % (kind, category, len(fams) + 1, FAMILIES_PER_CATEGORY))
     target = None
     if not fails:
         target = {"kind": kind, "category": category, "family": family, "name": name,
                   "path": "%s/%s/%s/%s.freq" % (kind, category, family, name),
                   "id": "%s/%s" % (category, name), "category_new": is_new_cat,
-                  "category_title": str(cat_new.get("title", "")).strip() if is_new_cat else "",
-                  "category_description": str(cat_new.get("description", "")).strip() if is_new_cat else "",
-                  "category_ucs": str(cat_new.get("ucs", "")).strip() if is_new_cat and kind == "sounds" else "",
                   "family_new": is_new,
-                  "family_title": (fam_new or {}).get("title", "") if is_new else "",
-                  "family_description": (fam_new or {}).get("description", "") if is_new else ""}
+                  "family_ucs": fam_ucs if is_new else "",
+                  "family_title": str((fam_new or {}).get("title", "")).strip() if is_new else "",
+                  "family_description": str((fam_new or {}).get("description", "")).strip() if is_new else ""}
     return fails, target, sound
 
 
@@ -332,46 +392,16 @@ def with_library_keys(sound, lid):
     return out
 
 
-def ucs_for(kinds, target):
-    if target["kind"] != "sounds":
-        return ""
-    cu = (kinds.get("sounds", {}).get(target["category"]) or {}).get("ucs", "")
-    return ("%s / %s" % (cu, target["family"].upper().replace("_", " "))) if cu else ""
-
-
 def place(lib, target, sound):
-    """Writes the registry entries for a new category (first) and a new family, the Sound, and family.json when the
-    folder has none. Returns the path."""
-    reg_path = os.path.join(lib, "categories.json")
-    if target.get("category_new") or target["family_new"]:
-        raw = read_json(reg_path)
-        if target.get("category_new"):
-            entry = {"ucs": target["category_ucs"]} if target["kind"] == "sounds" else {}
-            entry.update({"title": target["category_title"], "description": target["category_description"], "families": {}})
-            raw["kinds"][target["kind"]][target["category"]] = entry
-        if target["family_new"]:
-            raw["kinds"][target["kind"]][target["category"]].setdefault("families", {})[target["family"]] = \
-                {"ucs": ucs_for(raw["kinds"], target)} if target["kind"] == "sounds" else {}
-        with open(reg_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
-    reg, kinds = registry_kinds(lib)
+    """Writes family.json for a new family (its folder, and a new category's, are created) and the Sound. Returns the
+    Sound's path. Nothing else is written: the tree is the registry."""
     fdir = os.path.join(lib, target["kind"], target["category"], target["family"])
     os.makedirs(fdir, exist_ok=True)
     fjp = os.path.join(fdir, "family.json")
-    if not os.path.exists(fjp):
-        # A new family: title and description from the submission. A planned family (in categories.json, no folder
-        # yet): the registry's ucs, a title from the folder name and a generic line, as the app stages it
-        # (fq_submit.gd stage()), so the app's library gate (P2) does not fail on something the submitter cannot change.
-        cat, fam = target["category"], target["family"]
-        if target["family_new"]:
-            ucs, title, desc = ucs_for(kinds, target), target["family_title"], target["family_description"]
-        else:
-            entry = (kinds.get(target["kind"], {}).get(cat) or {}).get("families", {}).get(fam) or {}
-            ucs = entry.get("ucs", ucs_for(kinds, target))
-            title = " ".join(w.capitalize() for w in fam.split("_") if w)
-            desc = "A family of %s %s Sounds." % (cat.replace("_", " "), fam.replace("_", " "))
-        fj = {"kind": target["kind"], "category": cat, "family": fam, "ucs": ucs,
-              "title": title.strip(), "pattern": "", "description": desc.strip()}
+    if target["family_new"] and not os.path.exists(fjp):
+        fj = {"kind": target["kind"], "category": target["category"], "family": target["family"],
+              "ucs": target["family_ucs"], "title": target["family_title"], "pattern": "",
+              "description": target["family_description"]}
         with open(fjp, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(fj, indent=1, ensure_ascii=False) + "\n")
     fp = os.path.join(fdir, target["name"] + ".freq")
@@ -395,7 +425,7 @@ def evaluate(body, lib, path=None, name=None):
                 "submission": None, "bytes": None}, None, None
     fails, target, sound = run_gates(sub, data, lib, path, name)
     res = {"pass": not fails, "failures": fails, "target": target, "bytes": len(data),
-           "submission": {k: sub.get(k) for k in ("kind", "category", "category_new", "family", "family_new", "name",
+           "submission": {k: sub.get(k) for k in ("kind", "category", "family", "family_new", "name",
                                                    "app_version", "note")}}
     return res, sound, data
 

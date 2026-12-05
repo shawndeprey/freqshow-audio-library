@@ -104,8 +104,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     root = os.path.abspath(args[0])
-    if not os.path.isfile(os.path.join(root, "categories.json")):
-        print("not a library folder (no categories.json): %s" % root)
+    if not any(os.path.isdir(os.path.join(root, k)) for k in ("sounds", "instruments", "effects", "parts")):
+        print("not a library folder (no sounds/, instruments/, effects/ or parts/ folder): %s" % root)
         return 2
     if "--check" in flags:
         old, new = read_existing(root), build(root)

@@ -3,7 +3,7 @@ name: Review
 # `/reject <reason>` comment on an open submission issue. Anyone else's command is ignored (the job is skipped).
 # No engine runs here (no render, no library gate, no release or tag): the maintainer has listened in their own app.
 # `gate` (ubuntu, read-only token) reads the untrusted issue body, runs the gates again at the final place, writes
-# the Sound (JSON with two-space indent), family.json and the registry entry where needed, and regenerates
+# the Sound (JSON with two-space indent) and family.json for a new family, and regenerates
 # manifest.json; `apply` (write token) copies only the library files `gate` produced, paths checked against the
 # tree's pattern, regenerates the manifest, commits "Add <path> (#N)" straight to master and closes the issue.
 # A push that changes .github/ runs a dry run of /approve on a sample submission (nothing is pushed).
@@ -128,7 +128,7 @@ jobs:
           python3 -I - "$OUT" <<'PY'
           import json, os, re, shutil, sys
           out = sys.argv[1]
-          ok = re.compile(r"^((sounds|instruments|effects)/[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+\.(freq|json)|categories\.json|manifest\.json)$")
+          ok = re.compile(r"^((sounds|instruments|effects)/[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+\.(freq|json)|manifest\.json)$")
           for p in json.load(open(os.path.join(out, "result.json")))["files"]:
               if not ok.match(p) or ".." in p:
                   sys.exit("refused path from the gate job: %r" % p)
