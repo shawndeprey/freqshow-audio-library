@@ -1,9 +1,12 @@
 name: Review
 # docs/library.md 12.3 (FreqShow repository): a maintainer's `/approve [kind/category/family] [name]` or
 # `/reject <reason>` comment on an open submission issue. Anyone else's command is ignored (the job is skipped).
-# `gate` (Windows) places the Sound with a read-only token (the engine, the prebuilt CLI of freqshow-models' `cli` release, runs
-# on the recipe there); `apply` copies only the library files `gate` produced, regenerates the manifest, commits
-# "Add <path> (#N)" to master and closes the issue.
+# No engine runs here (no render, no library gate, no release or tag): the maintainer has listened in their own app.
+# `gate` (ubuntu, read-only token) reads the untrusted issue body, runs the gates again at the final place, writes
+# the Sound (JSON with two-space indent), family.json and the registry entry where needed, and regenerates
+# catalogue.json (a new row's engine facts are null until the owner regenerates it with the engine from a clone)
+# and manifest.json; `apply` (write token) copies only the library files `gate` produced, paths checked against the
+# tree's pattern, regenerates the manifest, commits "Add <path> (#N)" straight to master and closes the issue.
 # A push that changes .github/ runs a dry run of /approve on a sample submission (nothing is pushed).
 on:
   issue_comment:
@@ -24,10 +27,7 @@ jobs:
        contains(github.event.issue.body, '<!-- freqshow-submission v1 -->') &&
        (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject')) &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -43,40 +43,31 @@ jobs:
           BODY: ${{ github.event.issue.body }}
           COMMENT: ${{ github.event.comment.body }}
         run: |
-          T="$(cygpath -m "$RUNNER_TEMP")"
+          T="$RUNNER_TEMP"
           echo "T=$T" >> "$GITHUB_ENV"
           mkdir -p "$T/out"
           if [ "${{ github.event_name }}" = "push" ]; then
-            python -X utf8 -I lib/.github/scripts/submission.py sample --library lib --out "$T/body.md"
+            python3 -X utf8 -I lib/.github/scripts/submission.py sample --library lib --out "$T/body.md"
             printf '/approve' > "$T/comment.md"
           else
-            python -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['BODY'])" "$T/body.md"
-            python -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['COMMENT'])" "$T/comment.md"
+            python3 -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['BODY'])" "$T/body.md"
+            python3 -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['COMMENT'])" "$T/comment.md"
           fi
-          python -X utf8 -I lib/.github/scripts/submission.py command --comment "$T/comment.md" > "$T/out/command.json"
+          python3 -X utf8 -I lib/.github/scripts/submission.py command --comment "$T/comment.md" > "$T/out/command.json"
           cat "$T/out/command.json"
-          python -X utf8 -I - "$T/out/command.json" <<'PY'
+          python3 -X utf8 -I - "$T/out/command.json" <<'PY'
           import json, os, sys
           c = json.load(open(sys.argv[1], encoding="utf-8"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
               f.write("command=%s\npath=%s\nname=%s\n" % (c["command"] or "", c["path"] or "", c["name"] or ""))
           PY
-      - name: The FreqShow CLI (the cli release)
-        id: cli
-        if: steps.cmd.outputs.command == 'approve'
-        continue-on-error: true
-        uses: ./lib/.github/actions/fetch-cli
-      - name: Place, gate and regenerate
+      - name: Gate, place and regenerate
         if: steps.cmd.outputs.command == 'approve'
         env:
           TPATH: ${{ steps.cmd.outputs.path }}
           TNAME: ${{ steps.cmd.outputs.name }}
         run: |
-          args=(approve --body "$T/body.md" --library lib --out "$T/out" --path "$TPATH" --name "$TNAME")
-          if [ "${{ steps.cli.outcome }}" = "success" ]; then
-            args+=(--exe "${{ steps.cli.outputs.exe }}")
-          fi
-          python -X utf8 -I lib/.github/scripts/ci.py "${args[@]}"
+          python3 -X utf8 -I lib/.github/scripts/ci.py approve --body "$T/body.md" --library lib --out "$T/out" --path "$TPATH" --name "$TNAME"
       - uses: actions/upload-artifact@v4
         with:
           name: review
@@ -125,8 +116,7 @@ jobs:
           OUT="$RUNNER_TEMP/out"
           passed=$(python3 -I -c "import json;print('yes' if json.load(open('$OUT/status.json'))['pass'] else 'no')")
           if [ "$passed" != "yes" ]; then
-            status=$(python3 -I -c "import json;print(json.load(open('$OUT/status.json'))['cli_status'])")
-            python3 -I .github/scripts/submission.py comment --result "$OUT/result.json" --cli "$OUT/gate.json" --cli-status "$status" > comment.md
+            python3 -I .github/scripts/submission.py comment --result "$OUT/result.json" > comment.md
             sed -i '1s/^/**Not approved: the gates fail at the final place.**\n\n/' comment.md
             cat comment.md >> "$GITHUB_STEP_SUMMARY"
             if [ -n "$ISSUE" ]; then

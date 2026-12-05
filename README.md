@@ -31,8 +31,8 @@ Sounds are submitted from inside the FreqShow app, not by pull request:
    at most 100 KB).
 2. Right-click it in the Library and choose **Submit to the audio library**, pick its kind, category and family
    (or propose a new family), give it a file name and a note for the reviewer, and sign in with GitHub.
-3. The app opens an issue here carrying the recipe. An Action checks it, renders a 10-second preview and comments
-   with the result.
+3. The app opens an issue here carrying the recipe. An Action checks it and comments with the result and a link
+   to download the `.freq` file; a maintainer listens to it in the FreqShow app.
 4. A maintainer reviews it and comments `/approve` (the Sound is committed to `master` and the issue closed) or
    `/reject <reason>`.
 

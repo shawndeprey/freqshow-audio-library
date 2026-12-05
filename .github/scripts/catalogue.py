@@ -12,6 +12,10 @@ The engine facts of a Sound whose existing row has the same path, file size and 
 that row (so a CLI built on another platform does not rewrite every row's memory figure); --fresh asks the CLI for
 every Sound. A new or changed Sound with no CLI (no --exe) gets them from the file where it states them (type,
 endless) and null otherwise, and a note is printed. --check exits 1 when catalogue.json differs. Standard library only.
+
+The library's Actions run no engine: /approve calls this without --exe, so a Sound added there has null length_s,
+cost.instance_bytes and content_hash (and its role only as the file states it) until the owner regenerates
+catalogue.json with --exe from a clone. Rows of unchanged Sounds keep their engine facts.
 """
 from __future__ import annotations
 

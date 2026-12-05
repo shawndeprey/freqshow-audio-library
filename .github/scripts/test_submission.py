@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test of submission.py, manifest.py and catalogue.py (no CLI, no network, standard library only).
+"""Self-test of submission.py, manifest.py and catalogue.py (no engine, no network, standard library only).
 
   python -I .github/scripts/test_submission.py
 
@@ -232,14 +232,16 @@ def main():
 
         # the comment
         res, _, _ = S.evaluate(body(sub_of(name="wind_calm"), good), lib)
-        md = S.comment_markdown(res, None, "failed", None)
-        check(md.startswith("**PASS**") and "Preview unavailable" in md and "Library gate: unavailable" in md, "pass comment without CLI")
-        gate = {"sounds": [{"fail": [{"rule": "L2", "message": "too loud"}], "warn": []}]}
-        md = S.comment_markdown(res, gate, "full", "https://example.invalid/p.mp3")
-        check(md.startswith("**Gate failed") and "`L2` too loud" in md and "p.mp3" in md, "CLI failure in the comment")
+        url = "https://github.com/o/r/actions/runs/123"
+        md = S.comment_markdown(res, url, "issue-7.freq")
+        check(md.startswith("**PASS**") and url in md and "`issue-7.freq`" in md and "Artifacts" in md and "sign in" in md
+              and "listen in the FreqShow app" in md and "/approve" in md, "pass comment with the download line: %s" % md)
+        check("Library gate" not in md and "Preview" not in md, "no library gate or preview lines")
+        md = S.comment_markdown(res)
+        check(md.startswith("**PASS**") and "Download unavailable" in md, "pass comment without a run URL")
         res, _, _ = S.evaluate(body(sub_of(category="lasers"), good), lib)
-        md = S.comment_markdown(res, None, "failed", None)
-        check("`S5`" in md, "S5 listed in the comment")
+        md = S.comment_markdown(res, url, "issue-7.freq")
+        check(md.startswith("**Gate failed") and "`S5`" in md and url not in md, "S5 listed in the fail comment, no download line")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("test_submission: %d checks passed" % CHECKS)

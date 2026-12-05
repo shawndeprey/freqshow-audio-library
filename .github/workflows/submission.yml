@@ -1,10 +1,12 @@
 name: Submission
-# docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated, rendered and answered.
-# Two jobs: `check` (Windows) reads the untrusted recipe and runs the engine with a read-only token; `report` only
-# reads the JSON and the preview that `check` produced and holds the write permissions (comment, labels, the previews
-# release). The engine is the prebuilt Windows CLI of freqshow-models' `cli` release (.github/actions/fetch-cli); it is never
-# built here. A push that changes .github/ runs the same path on a sample submission (no issue: the comment goes to
-# the job summary and the preview is uploaded as ci-sample.mp3).
+# docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated and answered. No engine runs here
+# (no render, no preview, no release or tag): the app ran the library gate before opening the issue, and the
+# reviewer listens in their own FreqShow app. Two jobs: `check` (ubuntu, read-only token) reads the untrusted issue
+# body, runs the submission gates S1-S8 and, on a pass, uploads the submitted recipe as the run artifact
+# `issue-<N>.freq` (a zip holding that file, kept 90 days); `report` holds the write permission (comment, labels)
+# and reads only the JSON `check` produced. Its comment links to this run, where the recipe is downloadable under
+# Artifacts (GitHub asks for a sign-in). A push that changes .github/ runs the same path on a sample submission
+# (no issue: the comment goes to the job summary and the artifact is `ci-sample.freq`).
 on:
   issues:
     types: [opened, edited, reopened]
@@ -23,45 +25,43 @@ jobs:
       github.event_name != 'issues' ||
       (github.event.issue.state == 'open' && !github.event.issue.pull_request &&
        contains(github.event.issue.body, '<!-- freqshow-submission v1 -->'))
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
+    runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      artifact: ${{ steps.gates.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: lib
           persist-credentials: false
-      - name: The submission
+      - name: The submission gates
+        id: gates
         env:
           BODY: ${{ github.event.issue.body }}
+          ISSUE: ${{ github.event.issue.number }}
         run: |
-          T="$(cygpath -m "$RUNNER_TEMP")"
-          echo "T=$T" >> "$GITHUB_ENV"
-          mkdir -p "$T/out"
+          T="$RUNNER_TEMP"
+          mkdir -p "$T/out" "$T/recipe"
           if [ "${{ github.event_name }}" = "issues" ]; then
-            python -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['BODY'])" "$T/body.md"
+            python3 -X utf8 -I -c "import os, sys; open(sys.argv[1], 'w', encoding='utf-8', newline='').write(os.environ['BODY'])" "$T/body.md"
+            name="issue-${ISSUE}.freq"
           else
-            python -X utf8 -I lib/.github/scripts/submission.py sample --library lib --out "$T/body.md"
+            python3 -X utf8 -I lib/.github/scripts/submission.py sample --library lib --out "$T/body.md"
+            name="ci-sample.freq"
           fi
-          python -X utf8 -I lib/.github/scripts/submission.py gate --body "$T/body.md" --library lib \
-            --out "$T/out/gates.json" > /dev/null && echo "GATES=pass" >> "$GITHUB_ENV" || echo "GATES=fail" >> "$GITHUB_ENV"
-      - name: The FreqShow CLI (the cli release)
-        id: cli
-        if: env.GATES == 'pass'
-        continue-on-error: true
-        uses: ./lib/.github/actions/fetch-cli
-      - name: Library gate and preview
-        run: |
-          if [ "${{ steps.cli.outcome }}" = "success" ]; then
-            python -X utf8 -I lib/.github/scripts/ci.py check --body "$T/body.md" --library lib --out "$T/out" \
-              --exe "${{ steps.cli.outputs.exe }}"
-          else
-            python -X utf8 -I lib/.github/scripts/ci.py check --body "$T/body.md" --library lib --out "$T/out"
-          fi
+          python3 -X utf8 -I lib/.github/scripts/ci.py check --body "$T/body.md" --library lib --out "$T/out" \
+            --freq "$T/recipe/$name"
           cat "$T/out/status.json"
+          if [ -f "$T/recipe/$name" ]; then echo "artifact=$name" >> "$GITHUB_OUTPUT"; fi
+      - name: The submitted recipe
+        if: steps.gates.outputs.artifact != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.gates.outputs.artifact }}
+          path: ${{ runner.temp }}/recipe/${{ steps.gates.outputs.artifact }}
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/upload-artifact@v4
         with:
           name: submission
@@ -72,12 +72,14 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       ISSUE: ${{ github.event.issue.number }}
+      ARTIFACT: ${{ needs.check.outputs.artifact }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,31 +90,18 @@ jobs:
           name: submission
           path: out
       - name: Labels
+        if: env.ISSUE != ''
         run: |
           gh label create submission --color 1d76db --description "A Sound submitted from the FreqShow app" --force
           gh label create gate-passed --color 0e8a16 --description "The submission gates passed" --force
           gh label create gate-failed --color d93f0b --description "The submission gates failed" --force
           gh label create approved --color 5319e7 --description "Approved and added to the library" --force
           gh label create rejected --color b60205 --description "Rejected by a maintainer" --force
-      - name: Preview
-        id: preview
-        run: |
-          ext=mp3
-          [ -f out/preview.mp3 ] || ext=wav
-          if [ ! -f "out/preview.$ext" ]; then exit 0; fi
-          name="issue-${ISSUE}.$ext"
-          [ -n "$ISSUE" ] || name="ci-sample.$ext"
-          cp "out/preview.$ext" "$name"
-          gh release view previews > /dev/null 2>&1 || gh release create previews --prerelease --title "Submission previews" \
-            --notes "Rolling release: 10-second previews of submitted Sounds (issue-<N>.mp3), rendered by the FreqShow engine." 
-          if gh release upload previews "$name" --clobber; then
-            echo "url=https://github.com/${GH_REPO}/releases/download/previews/${name}" >> "$GITHUB_OUTPUT"
-          fi
       - name: Comment and label
         run: |
-          status=$(python3 -I -c "import json;print(json.load(open('out/status.json'))['cli_status'])")
-          python3 -I .github/scripts/submission.py comment --result out/result.json --cli out/gate.json \
-            --cli-status "$status" --preview "${{ steps.preview.outputs.url }}" > comment.md
+          args=(comment --result out/result.json)
+          if [ -n "$ARTIFACT" ]; then args+=(--artifact-url "$RUN_URL" --artifact-name "$ARTIFACT"); fi
+          python3 -I .github/scripts/submission.py "${args[@]}" > comment.md
           passed=$(python3 -I -c "import json;print('yes' if json.load(open('out/status.json'))['pass'] else 'no')")
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$ISSUE" ]; then cat comment.md; exit 0; fi

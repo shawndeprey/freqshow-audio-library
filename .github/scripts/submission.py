@@ -5,16 +5,19 @@
                         [--stage LIBDIR] [--out RESULT.json]
       parse the issue body, run the submission gates S1-S8 against the library DIR; with --stage and a pass,
       LIBDIR becomes a copy of DIR with the Sound placed (library_id, library_version, family.json, registry
-      entry) so `freqshow library-gate` can run on it. Prints the result JSON; exit 0 on a pass, 1 otherwise.
-  submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--exe FREQSHOW] [--out RESULT.json]
-      the same gates, then the Sound is placed in DIR itself, written in canonical form when --exe is given,
-      and catalogue.json and manifest.json are regenerated.
+      entry). Prints the result JSON; exit 0 on a pass, 1 otherwise.
+  submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--out RESULT.json]
+      the same gates, then the Sound is placed in DIR itself (JSON with two-space indent, not the engine's
+      canonical form) and catalogue.json and manifest.json are regenerated.
   submission.py sample  --library DIR --out BODY.md
       a valid body (the library's Wind as sounds/wind/general/wind_sample.freq) for the Actions' push-time test.
   submission.py command --comment COMMENT.md
       parse a review comment: {"command": "approve"|"reject"|null, "path", "name", "reason"}.
-  submission.py comment --result RESULT.json [--cli GATE.json] [--cli-status full|fast|failed] [--preview URL]
-      the Markdown of the Action's comment on the issue.
+  submission.py comment --result RESULT.json [--artifact-url URL] [--artifact-name NAME]
+      the Markdown of the Action's comment on the issue; URL is the workflow run that holds the submitted recipe
+      as the artifact NAME (e.g. issue-12.freq: a zip holding that file).
+
+No engine runs here: the reviewer downloads the recipe and listens in the FreqShow app.
 
 The issue body (written by the app): the marker <!-- freqshow-submission v1 -->, a fenced `json submission` block
 {"kind", "category", "family", "family_new": {"title", "description"} | null, "name", "app_version", "note"},
@@ -30,7 +33,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -308,7 +310,7 @@ def ucs_for(kinds, target):
     return ("%s / %s" % (cu, target["family"].upper().replace("_", " "))) if cu else ""
 
 
-def place(lib, target, sound, exe=None):
+def place(lib, target, sound):
     """Writes the Sound, the registry entry for a new family, and family.json when the folder has none. Returns the path."""
     reg_path = os.path.join(lib, "categories.json")
     reg, kinds = registry_kinds(lib)
@@ -325,7 +327,7 @@ def place(lib, target, sound, exe=None):
     if not os.path.exists(fjp):
         # A new family: title and description from the submission. A planned family (in categories.json, no folder
         # yet): the registry's ucs, a title from the folder name and a generic line, as the app stages it
-        # (fq_submit.gd stage()), so the full gate's P2 does not fail on something the submitter cannot change.
+        # (fq_submit.gd stage()), so the app's library gate (P2) does not fail on something the submitter cannot change.
         cat, fam = target["category"], target["family"]
         if target["family_new"]:
             ucs, title, desc = ucs_for(kinds, target), target["family_title"], target["family_description"]
@@ -341,11 +343,6 @@ def place(lib, target, sound, exe=None):
     fp = os.path.join(fdir, target["name"] + ".freq")
     with open(fp, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(with_library_keys(sound, target["id"]), indent=2, ensure_ascii=False) + "\n")
-    if exe:
-        r = subprocess.run([exe, "format", fp, "-o", fp], capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=120)
-        if r.returncode != 0:
-            raise RuntimeError("freqshow format failed: %s" % (r.stdout + r.stderr).strip()[-500:])
     return fp
 
 
@@ -368,40 +365,30 @@ def evaluate(body, lib, path=None, name=None):
     return res, sound, data
 
 
-def comment_markdown(res, cli=None, cli_status=None, preview=None):
-    """cli: the `freqshow library-gate --json` report; cli_status: full, fast, failed (no CLI on the runner) or None."""
-    cli_fails, warns = [], []
-    for s in (cli or {}).get("sounds", []):
-        cli_fails += s.get("fail", [])
-        warns += s.get("warn", [])
-    if cli_status in ("full", "fast") and cli is None and res.get("pass"):
-        cli_fails.append({"rule": "CLI", "message": "the library gate gave no report"})
+def comment_markdown(res, artifact_url=None, artifact_name=None):
+    """artifact_url: the workflow run holding the submitted recipe as the artifact artifact_name."""
     t = res.get("target") or {}
     lines = []
-    if res.get("pass") and not cli_fails:
-        lines.append("**PASS**: `%s` (id `%s`, %s bytes)." % (t.get("path"), t.get("id"), res.get("bytes")))
+    if res.get("pass"):
+        lines.append("**PASS**: `%s` (id `%s`, %s bytes). The submission gates passed." % (t.get("path"), t.get("id"),
+                                                                                         res.get("bytes")))
+        lines.append("")
+        if artifact_url:
+            name = artifact_name or "the .freq file"
+            lines.append("Download: the `.freq` file is under **Artifacts** on [this check's run](%s), as `%s` "
+                         "(a zip holding `%s`; sign in to GitHub to download; kept 90 days)." % (artifact_url, name, name))
+        else:
+            lines.append("Download unavailable: the recipe is in the issue body above.")
+        lines.append("")
+        lines.append("Maintainers: listen in the FreqShow app, then comment `/approve [kind/category/family] [name]` "
+                     "or `/reject <reason>`.")
     else:
         lines.append("**Gate failed:**")
         lines.append("")
-        for f in (res.get("failures") or []) + cli_fails:
+        for f in res.get("failures") or []:
             lines.append("- `%s` %s" % (f.get("rule"), f.get("message")))
-    lines.append("")
-    if cli_status in ("full", "fast") and res.get("pass"):
-        lines.append("Library gate (`freqshow library-gate%s`): %s." % (" --fast" if cli_status == "fast" else "",
-                                                                        "fail" if cli_fails else "pass"))
-        if warns:
-            lines.append("")
-            lines.append("Warnings: " + "; ".join("`%s` %s" % (w.get("rule"), w.get("message")) for w in warns[:8]))
         lines.append("")
-    elif res.get("pass"):
-        lines.append("Library gate: unavailable (the FreqShow CLI could not be downloaded to the runner).")
-        lines.append("")
-    if preview:
-        lines.append("Preview (the first 10 seconds, the engine's render of the exact file): %s" % preview)
-    else:
-        lines.append("Preview unavailable: open the recipe in the FreqShow app.")
-    lines.append("")
-    lines.append("Maintainers: `/approve [kind/category/family] [name]` or `/reject <reason>`.")
+        lines.append("Maintainers: `/approve [kind/category/family] [name]` or `/reject <reason>`.")
     return "\n".join(lines) + "\n"
 
 
@@ -448,18 +435,17 @@ def main(argv):
         return 2
     cmd, rest = argv[0], argv[1:]
     if cmd in ("gate", "approve"):
-        o = opts(rest, ("--body", "--library", "--path", "--name", "--stage", "--out", "--exe"))
+        o = opts(rest, ("--body", "--library", "--path", "--name", "--stage", "--out"))
         body = open(o["--body"], encoding="utf-8").read()
         lib = os.path.abspath(o["--library"])
-        exe = os.path.abspath(o["--exe"]) if o.get("--exe") else None
         res, sound, data = evaluate(body, lib, o.get("--path"), o.get("--name"))
         if res["pass"] and cmd == "gate" and o.get("--stage"):
             stage = os.path.abspath(o["--stage"])
             copy_tree(lib, stage)
-            res["staged_file"] = place(stage, res["target"], sound, exe)
+            res["staged_file"] = place(stage, res["target"], sound)
         if res["pass"] and cmd == "approve":
-            res["written"] = place(lib, res["target"], sound, exe)
-            cat, notes = catalogue.write(lib, exe)
+            res["written"] = place(lib, res["target"], sound)
+            cat, notes = catalogue.write(lib)
             res["catalogue_notes"] = notes
             _, m = manifest.update(lib)
             res["manifest_version"] = m["version"]
@@ -474,17 +460,9 @@ def main(argv):
         write_out(parse_command(open(o["--comment"], encoding="utf-8").read()), None)
         return 0
     if cmd == "comment":
-        o = opts(rest, ("--result", "--cli", "--cli-status", "--preview"))
+        o = opts(rest, ("--result", "--artifact-url", "--artifact-name"))
         res = read_json(o["--result"])
-        cli = None
-        if o.get("--cli") and os.path.exists(o["--cli"]):
-            out = open(o["--cli"], encoding="utf-8", errors="replace").read()
-            i, j = out.find("{"), out.rfind("}")
-            try:
-                cli = json.loads(out[i:j + 1]) if 0 <= i < j else None
-            except ValueError:
-                cli = None
-        sys.stdout.write(comment_markdown(res, cli, o.get("--cli-status"), o.get("--preview") or None))
+        sys.stdout.write(comment_markdown(res, o.get("--artifact-url") or None, o.get("--artifact-name") or None))
         return 0
     print(__doc__)
     return 2
