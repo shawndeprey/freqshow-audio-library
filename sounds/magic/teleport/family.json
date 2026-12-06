@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "magic",
+ "family": "teleport",
+ "ucs": "MAGIC / POOF",
+ "title": "Teleport",
+ "pattern": "",
+ "description": "Teleports, blinks, portals and warps: the whoosh of something leaving or arriving by magic."
+}
