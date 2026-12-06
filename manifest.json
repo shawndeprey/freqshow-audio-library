@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "6de08f4c997b121ed1140d39de4afdbd1f846f8b5d131972f367016481af7352",
- "generated": "2026-12-06T02:13:44Z",
- "count": 56,
+ "version": "f7a776525e7bd37cb1f11658f156cda1c709daddfaa2c921f91d2594e6f59dd1",
+ "generated": "2026-12-06T02:21:32Z",
+ "count": 57,
  "files": [
   {
    "path": "README.md",
@@ -233,6 +233,11 @@
    "path": "sounds/magic/water/magic_water_01.freq",
    "bytes": 45079,
    "sha256": "b90329e9719443b3d47d76160df2908e7b170f01eb04c67eb3c97ab0741f8bfd"
+  },
+  {
+   "path": "sounds/magic/water/magic_water_02.freq",
+   "bytes": 19098,
+   "sha256": "4de2071a5ff8ac64b2722a3d509fa6b328b1e893750a23a0aa5d71edf0594524"
   },
   {
    "path": "sounds/metal/impact/anvil_hit.freq",

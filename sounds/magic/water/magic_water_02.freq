@@ -1,0 +1,563 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Magic Water 02",
+  "description": "An aggressive rush of water past the head. Pink-noise spray and splash grains sweep from bright to dark under the recording's measured 30 ms loudness curve; underneath, a cloud of real bubbles: short sine pings in three sizes (150-600 Hz ringing ~60 ms, 600-1600 Hz ~20 ms, 1.6-4.5 kHz ~7 ms) plus a body layer (220-900 Hz, ~40 ms), each rising in pitch as it rings, the way air bubbles in water sound. No periodic modulation.",
+  "tags": ["magic", "spell", "water", "splash", "bubbles", "cast", "aggressive"],
+  "library_id": "magic/magic_water_02",
+  "library_version": 1,
+  "max_duration": 2.2,
+  "params": [
+    {"id": "brightness", "label": "Brightness", "min": 0.5, "max": 2, "default": 1, "curve": "exp"},
+    {"id": "width", "label": "Width", "max": 1.5, "default": 0.65},
+    {"id": "low", "label": "Low body", "min": -12, "max": 6, "default": 2, "unit": "dB"},
+    {"id": "grains", "label": "Splash", "min": -60, "max": 10, "unit": "dB"},
+    {"id": "bubbles", "label": "Bubbles", "min": -60, "max": 12, "default": 9, "unit": "dB"},
+    {"id": "level", "label": "Level", "min": -12, "max": 6, "default": -8, "unit": "dB"},
+    {"id": "lpq", "label": "Lowpass knee", "min": 0.4, "max": 1.5, "default": 0.707, "advanced": true},
+    {"id": "bub_rise", "label": "Bubble pitch rise", "max": 1.5, "default": 0.3, "advanced": true},
+    {"id": "bub_density", "label": "Bubble density", "default": 0.25, "advanced": true},
+    {"id": "spray", "label": "Spray (noise)", "min": -30, "max": 6, "unit": "dB"},
+    {
+      "id": "bub_size",
+      "label": "Bubble pitch scale",
+      "min": 0.5,
+      "max": 2,
+      "default": 1,
+      "curve": "exp",
+      "advanced": true
+    },
+    {
+      "id": "hpf",
+      "label": "Rumble cut",
+      "min": 25,
+      "max": 120,
+      "default": 35,
+      "curve": "exp",
+      "unit": "Hz",
+      "advanced": true
+    },
+    {"id": "bub_body", "label": "Body bubbles", "min": -60, "max": 12, "default": -3, "unit": "dB", "advanced": true},
+    {"id": "body_density", "label": "Body bubble density", "default": 0.6, "advanced": true},
+    {"id": "dens_low", "label": "Large bubble density", "default": 0.25, "advanced": true},
+    {"id": "dens_high", "label": "Small bubble density", "default": 0.25, "advanced": true},
+    {"id": "splash_density", "label": "Splash density", "default": 0.5, "advanced": true}
+  ],
+  "units": [
+    {"id": "go", "type": "start@1"},
+    {
+      "id": "lp_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1500, 0],
+          [0.06, 3000, 0],
+          [0.09, 20000, 0],
+          [0.2, 12000, 0],
+          [0.34, 7000, 0],
+          [0.47, 5500, 0],
+          [0.6, 4600, 0],
+          [0.85, 4200, 0],
+          [1, 4000, 0],
+          [1.22, 3200, 0],
+          [1.6, 2600, 0],
+          [2, 2000, 0]
+        ]
+      }
+    },
+    {"id": "lp_scale", "type": "mul@1", "set": {"b": {"param": "brightness"}}},
+    {"id": "src", "type": "noise@1", "set": {"color": "pink"}},
+    {"id": "hp_l", "type": "svf@1", "set": {"mode": "highpass", "cutoff": {"param": "hpf"}}},
+    {"id": "hp_r", "type": "svf@1", "set": {"mode": "highpass", "cutoff": {"param": "hpf"}}},
+    {"id": "eq_l", "type": "eq@1", "set": {"mode": "peak", "freq": 150, "gain": {"param": "low"}, "q": 0.7}},
+    {"id": "eq_r", "type": "eq@1", "set": {"mode": "peak", "freq": 150, "gain": {"param": "low"}, "q": 0.7}},
+    {
+      "id": "grain_ev",
+      "type": "events@1",
+      "set": {
+        "density": {"param": "splash_density", "to": [500, 4500], "curve": "exp"},
+        "exponent": 1.2,
+        "range": 24,
+        "follow": 0.2,
+        "follow_gap": 0.004,
+        "follow_level": -6,
+        "activity": 1,
+        "activity_rate": 6
+      }
+    },
+    {
+      "id": "grain",
+      "type": "shot@1",
+      "set": {
+        "level": 12,
+        "attack_min": 0.0005,
+        "attack_max": 0.003,
+        "decay_min": 0.006,
+        "decay_max": 0.05,
+        "highpass_min": 60,
+        "highpass_max": 2500,
+        "lowpass_min": 700,
+        "lowpass_max": 16000,
+        "slope": "steep",
+        "pan": 0.8,
+        "time_spread": 0.0005,
+        "decorrelate": 1,
+        "voices": 32
+      }
+    },
+    {"id": "grain_g_l", "type": "gain@1", "set": {"db": {"param": "grains"}}},
+    {"id": "grain_g_r", "type": "gain@1", "set": {"db": {"param": "grains"}}},
+    {"id": "bub_g_l", "type": "gain@1", "set": {"db": {"param": "bubbles"}}},
+    {"id": "bub_g_r", "type": "gain@1", "set": {"db": {"param": "bubbles"}}},
+    {"id": "lp_l", "type": "svf@1", "set": {"mode": "lowpass", "q": {"param": "lpq"}}},
+    {"id": "lp_r", "type": "svf@1", "set": {"mode": "lowpass", "q": {"param": "lpq"}}},
+    {"id": "vca_l", "type": "mul@1"},
+    {"id": "vca_r", "type": "mul@1"},
+    {"id": "wid", "type": "width@1", "set": {"width": {"param": "width"}}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1.5, "drive": {"param": "level"}}},
+    {"id": "out", "type": "output@1"},
+    {
+      "id": "bl_l_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "dens_low", "to": [15, 240], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {
+      "id": "bl_l_f",
+      "type": "random@1",
+      "set": {
+        "min": {"param": "bub_size", "to": [75, 300], "curve": "exp"},
+        "max": {"param": "bub_size", "to": [300, 1200], "curve": "exp"},
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "bl_l_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.06, 1, 3]
+        ]
+      }
+    },
+    {"id": "bl_l_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bl_l_fkr", "type": "mul@1"},
+    {"id": "bl_l_fr", "type": "add@1"},
+    {"id": "bl_l_o", "type": "sine@1"},
+    {"id": "bl_l_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.06}},
+    {"id": "bl_l_v", "type": "mul@1"},
+    {
+      "id": "bl_r_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "dens_low", "to": [15, 240], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {
+      "id": "bl_r_f",
+      "type": "random@1",
+      "set": {
+        "min": {"param": "bub_size", "to": [75, 300], "curve": "exp"},
+        "max": {"param": "bub_size", "to": [300, 1200], "curve": "exp"},
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "bl_r_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.06, 1, 3]
+        ]
+      }
+    },
+    {"id": "bl_r_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bl_r_fkr", "type": "mul@1"},
+    {"id": "bl_r_fr", "type": "add@1"},
+    {"id": "bl_r_o", "type": "sine@1"},
+    {"id": "bl_r_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.06}},
+    {"id": "bl_r_v", "type": "mul@1"},
+    {
+      "id": "bm_l_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "bub_density", "to": [30, 480], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {
+      "id": "bm_l_f",
+      "type": "random@1",
+      "set": {
+        "min": {"param": "bub_size", "to": [300, 1200], "curve": "exp"},
+        "max": {"param": "bub_size", "to": [800, 3200], "curve": "exp"},
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "bm_l_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.02, 1, 3]
+        ]
+      }
+    },
+    {"id": "bm_l_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bm_l_fkr", "type": "mul@1"},
+    {"id": "bm_l_fr", "type": "add@1"},
+    {"id": "bm_l_o", "type": "sine@1"},
+    {"id": "bm_l_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.02}},
+    {"id": "bm_l_v", "type": "mul@1"},
+    {
+      "id": "bm_r_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "bub_density", "to": [30, 480], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {
+      "id": "bm_r_f",
+      "type": "random@1",
+      "set": {
+        "min": {"param": "bub_size", "to": [300, 1200], "curve": "exp"},
+        "max": {"param": "bub_size", "to": [800, 3200], "curve": "exp"},
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "bm_r_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.02, 1, 3]
+        ]
+      }
+    },
+    {"id": "bm_r_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bm_r_fkr", "type": "mul@1"},
+    {"id": "bm_r_fr", "type": "add@1"},
+    {"id": "bm_r_o", "type": "sine@1"},
+    {"id": "bm_r_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.02}},
+    {"id": "bm_r_v", "type": "mul@1"},
+    {
+      "id": "bh_l_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "dens_high", "to": [80, 1200], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {
+      "id": "bh_l_f",
+      "type": "random@1",
+      "set": {
+        "min": {"param": "bub_size", "to": [800, 3200], "curve": "exp"},
+        "max": {"param": "bub_size", "to": [2250, 9000], "curve": "exp"},
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "bh_l_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.007, 1, 3]
+        ]
+      }
+    },
+    {"id": "bh_l_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bh_l_fkr", "type": "mul@1"},
+    {"id": "bh_l_fr", "type": "add@1"},
+    {"id": "bh_l_o", "type": "sine@1"},
+    {"id": "bh_l_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.007}},
+    {"id": "bh_l_v", "type": "mul@1"},
+    {
+      "id": "bh_r_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "dens_high", "to": [80, 1200], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {
+      "id": "bh_r_f",
+      "type": "random@1",
+      "set": {
+        "min": {"param": "bub_size", "to": [800, 3200], "curve": "exp"},
+        "max": {"param": "bub_size", "to": [2250, 9000], "curve": "exp"},
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "bh_r_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.007, 1, 3]
+        ]
+      }
+    },
+    {"id": "bh_r_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bh_r_fkr", "type": "mul@1"},
+    {"id": "bh_r_fr", "type": "add@1"},
+    {"id": "bh_r_o", "type": "sine@1"},
+    {"id": "bh_r_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.007}},
+    {"id": "bh_r_v", "type": "mul@1"},
+    {"id": "spray_l", "type": "gain@1", "set": {"db": {"param": "spray"}}},
+    {"id": "spray_r", "type": "gain@1", "set": {"db": {"param": "spray"}}},
+    {"id": "bb_g_l", "type": "gain@1", "set": {"db": {"param": "bub_body"}}},
+    {"id": "bb_g_r", "type": "gain@1", "set": {"db": {"param": "bub_body"}}},
+    {
+      "id": "bb_l_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "body_density", "to": [20, 400], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {"id": "bb_l_f", "type": "random@1", "set": {"min": 220, "max": 900, "curve": "exp"}},
+    {
+      "id": "bb_l_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.04, 1, 3]
+        ]
+      }
+    },
+    {"id": "bb_l_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bb_l_fkr", "type": "mul@1"},
+    {"id": "bb_l_fr", "type": "add@1"},
+    {"id": "bb_l_o", "type": "sine@1"},
+    {"id": "bb_l_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.04}},
+    {"id": "bb_l_v", "type": "mul@1"},
+    {
+      "id": "bb_r_d",
+      "type": "dust@1",
+      "set": {"density": {"param": "body_density", "to": [20, 400], "curve": "exp"}, "min_strength": 0.15}
+    },
+    {"id": "bb_r_f", "type": "random@1", "set": {"min": 220, "max": 900, "curve": "exp"}},
+    {
+      "id": "bb_r_r",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.04, 1, 3]
+        ]
+      }
+    },
+    {"id": "bb_r_fk", "type": "mul@1", "set": {"b": {"param": "bub_rise"}}},
+    {"id": "bb_r_fkr", "type": "mul@1"},
+    {"id": "bb_r_fr", "type": "add@1"},
+    {"id": "bb_r_o", "type": "sine@1"},
+    {"id": "bb_r_a", "type": "decay@1", "set": {"attack": 0.0005, "time": 0.04}},
+    {"id": "bb_r_v", "type": "mul@1"},
+    {"id": "amp_sum", "type": "add@1"},
+    {
+      "id": "fine_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.035, 0.03872, 0],
+          [0.065, 0.10044, 0],
+          [0.1, 0.33334, 0],
+          [0.13, 0.3345, 0],
+          [0.16, 0.40169, 0],
+          [0.195, 0.49419, 0],
+          [0.225, 0.50338, 0],
+          [0.26, 0.48853, 0],
+          [0.29, 0.54062, 0],
+          [0.32, 0.48405, 0],
+          [0.355, 0.46547, 0],
+          [0.385, 0.40448, 0],
+          [0.415, 0.44045, 0],
+          [0.45, 0.3111, 0],
+          [0.48, 0.32463, 0],
+          [0.515, 0.26909, 0],
+          [0.545, 0.26055, 0],
+          [0.575, 0.2808, 0],
+          [0.61, 0.21822, 0],
+          [0.64, 0.21597, 0],
+          [0.67, 0.17575, 0],
+          [0.705, 0.13149, 0],
+          [0.735, 0.12103, 0],
+          [0.77, 0.11373, 0],
+          [0.8, 0.1023, 0],
+          [0.83, 0.08006, 0],
+          [0.865, 0.06598, 0],
+          [0.895, 0.05746, 0],
+          [0.925, 0.06636, 0],
+          [0.96, 0.05406, 0],
+          [0.99, 0.05609, 0],
+          [1.025, 0.04255, 0],
+          [1.055, 0.03732, 0],
+          [1.085, 0.03736, 0],
+          [1.12, 0.02555, 0],
+          [1.15, 0.02238, 0],
+          [1.18, 0.02363, 0],
+          [1.215, 0.01927, 0],
+          [1.245, 0.02175, 0],
+          [1.28, 0.0218, 0],
+          [1.31, 0.02322, 0],
+          [1.34, 0.01909, 0],
+          [1.375, 0.0131, 0],
+          [1.405, 0.01257, 0],
+          [1.435, 0.01105, 0],
+          [1.47, 0.00935, 0],
+          [1.5, 0.00969, 0],
+          [1.535, 0.00861, 0],
+          [1.565, 0.00746, 0],
+          [1.595, 0.0079, 0],
+          [1.63, 0.00522, 0],
+          [1.66, 0.00585, 0],
+          [1.69, 0.00567, 0],
+          [1.725, 0.00409, 0],
+          [1.755, 0.0034, 0],
+          [1.79, 0.00327, 0],
+          [1.82, 0.00281, 0],
+          [1.85, 0.00285, 0],
+          [1.885, 0.00232, 0],
+          [1.915, 0.00263, 0],
+          [1.98, 0.00219, 0],
+          [2.01, 0.00182, 0],
+          [2.15, 0, 0]
+        ]
+      }
+    }
+  ],
+  "wires": [
+    ["go.trigger", "lp_env.trigger"],
+    ["lp_env.out", "lp_scale.a"],
+    ["lp_scale.out", "lp_l.cutoff"],
+    ["lp_scale.out", "lp_r.cutoff"],
+    ["src.out", "hp_l.in"],
+    ["src.right", "hp_r.in"],
+    ["hp_l.out", "eq_l.in"],
+    ["hp_r.out", "eq_r.in"],
+    ["go.gate", "grain_ev.gate"],
+    ["grain_ev.out", "grain.trigger"],
+    ["grain.left", "grain_g_l.in"],
+    ["grain.right", "grain_g_r.in"],
+    ["grain_g_l.out", "lp_l.in"],
+    ["grain_g_r.out", "lp_r.in"],
+    ["wid.left", "lim.left"],
+    ["wid.right", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"],
+    ["go.gate", "bl_l_d.gate"],
+    ["bl_l_d.out", "bl_l_f.trigger"],
+    ["bl_l_d.out", "bl_l_r.trigger"],
+    ["bl_l_d.out", "bl_l_a.trigger"],
+    ["bl_l_f.out", "bl_l_fk.a"],
+    ["bl_l_fk.out", "bl_l_fkr.a"],
+    ["bl_l_r.out", "bl_l_fkr.b"],
+    ["bl_l_f.out", "bl_l_fr.a"],
+    ["bl_l_fkr.out", "bl_l_fr.b"],
+    ["bl_l_fr.out", "bl_l_o.freq"],
+    ["bl_l_o.out", "bl_l_v.a"],
+    ["bl_l_a.out", "bl_l_v.b"],
+    ["bl_l_v.out", "bub_g_l.in"],
+    ["go.gate", "bl_r_d.gate"],
+    ["bl_r_d.out", "bl_r_f.trigger"],
+    ["bl_r_d.out", "bl_r_r.trigger"],
+    ["bl_r_d.out", "bl_r_a.trigger"],
+    ["bl_r_f.out", "bl_r_fk.a"],
+    ["bl_r_fk.out", "bl_r_fkr.a"],
+    ["bl_r_r.out", "bl_r_fkr.b"],
+    ["bl_r_f.out", "bl_r_fr.a"],
+    ["bl_r_fkr.out", "bl_r_fr.b"],
+    ["bl_r_fr.out", "bl_r_o.freq"],
+    ["bl_r_o.out", "bl_r_v.a"],
+    ["bl_r_a.out", "bl_r_v.b"],
+    ["bl_r_v.out", "bub_g_r.in"],
+    ["go.gate", "bm_l_d.gate"],
+    ["bm_l_d.out", "bm_l_f.trigger"],
+    ["bm_l_d.out", "bm_l_r.trigger"],
+    ["bm_l_d.out", "bm_l_a.trigger"],
+    ["bm_l_f.out", "bm_l_fk.a"],
+    ["bm_l_fk.out", "bm_l_fkr.a"],
+    ["bm_l_r.out", "bm_l_fkr.b"],
+    ["bm_l_f.out", "bm_l_fr.a"],
+    ["bm_l_fkr.out", "bm_l_fr.b"],
+    ["bm_l_fr.out", "bm_l_o.freq"],
+    ["bm_l_o.out", "bm_l_v.a"],
+    ["bm_l_a.out", "bm_l_v.b"],
+    ["bm_l_v.out", "bub_g_l.in"],
+    ["go.gate", "bm_r_d.gate"],
+    ["bm_r_d.out", "bm_r_f.trigger"],
+    ["bm_r_d.out", "bm_r_r.trigger"],
+    ["bm_r_d.out", "bm_r_a.trigger"],
+    ["bm_r_f.out", "bm_r_fk.a"],
+    ["bm_r_fk.out", "bm_r_fkr.a"],
+    ["bm_r_r.out", "bm_r_fkr.b"],
+    ["bm_r_f.out", "bm_r_fr.a"],
+    ["bm_r_fkr.out", "bm_r_fr.b"],
+    ["bm_r_fr.out", "bm_r_o.freq"],
+    ["bm_r_o.out", "bm_r_v.a"],
+    ["bm_r_a.out", "bm_r_v.b"],
+    ["bm_r_v.out", "bub_g_r.in"],
+    ["go.gate", "bh_l_d.gate"],
+    ["bh_l_d.out", "bh_l_f.trigger"],
+    ["bh_l_d.out", "bh_l_r.trigger"],
+    ["bh_l_d.out", "bh_l_a.trigger"],
+    ["bh_l_f.out", "bh_l_fk.a"],
+    ["bh_l_fk.out", "bh_l_fkr.a"],
+    ["bh_l_r.out", "bh_l_fkr.b"],
+    ["bh_l_f.out", "bh_l_fr.a"],
+    ["bh_l_fkr.out", "bh_l_fr.b"],
+    ["bh_l_fr.out", "bh_l_o.freq"],
+    ["bh_l_o.out", "bh_l_v.a"],
+    ["bh_l_a.out", "bh_l_v.b"],
+    ["bh_l_v.out", "bub_g_l.in"],
+    ["go.gate", "bh_r_d.gate"],
+    ["bh_r_d.out", "bh_r_f.trigger"],
+    ["bh_r_d.out", "bh_r_r.trigger"],
+    ["bh_r_d.out", "bh_r_a.trigger"],
+    ["bh_r_f.out", "bh_r_fk.a"],
+    ["bh_r_fk.out", "bh_r_fkr.a"],
+    ["bh_r_r.out", "bh_r_fkr.b"],
+    ["bh_r_f.out", "bh_r_fr.a"],
+    ["bh_r_fkr.out", "bh_r_fr.b"],
+    ["bh_r_fr.out", "bh_r_o.freq"],
+    ["bh_r_o.out", "bh_r_v.a"],
+    ["bh_r_a.out", "bh_r_v.b"],
+    ["bh_r_v.out", "bub_g_r.in"],
+    ["eq_l.out", "spray_l.in"],
+    ["eq_r.out", "spray_r.in"],
+    ["spray_l.out", "lp_l.in"],
+    ["spray_r.out", "lp_r.in"],
+    ["bb_g_l.out", "lp_l.in"],
+    ["bb_g_r.out", "lp_r.in"],
+    ["go.gate", "bb_l_d.gate"],
+    ["bb_l_d.out", "bb_l_f.trigger"],
+    ["bb_l_d.out", "bb_l_r.trigger"],
+    ["bb_l_d.out", "bb_l_a.trigger"],
+    ["bb_l_f.out", "bb_l_fk.a"],
+    ["bb_l_fk.out", "bb_l_fkr.a"],
+    ["bb_l_r.out", "bb_l_fkr.b"],
+    ["bb_l_f.out", "bb_l_fr.a"],
+    ["bb_l_fkr.out", "bb_l_fr.b"],
+    ["bb_l_fr.out", "bb_l_o.freq"],
+    ["bb_l_o.out", "bb_l_v.a"],
+    ["bb_l_a.out", "bb_l_v.b"],
+    ["bb_l_v.out", "bb_g_l.in"],
+    ["go.gate", "bb_r_d.gate"],
+    ["bb_r_d.out", "bb_r_f.trigger"],
+    ["bb_r_d.out", "bb_r_r.trigger"],
+    ["bb_r_d.out", "bb_r_a.trigger"],
+    ["bb_r_f.out", "bb_r_fk.a"],
+    ["bb_r_fk.out", "bb_r_fkr.a"],
+    ["bb_r_r.out", "bb_r_fkr.b"],
+    ["bb_r_f.out", "bb_r_fr.a"],
+    ["bb_r_fkr.out", "bb_r_fr.b"],
+    ["bb_r_fr.out", "bb_r_o.freq"],
+    ["bb_r_o.out", "bb_r_v.a"],
+    ["bb_r_a.out", "bb_r_v.b"],
+    ["bb_r_v.out", "bb_g_r.in"],
+    ["amp_sum.out", "vca_l.b"],
+    ["amp_sum.out", "vca_r.b"],
+    ["go.trigger", "fine_env.trigger"],
+    ["bub_g_l.out", "lp_l.in"],
+    ["bub_g_r.out", "lp_r.in"],
+    ["lp_l.out", "vca_l.a"],
+    ["lp_r.out", "vca_r.a"],
+    ["vca_l.out", "wid.left"],
+    ["vca_r.out", "wid.right"],
+    ["fine_env.out", "amp_sum.b"]
+  ],
+  "variation": {},
+  "editor": {"graph/zoom": 1, "graph/scroll": [-2794, 181]}
+}
