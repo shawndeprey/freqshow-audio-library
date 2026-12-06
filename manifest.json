@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "7e400f097355d2512bf7dec5655e5fd5e7d1e4641409fa2dfd073a978e8426ad",
- "generated": "2026-12-05T20:57:02Z",
+ "version": "5aa899622eb83067fed1ce8b1116e8467cb4b64e8e5da70b8ef3caad8b2234ed",
+ "generated": "2026-12-06T01:04:49Z",
  "count": 54,
  "files": [
   {
@@ -206,8 +206,8 @@
   },
   {
    "path": "sounds/fight/scifi/blaster_shot_01.freq",
-   "bytes": 39873,
-   "sha256": "1252f2af1983e3bd9e5c87dc1e5fe1694481f7fecceaa4709ef3b12b5614fb9a"
+   "bytes": 21601,
+   "sha256": "05d8e613be2e47f32b788609bab3dfa80bbe7cc8624c5ecbf6c37d9746bc8827"
   },
   {
    "path": "sounds/fight/scifi/family.json",
@@ -221,8 +221,8 @@
   },
   {
    "path": "sounds/fire/general/fire_01.freq",
-   "bytes": 28047,
-   "sha256": "ecc7fa9edf96d2f04dd61039151e78d69b4034d64dc62b22091150bbb48d59b8"
+   "bytes": 21714,
+   "sha256": "7c94b35ee1328561efd76817ae59e8d15806963dfd041a5148a1319df2df7fbd"
   },
   {
    "path": "sounds/metal/impact/anvil_hit.freq",

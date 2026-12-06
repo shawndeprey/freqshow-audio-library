@@ -5,15 +5,26 @@
       the submission gates S1-S9; with a pass and --freq, the submitted recipe (its exact bytes, as decoded from
       the issue) is written to FILE for the run's artifact, so a reviewer can download it and listen in the app.
   ci.py approve --body BODY.md --library LIB --out OUT [--path P] [--name N]
-      the same gates at the final place, then the Sound is written into LIB (JSON with two-space indent) with
-      family.json for a new family (in a new category folder too), manifest.json regenerated; the changed files are
-      copied to OUT/files/ for the job that commits.
-  ci.py apply   --out OUT --library LIB --message MSG.md
-      the write job's half (no issue text is read here, only the gate job's JSON and files): the gate job's library
-      files from OUT/files/ into LIB, the apply job's checkout of master as it is now. Every path must match the
-      tree's pattern; master may have moved since the gate job ran, so the tree's part of S7 and S8 is checked again
-      on it; a new family's family.json made on master meanwhile is kept. manifest.json is not copied: the caller
-      regenerates it. Exit 0 when copied; 3 when refused, MSG holding the comment that says why.
+      the same gates at the final place, then the Sound is written into LIB (JSON with two-space indent; ci.py
+      engine rewrites it canonically before anything is committed) with family.json for a new family (in a new
+      category folder too), manifest.json regenerated; the changed files are copied to OUT/files/ for the job that
+      commits.
+  ci.py engine  --out OUT --library LIB --cli EXE --work DIR --engine ENG
+      the review's engine job (Windows, the same release CLI as the render job), between approve and apply: LIB (the
+      engine job's checkout of master) with approve's files from OUT/files/ over it is staged as the Godot project
+      DIR/proj, the Sound is rewritten by `freqshow format` in place and confirmed by `freqshow format --check`, and
+      `freqshow library-gate --json` runs on it at its final place. The formatted Sound goes to ENG/files/<path>,
+      the report to ENG/engine.json {"version", "path", "format": {"ok", "error"}, "gate": {"pass", "fail"}}.
+      Exit 0 when the report is written, whatever it says.
+  ci.py apply   --out OUT --library LIB --message MSG.md --engine ENG [--force]
+      the write job's half (no issue text is read here, only the gate and engine jobs' JSON and files): the gate
+      job's library files from OUT/files/ into LIB, the apply job's checkout of master as it is now, the Sound itself
+      from ENG/files/ (the bytes `freqshow format` wrote: the Actions commit a Sound only in canonical form). Refused
+      when the engine report is missing or is for another path (exit 4), when format failed (forced or not), and
+      when the library gate failed without --force (exit 3). Every path must match the tree's pattern; master may
+      have moved since the gate job ran, so the tree's part of S7 and S8 is checked again on it; a new family's
+      family.json made on master meanwhile is kept. manifest.json is not copied: the caller regenerates it. Exit 0
+      when copied; 3 or 4 when refused, MSG holding the comment that says why.
   ci.py render  --out OUT --freq FILE --library LIB --cli EXE --work DIR --clip CLIP.mp3
       the render job (Windows, the FreqShow CLI from the releases repository): the check job's result (OUT/result.json)
       and its recipe FILE are staged as the Godot project DIR/proj (LIB copied to addons/freqshow/library, the Sound
@@ -67,13 +78,18 @@ def changed_files(lib, out):
     return paths
 
 
-def apply(lib, out, msg_path):
-    """See the module text (ci.py apply). Returns 0 (copied) or 3 (refused, the comment written to msg_path)."""
-    def refuse(lines):
+FORCE_HINT = ("A maintainer may approve it despite the library gate with `/force-approve` (the same path and name "
+              "forms as `/approve`); otherwise fix the Sound and submit it again, or `/reject <reason>`.")
+
+
+def apply(lib, out, msg_path, eng=None, force=False):
+    """See the module text (ci.py apply). Returns 0 (copied), 3 (refused: the Sound or the tree) or 4 (refused: no
+    engine report), the comment written to msg_path."""
+    def refuse(lines, code=3):
         with open(msg_path, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
         log("refused: " + " ".join(lines))
-        return 3
+        return code
 
     res = S.read_json(os.path.join(out, "result.json"))
     t = res.get("target") or {}
@@ -85,6 +101,22 @@ def apply(lib, out, msg_path):
         return refuse(["**Not approved:** the gate job handed over a path outside the library's pattern, so nothing "
                        "was written: %s." % ", ".join("`%r`" % (p,) for p in (bad or [t.get("path")])),
                        "", "A maintainer should look at the run's log before commenting `/approve` again."])
+    report = S.read_optional(os.path.join(eng, "engine.json")) if eng else None
+    formatted = os.path.join(eng, "files", *t["path"].split("/")) if eng else ""
+    if not report or report.get("path") != t["path"]:
+        return refuse(["**Not approved:** the engine job (`freqshow format` and `freqshow library-gate` on Windows) "
+                       "gave no report for `%s`, so nothing was written. Comment the command again; if it fails again, "
+                       "see the run's log." % t["path"]], 4)
+    fmt = report.get("format") if isinstance(report.get("format"), dict) else {}
+    if not fmt.get("ok") or not os.path.isfile(formatted):
+        return refuse(["**Not approved:** `freqshow format` could not write the Sound in canonical form (%s), and the "
+                       "library takes a Sound only in that form, so nothing was written (`/force-approve` does not "
+                       "change this)." % S.md_text(str(fmt.get("error") or "no formatted file")), "",
+                       "Fix the Sound and submit it again, or `/reject <reason>`."])
+    gate = report.get("gate") if isinstance(report.get("gate"), dict) else {}
+    if not gate.get("pass") and not force:
+        return refuse(["**Not approved: the library gate fails at the final place.**", ""] + S.gate_failures(report)
+                      + ["", FORCE_HINT])
     kind, cat, fam, name = t["kind"], t["category"], t["family"], t["name"]
     fdir = os.path.join(lib, kind, cat, fam)
     fails = []
@@ -108,7 +140,7 @@ def apply(lib, out, msg_path):
         if p.endswith("/family.json") and os.path.exists(dst):
             continue   # the family was made on master meanwhile: its own family.json stays
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy(os.path.join(out, "files", *p.split("/")), dst)
+        shutil.copy(formatted if p == t["path"] else os.path.join(out, "files", *p.split("/")), dst)
         log("updated %s" % p)
     return 0
 
@@ -131,11 +163,7 @@ def stage(lib, out, freq, proj):
     with open(freq, "rb") as f:
         sound = json.loads(f.read().decode("utf-8"))
     placed = S.place(library, t, sound)
-    src = S.sample_source(lib)
-    if src:
-        dst = os.path.join(proj, *CARRIER.split("/"))
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy(os.path.join(lib, *src[:3], src[3] + ".freq"), dst)
+    add_carrier(lib, proj)
     return placed
 
 
@@ -166,6 +194,74 @@ def cli_version(cli):
         return None
 
 
+def library_gate(cli, placed, proj):
+    """The library gate's verdict on the Sound at placed in the project proj: {"pass", "fail": [{rule, message}]}."""
+    code, so, se = run_cli(cli, ["library-gate", placed, "--project", proj, "--json"])
+    log(so + se)
+    try:
+        g = json.loads(so)["sounds"][0]
+        gate = {"pass": bool(g.get("pass")) and code == 0,
+                "fail": [{"rule": str(f.get("rule")), "message": str(f.get("message"))} for f in g.get("fail") or []]}
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        gate = {"pass": False, "fail": [{"rule": "-", "message": "the library gate gave no report (exit %d: %s)"
+                                         % (code, first_line(se, so))}]}
+    if not gate["pass"] and not gate["fail"]:
+        gate["fail"] = [{"rule": "-", "message": "the library gate exited %d" % code}]
+    return gate
+
+
+def add_carrier(lib, proj):
+    """The carrier library-gate renders for an effect: a library Synth Sound (the Wind, else sample_source's)."""
+    src = S.sample_source(lib)
+    if src:
+        dst = os.path.join(proj, *CARRIER.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(os.path.join(lib, *src[:3], src[3] + ".freq"), dst)
+
+
+def engine_job(lib, out, cli, work, eng):
+    """See the module text (ci.py engine). cli is the command as a list (the exe, or an interpreter and a script)."""
+    rep = {"version": cli_version(cli), "path": None, "format": {"ok": False, "error": None}, "gate": None}
+
+    def finish():
+        os.makedirs(eng, exist_ok=True)
+        with open(os.path.join(eng, "engine.json"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
+        log(json.dumps(rep, ensure_ascii=False))
+        return 0
+
+    res = S.read_optional(os.path.join(out, "result.json")) or {}
+    t = res.get("target") or {}
+    files = res.get("files") or []
+    if (not res.get("pass") or not isinstance(t.get("path"), str) or t["path"] not in files
+            or not all(isinstance(p, str) and S.LIB_FILE_RE.fullmatch(p) for p in files)):
+        rep["format"]["error"] = "the gate job's result is not a pass with paths in the library's pattern"
+        rep["gate"] = {"pass": False, "fail": [{"rule": "-", "message": rep["format"]["error"]}]}
+        return finish()
+    rep["path"] = t["path"]
+    proj = os.path.join(work, "proj")
+    library = os.path.join(proj, "addons", "freqshow", "library")
+    S.copy_tree(lib, library)
+    for p in files:
+        dst = os.path.join(library, *p.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(os.path.join(out, "files", *p.split("/")), dst)
+    add_carrier(library, proj)
+    placed = os.path.join(library, *t["path"].split("/"))
+    code, so, se = run_cli(cli, ["format", placed, "-o", placed], 120)
+    if code == 0:
+        code, so, se = run_cli(cli, ["format", placed, "--check"], 120)
+    if code == 0:
+        rep["format"]["ok"] = True
+        dst = os.path.join(eng, "files", *t["path"].split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(placed, dst)
+    else:
+        rep["format"]["error"] = "exit %d: %s" % (code, first_line(se, so))
+    rep["gate"] = library_gate(cli, placed, proj)
+    return finish()
+
+
 def render_job(lib, out, freq, cli, work, clip):
     """See the module text (ci.py render). cli is the command as a list (the exe, or an interpreter and a script)."""
     rep = {"version": cli_version(cli), "gate": None, "role": None, "clip": None, "seconds": None, "peak_dbfs": None,
@@ -186,17 +282,7 @@ def render_job(lib, out, freq, cli, work, clip):
     code, so, se = run_cli(cli, ["format", placed, "-o", placed], 120)
     if code != 0:
         log("format: exit %d %s" % (code, first_line(se, so)))
-    code, so, se = run_cli(cli, ["library-gate", placed, "--project", proj, "--json"])
-    log(so + se)
-    try:
-        g = json.loads(so)["sounds"][0]
-        rep["gate"] = {"pass": bool(g.get("pass")) and code == 0,
-                       "fail": [{"rule": str(f.get("rule")), "message": str(f.get("message"))} for f in g.get("fail") or []]}
-    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
-        rep["gate"] = {"pass": False, "fail": [{"rule": "-", "message": "the library gate gave no report (exit %d: %s)"
-                                                % (code, first_line(se, so))}]}
-    if not rep["gate"]["pass"] and not rep["gate"]["fail"]:
-        rep["gate"]["fail"] = [{"rule": "-", "message": "the library gate exited %d" % code}]
+    rep["gate"] = library_gate(cli, placed, proj)
     code, so, se = run_cli(cli, ["info", placed, "--json"], 120)
     try:
         rep["role"] = json.loads(so).get("role")
@@ -226,7 +312,7 @@ def render_job(lib, out, freq, cli, work, clip):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("check", "approve", "apply", "render"):
+    if not argv or argv[0] not in ("check", "approve", "apply", "render", "engine"):
         print(__doc__)
         return 2
     mode = argv[0]
@@ -234,9 +320,14 @@ def main(argv):
         o = S.opts(argv[1:], ("--out", "--freq", "--library", "--cli", "--work", "--clip"))
         return render_job(os.path.abspath(o["--library"]), os.path.abspath(o["--out"]), o["--freq"], [os.path.abspath(o["--cli"])],
                           os.path.abspath(o["--work"]), o["--clip"])
+    if mode == "engine":
+        o = S.opts(argv[1:], ("--out", "--library", "--cli", "--work", "--engine"))
+        return engine_job(os.path.abspath(o["--library"]), os.path.abspath(o["--out"]), [os.path.abspath(o["--cli"])],
+                          os.path.abspath(o["--work"]), os.path.abspath(o["--engine"]))
     if mode == "apply":
-        o = S.opts(argv[1:], ("--out", "--library", "--message"))
-        return apply(os.path.abspath(o["--library"]), os.path.abspath(o["--out"]), o["--message"])
+        o = S.opts(argv[1:], ("--out", "--library", "--message", "--engine"), ("--force",))
+        return apply(os.path.abspath(o["--library"]), os.path.abspath(o["--out"]), o["--message"],
+                     os.path.abspath(o["--engine"]) if o.get("--engine") else None, bool(o.get("--force")))
     names = ("--body", "--library", "--out", "--path", "--name") + (("--freq",) if mode == "check" else ())
     o = S.opts(argv[1:], names)
     lib, out = os.path.abspath(o["--library"]), os.path.abspath(o["--out"])

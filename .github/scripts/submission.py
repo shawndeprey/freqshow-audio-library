@@ -8,13 +8,15 @@
       family). Prints the result JSON; exit 0 on a pass, 1 otherwise.
   submission.py approve --body BODY.md --library DIR [--path ...] [--name ...] [--out RESULT.json]
       the same gates, then the Sound is placed in DIR itself (JSON with two-space indent, not the engine's
-      canonical form) and manifest.json is regenerated.
+      canonical form) and manifest.json is regenerated. A local tool: the review Action commits the Sound only as
+      `freqshow format` writes it (ci.py engine, ci.py apply).
   submission.py sample  --library DIR --out BODY.md
       a valid body (the library's Wind as sounds/wind/general/wind_sample.freq; without Wind, the first Synth Sound
       of the tree) for the Actions' push-time test.
   submission.py command --comment COMMENT.md
-      parse a review comment: {"command": "approve"|"reject"|"unknown"|null, "path", "name", "reason"}; the command
-      word in any case; "unknown" for a first word that starts like a command and is none (reason: the word).
+      parse a review comment: {"command": "approve"|"reject"|"unknown"|null, "force", "path", "name", "reason"}; the
+      command word in any case; /force-approve is "approve" with force true (it approves past a failed library gate);
+      "unknown" for a first word that starts like a command and is none (reason: the word).
   submission.py comment --result RESULT.json [--artifact-url URL] [--artifact-name NAME]
                         [--render RENDER.json] [--render-job RESULT]
       the Markdown of the Action's comment on the issue; URL is the workflow run that holds the submitted recipe
@@ -25,7 +27,9 @@
   submission.py verdict --result RESULT.json [--render RENDER.json]
       prints yes when the submission gates and (when RENDER is readable) the library gate passed, else no.
   submission.py reply   --command COMMAND.json      the comment for a /reject or an unknown command.
-  submission.py approved --result RESULT.json --url URL   the comment on an approved issue.
+  submission.py approved --result RESULT.json --url URL [--engine ENGINE.json] [--force]
+      the comment on an approved issue; with --force, it says the approval was forced and lists the library gate's
+      failures from ENGINE (ci.py engine's report) that it overrode.
   submission.py event   --event $GITHUB_EVENT_PATH [--body BODY.md] [--comment COMMENT.md]
       write the issue body and the comment body from the event payload to files (never through the environment).
 
@@ -315,17 +319,18 @@ def parse_body(body):
 
 def parse_command(text):
     """The command word is read in any case (`/Approve` is `/approve`, as GitHub's startsWith that starts the job).
+    `/force-approve` takes the same path and name as `/approve` and sets force.
     A first word that starts like a command but is none (`/approved`, `/reject:`) is "unknown", the word in reason."""
     text = text.replace("\r\n", "\n").strip()
     first = text.split("\n", 1)[0].strip()
     rest = text.split("\n", 1)[1].strip() if "\n" in text else ""
-    out = {"command": None, "path": None, "name": None, "reason": ""}
+    out = {"command": None, "force": False, "path": None, "name": None, "reason": ""}
     words = first.split()
     if not words:
         return out
     word = words[0].lower()
-    if word == "/approve":
-        out["command"] = "approve"
+    if word in ("/approve", "/force-approve"):
+        out["command"], out["force"] = "approve", word == "/force-approve"
         for w in words[1:3]:
             if "/" in w and out["path"] is None:
                 out["path"] = w.strip("/")
@@ -334,7 +339,7 @@ def parse_command(text):
     elif word == "/reject":
         out["command"] = "reject"
         out["reason"] = (" ".join(words[1:]) + ("\n" + rest if rest else "")).strip()
-    elif word.startswith("/approve") or word.startswith("/reject"):
+    elif word.startswith("/approve") or word.startswith("/reject") or word.startswith("/force"):
         out["command"] = "unknown"
         out["reason"] = words[0]
     return out
@@ -685,6 +690,8 @@ def evaluate(body, lib, path=None, name=None):
 REVIEW_HEAD = "### For the reviewer"
 REJECT_LINE = "- `/reject <reason>` closes the issue with the reason, e.g. `/reject Too close to metal/impact/anvil.`"
 ONLY_MAINTAINERS = "Only a command from the repository's owner, a member or a collaborator counts; it must start the comment."
+FORCE_LINE = ("- `/force-approve [kind/category/family] [name]` approves despite a failed library gate (the submission "
+              "gates must still pass); its comment lists the failures it overrode.")
 COMMAND_FORMS = ["- `/approve` adds it as submitted.",
                  "- `/approve sounds/metal/impact` re-files it to kind/category/family (a family not there yet is created).",
                  "- `/approve anvil_ring` renames the file and its id.",
@@ -692,14 +699,16 @@ COMMAND_FORMS = ["- `/approve` adds it as submitted.",
                  REJECT_LINE]
 
 
-def reviewer_lines(res, artifact_name=None):
-    """The reviewer's instructions every gate comment ends with (the reject form only when the gates failed)."""
+def reviewer_lines(res, artifact_name=None, gate_failed=False):
+    """The reviewer's instructions every gate comment ends with (the reject form only when the gates failed; the
+    force form when the submission gates passed and the library gate failed)."""
     if not res.get("pass"):
         return [REVIEW_HEAD, "", REJECT_LINE, "", ONLY_MAINTAINERS]
     listen = ("1. Listen: download `%s` from the run's Artifacts (a zip), unzip it and open the `.freq` in the FreqShow app."
               % artifact_name) if artifact_name else ("1. Listen: save the recipe in the issue body as a `.freq` file "
                                                       "(a `text freq-gz` block is base64 of its gzip) and open it in the FreqShow app.")
-    return [REVIEW_HEAD, "", listen, "2. Comment one command:"] + ["   " + f for f in COMMAND_FORMS] + [
+    forms = COMMAND_FORMS[:-1] + ([FORCE_LINE] if gate_failed else []) + COMMAND_FORMS[-1:]
+    return [REVIEW_HEAD, "", listen, "2. Comment one command:"] + ["   " + f for f in forms] + [
             "",
             "The gates run again at the final place; a refused approve says why: fix it and comment again. " + ONLY_MAINTAINERS]
 
@@ -777,7 +786,9 @@ def comment_markdown(res, artifact_url=None, artifact_name=None, render=None, re
         for f in res.get("failures") or []:
             lines.append("- `%s` %s" % (f.get("rule"), md_text(str(f.get("message")))))
     lines.append("")
-    lines += reviewer_lines(res, (artifact_name or "issue.freq") if artifact_url else None)
+    gate = render.get("gate") if isinstance(render, dict) else None
+    lines += reviewer_lines(res, (artifact_name or "issue.freq") if artifact_url else None,
+                            isinstance(gate, dict) and not gate.get("pass"))
     return "\n".join(lines) + "\n"
 
 
@@ -804,17 +815,35 @@ def reply_markdown(cmd):
         return "**Rejected.**" + ("\n\n" + cmd["reason"] if cmd.get("reason") else "") + "\n"
     if cmd.get("command") == "unknown":
         return "\n".join(["Unknown command `%s`: nothing was done. The commands (the first word of the comment, in any "
-                          "case):" % str(cmd.get("reason") or "").replace("`", "'"), ""] + COMMAND_FORMS
-                         + ["", ONLY_MAINTAINERS]) + "\n"
+                          "case):" % str(cmd.get("reason") or "").replace("`", "'"), ""] + COMMAND_FORMS[:-1]
+                         + [FORCE_LINE] + COMMAND_FORMS[-1:] + ["", ONLY_MAINTAINERS]) + "\n"
     return ""
 
 
-def approved_markdown(res, url):
+def gate_failures(engine):
+    """The library gate's failures in ci.py engine's report (engine.json), as comment lines."""
+    gate = engine.get("gate") if isinstance(engine, dict) else None
+    if not isinstance(gate, dict) or gate.get("pass"):
+        return []
+    return ["- `%s` %s" % (md_text(str(f.get("rule"))).replace("`", "'"), md_text(str(f.get("message"))))
+            for f in (gate.get("fail") or [{"rule": "-", "message": "no verdict"}]) if isinstance(f, dict)]
+
+
+def approved_markdown(res, url, engine=None, forced=False):
     """The comment on an approved issue: the file's link and, for a new family made with an empty description (a
-    reviewer's path to another family than the body's), the reviewer's to-do."""
+    reviewer's path to another family than the body's), the reviewer's to-do. forced (a /force-approve): the comment
+    says so and lists the library gate's failures from engine (ci.py engine's report) that it overrode."""
     t = res.get("target") or {}
-    lines = ["**Approved** and added to the library: %s" % url, "",
-             "It reaches every FreqShow app on its next library sync."]
+    fails = gate_failures(engine) if forced else []
+    if forced and fails:
+        lines = ["**Approved (forced)** and added to the library: %s" % url, "",
+                 "`/force-approve` overrode these library gate failures:", ""] + fails + [""]
+    elif forced:
+        lines = ["**Approved (forced)** and added to the library: %s" % url, "",
+                 "The library gate passed, so `/force-approve` overrode nothing.", ""]
+    else:
+        lines = ["**Approved** and added to the library: %s" % url, ""]
+    lines += ["It reaches every FreqShow app on its next library sync."]
     if t.get("family_new") and not t.get("family_description"):
         fj = "%s/%s/%s/family.json" % (t.get("kind"), t.get("category"), t.get("family"))
         lines += ["", "**To do:** the new family `%s/%s/%s` was created titled \"%s\" with an empty description: edit "
@@ -947,8 +976,9 @@ def main(argv):
         sys.stdout.write(reply_markdown(read_json(o["--command"])))
         return 0
     if cmd == "approved":
-        o = opts(rest, ("--result", "--url"))
-        sys.stdout.write(approved_markdown(read_json(o["--result"]), o["--url"]))
+        o = opts(rest, ("--result", "--url", "--engine"), ("--force",))
+        sys.stdout.write(approved_markdown(read_json(o["--result"]), o["--url"], read_optional(o.get("--engine")),
+                                           bool(o.get("--force"))))
         return 0
     if cmd == "event":
         o = opts(rest, ("--event", "--body", "--comment"))

@@ -1,13 +1,16 @@
 name: Review
 run-name: "${{ github.event_name == 'issue_comment' && format('Review command on #{0}', github.event.issue.number) || 'Review dry run' }}"
-# docs/library.md 12.3 (FreqShow repository): a maintainer's `/approve [kind/category/family] [name]` or
-# `/reject <reason>` comment on an open submission issue. Anyone else's command is ignored (the job is skipped).
-# No engine runs here (no render, no library gate, no release or tag): the maintainer has listened in their own app.
+# docs/library.md 12.3 (FreqShow repository): a maintainer's `/approve [kind/category/family] [name]`,
+# `/force-approve [kind/category/family] [name]` or `/reject <reason>` comment on an open submission issue. Anyone
+# else's command is ignored (the job is skipped). No render, release or tag here: the maintainer has listened.
 # `gate` (ubuntu, read-only token) reads the untrusted issue body, runs the gates again at the final place on master as
-# it is when the run starts, writes the Sound (JSON with two-space indent) and family.json for a new family, and
-# regenerates manifest.json; `apply` (write token) copies only the library files `gate` produced (paths checked against
-# the tree's pattern, S7/S8 checked again on master as it is then), regenerates the manifest, commits
-# "Add <path> (#N)" straight to master (on a push race: fetch master, apply again, retry, 3 tries) and closes the issue.
+# it is when the run starts, writes the Sound and family.json for a new family, and regenerates manifest.json;
+# `engine` (Windows, read-only token, the newest FreqShow CLI release as in submission.yml's render job) rewrites the
+# Sound with `freqshow format` (the Actions commit a Sound only in canonical form) and runs `freqshow library-gate` on
+# it at its final place; `apply` (write token) copies only the library files `gate` produced, the Sound as `engine`
+# formatted it (paths checked against the tree's pattern, S7/S8 checked again on master as it is then), refuses a
+# failed library gate unless the command is /force-approve, regenerates the manifest, commits "Add <path> (#N)"
+# straight to master (on a push race: fetch master, apply again, retry, 3 tries) and closes the issue.
 # A command word in any case counts (`/Approve`); a first word like `/approved` gets an "unknown command" reply.
 # A push that changes .github/ runs a dry run of /approve on a sample submission (nothing is pushed).
 on:
@@ -22,7 +25,7 @@ on:
 # run cannot answer for itself. review-cancelled.yml answers it (a comment asking to post the command again). Every
 # other run (any other comment, a push's dry run) is in a group of its own and can never cancel a pending command.
 concurrency:
-  group: ${{ (github.event_name == 'issue_comment' && !github.event.issue.pull_request && (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject')) && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) && 'library-write' || format('review-{0}', github.run_id) }}
+  group: ${{ (github.event_name == 'issue_comment' && !github.event.issue.pull_request && (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/force-approve') || startsWith(github.event.comment.body, '/reject')) && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) && 'library-write' || format('review-{0}', github.run_id) }}
   cancel-in-progress: false
 permissions:
   contents: read
@@ -32,13 +35,15 @@ jobs:
       github.event_name == 'push' ||
       (!github.event.issue.pull_request && github.event.issue.state == 'open' &&
        contains(github.event.issue.body, '<!-- freqshow-submission v1 -->') &&
-       (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject')) &&
+       (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/force-approve') || startsWith(github.event.comment.body, '/reject')) &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
       command: ${{ steps.cmd.outputs.command }}
+      force: ${{ steps.cmd.outputs.force }}
+      pass: ${{ steps.place.outputs.pass }}
     steps:
       # master as it is now, not github.sha (master's head when the comment was posted): a command that waited for
       # another gates on the tree with that one's Sound in it
@@ -67,24 +72,67 @@ jobs:
           import json, os, sys
           c = json.load(open(sys.argv[1], encoding="utf-8"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
-              f.write("command=%s\npath=%s\nname=%s\n" % (c["command"] or "", c["path"] or "", c["name"] or ""))
+              f.write("command=%s\nforce=%s\npath=%s\nname=%s\n" % (c["command"] or "", "true" if c.get("force") else "false",
+                                                                     c["path"] or "", c["name"] or ""))
           PY
       - name: Gate, place and regenerate
+        id: place
         if: steps.cmd.outputs.command == 'approve'
         env:
           TPATH: ${{ steps.cmd.outputs.path }}
           TNAME: ${{ steps.cmd.outputs.name }}
         run: |
           python3 -X utf8 -I lib/.github/scripts/ci.py approve --body "$T/body.md" --library lib --out "$T/out" --path "$TPATH" --name "$TNAME"
+          python3 -I -c "import json,sys;print('pass=' + ('true' if json.load(open(sys.argv[1]))['pass'] else 'false'))" \
+            "$T/out/status.json" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: review
           path: ${{ runner.temp }}/out
           retention-days: 7
 
-  apply:
+  engine:
     needs: gate
-    if: contains(fromJSON('["approve", "reject", "unknown"]'), needs.gate.outputs.command)
+    if: needs.gate.outputs.command == 'approve' && needs.gate.outputs.pass == 'true'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          path: lib
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: review
+          path: out
+      - name: The FreqShow CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shawndeprey/freqshow-releases --pattern 'freqshow-cli-*-windows.zip' \
+            --dir _zip
+          ls _zip
+          python -I -m zipfile -e _zip/freqshow-cli-*-windows.zip _cli
+          cat _cli/VERSION.json
+      - name: Canonical form and the library gate
+        run: |
+          python -X utf8 -I lib/.github/scripts/ci.py engine --out out --library lib --cli _cli/freqshow.exe \
+            --work _work --engine eng
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine
+          path: eng
+          if-no-files-found: error
+          retention-days: 7
+
+  apply:
+    needs: [gate, engine]
+    if: ${{ !cancelled() && needs.gate.result == 'success' && contains(fromJSON('["approve", "reject", "unknown"]'), needs.gate.outputs.command) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,6 +142,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       ISSUE: ${{ github.event.issue.number }}
       COMMAND: ${{ needs.gate.outputs.command }}
+      FORCE: ${{ needs.gate.outputs.force }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,6 +151,13 @@ jobs:
         with:
           name: review
           path: ${{ runner.temp }}/out
+      # absent when the engine job was skipped or failed: ci.py apply then refuses (no Sound without canonical form)
+      - uses: actions/download-artifact@v4
+        if: needs.engine.result == 'success'
+        continue-on-error: true
+        with:
+          name: engine
+          path: ${{ runner.temp }}/engine
       - name: Labels
         if: github.event_name == 'issue_comment'
         run: |
@@ -133,20 +189,26 @@ jobs:
         if: steps.open.outputs.state == 'OPEN' && env.COMMAND == 'approve'
         run: |
           OUT="$RUNNER_TEMP/out"
+          ENG="$RUNNER_TEMP/engine"
           C="$RUNNER_TEMP/comment.md"
+          force=()
+          if [ "$FORCE" = "true" ]; then force=(--force); fi
+          # $1: label the issue gate-failed (a refusal by the gates); without it only the comment
           refused() {
             cat "$C" >> "$GITHUB_STEP_SUMMARY"
             if [ -n "$ISSUE" ]; then
               gh issue comment "$ISSUE" --body-file "$C"
-              gh issue edit "$ISSUE" --add-label gate-failed --remove-label gate-passed || \
-                gh issue edit "$ISSUE" --add-label gate-failed
+              if [ "$1" = "label" ]; then
+                gh issue edit "$ISSUE" --add-label gate-failed --remove-label gate-passed || \
+                  gh issue edit "$ISSUE" --add-label gate-failed
+              fi
             fi
           }
           passed=$(python3 -I -c "import json,sys;print('yes' if json.load(open(sys.argv[1]))['pass'] else 'no')" "$OUT/status.json")
           if [ "$passed" != "yes" ]; then
             python3 -I -B .github/scripts/submission.py comment --result "$OUT/result.json" > "$C"
             sed -i '1s/^/**Not approved: the gates fail at the final place.**\n\n/' "$C"
-            refused
+            refused label
             exit 0
           fi
           target=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['target']['path'])" "$OUT/result.json")
@@ -162,18 +224,23 @@ jobs:
             fi
             rm -f "$C"
             rc=0
-            python3 -I -B .github/scripts/ci.py apply --out "$OUT" --library . --message "$C" || rc=$?
+            python3 -I -B .github/scripts/ci.py apply --out "$OUT" --library . --message "$C" --engine "$ENG" "${force[@]}" || rc=$?
             if [ "$rc" -ne 0 ]; then
               if [ ! -s "$C" ]; then
                 printf '**Not approved:** the approve step failed (see the run log). Comment `/approve` again.\n' > "$C"
               fi
+              if [ "$rc" -eq 3 ]; then refused label; exit 0; fi
               refused
-              if [ "$rc" -eq 3 ]; then exit 0; fi
               exit 1
             fi
+            # the committed Sound is byte for byte what the release CLI's `freqshow format` wrote
+            cmp "$ENG/files/${target}" "${target}"
             python3 -I -B .github/scripts/manifest.py .
             git add -A
-            git commit -q -m "Add ${target} (#${ISSUE:-0})"
+            msg=(-m "Add ${target} (#${ISSUE:-0})")
+            overrode=$(python3 -I -c "import json,sys;g=json.load(open(sys.argv[1]))['gate'];print(', '.join(f['rule'] for f in g['fail']) if not g['pass'] else '')" "$ENG/engine.json")
+            if [ "$FORCE" = "true" ] && [ -n "$overrode" ]; then msg+=(-m "Force-approved past the library gate: ${overrode}"); fi
+            git commit -q "${msg[@]}"
             git show --stat HEAD | tee -a "$GITHUB_STEP_SUMMARY"
             if [ -z "$ISSUE" ]; then echo "dry run: nothing pushed"; exit 0; fi
             if git push origin HEAD:master; then pushed=yes; break; fi
@@ -184,7 +251,14 @@ jobs:
             exit 1
           fi
           python3 -I -B .github/scripts/submission.py approved --result "$OUT/result.json" \
-            --url "https://github.com/${GH_REPO}/blob/master/${target}" > "$C"
+            --url "https://github.com/${GH_REPO}/blob/master/${target}" --engine "$ENG/engine.json" "${force[@]}" > "$C"
           gh issue comment "$ISSUE" --body-file "$C"
-          gh issue edit "$ISSUE" --add-label approved --remove-label gate-failed || gh issue edit "$ISSUE" --add-label approved
+          if [ -n "$overrode" ]; then
+            # forced past a failed library gate: the label says so
+            gh issue edit "$ISSUE" --add-label approved,gate-failed --remove-label gate-passed || \
+              gh issue edit "$ISSUE" --add-label approved,gate-failed
+          else
+            gh issue edit "$ISSUE" --add-label approved,gate-passed --remove-label gate-failed || \
+              gh issue edit "$ISSUE" --add-label approved,gate-passed
+          fi
           gh issue close "$ISSUE" --reason completed
