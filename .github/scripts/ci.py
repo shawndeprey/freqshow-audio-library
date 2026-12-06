@@ -32,7 +32,8 @@
       carrier), then `freqshow library-gate --json` (the full rule set) and `freqshow render` to the MP3 CLIP: an
       effect processes 4 s of the carrier, an instrument plays C4 E4 G4 C5, anything else plays as the game would.
       Writes OUT/render.json {"version", "gate": {"pass", "fail": [{rule, message}]}, "role", "clip", "seconds",
-      "peak_dbfs", "render_error"}. Exit 0 when the library gate passes, 1 otherwise.
+      "peak_dbfs", "render_error", "suggest"}; suggest is the parsed stdout of `freqshow suggest` (the engine's view of
+      category, family and UCS; a note, never a gate) or null when the CLI lacks the command or its output is bad. Exit 0 when the library gate passes, 1 otherwise.
 
 check, approve and apply never run the engine (the app runs the library gate before the issue is opened). The library
 holds no index or registry: the tree is the registry (a family is its folder's family.json), and the app derives
@@ -210,6 +211,24 @@ def library_gate(cli, placed, proj):
     return gate
 
 
+def suggest(cli, placed, lib, kind):
+    """`freqshow suggest` on the Sound: the parsed JSON, or None when the CLI has no such command (a release before it
+    exits non-zero with usage text), the output is not a JSON object with ok true and a candidate list, or anything fails."""
+    try:
+        args = ["suggest", placed, "--library", lib, "--top", "3", "--json"] + (["--kind", kind] if kind else [])
+        code, so, se = run_cli(cli, args, 120)
+        if code != 0:
+            log("suggest: unavailable (exit %d: %s)" % (code, first_line(se, so)))
+            return None
+        r = json.loads(so)
+        if isinstance(r, dict) and r.get("ok") is True and isinstance(r.get("candidates"), list):
+            return r
+    except (ValueError, TypeError, RecursionError):
+        pass
+    log("suggest: no usable report")
+    return None
+
+
 def add_carrier(lib, proj):
     """The carrier library-gate renders for an effect: a library Synth Sound (the Wind, else sample_source's)."""
     src = S.sample_source(lib)
@@ -265,7 +284,7 @@ def engine_job(lib, out, cli, work, eng):
 def render_job(lib, out, freq, cli, work, clip):
     """See the module text (ci.py render). cli is the command as a list (the exe, or an interpreter and a script)."""
     rep = {"version": cli_version(cli), "gate": None, "role": None, "clip": None, "seconds": None, "peak_dbfs": None,
-           "render_error": None}
+           "render_error": None, "suggest": None}
 
     def finish(code):
         with open(os.path.join(out, "render.json"), "w", encoding="utf-8", newline="\n") as f:
@@ -283,6 +302,8 @@ def render_job(lib, out, freq, cli, work, clip):
     if code != 0:
         log("format: exit %d %s" % (code, first_line(se, so)))
     rep["gate"] = library_gate(cli, placed, proj)
+    kind = ((S.read_optional(os.path.join(out, "result.json")) or {}).get("target") or {}).get("kind")
+    rep["suggest"] = suggest(cli, placed, lib, kind if kind in ("sounds", "instruments", "effects") else None)
     code, so, se = run_cli(cli, ["info", placed, "--json"], 120)
     try:
         rep["role"] = json.loads(so).get("role")

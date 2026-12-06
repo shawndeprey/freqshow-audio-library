@@ -723,6 +723,28 @@ def test_engine_comment(lib, good, url):
         check(md.count("**Library gate: not run**") == 1 and want in md and "Download:" in md and "Clip:" not in md
               and md.index("not run") < md.index("Download:"), "render job %s: the comment says so: %s" % (job, md))
     check("Library gate" not in S.comment_markdown(res, url, "issue-7.freq"), "no render options: no engine lines")
+    # the engine's suggestion: a note after the clip, never a gate
+    sg = {"ok": True, "kind": "sounds", "ucs_version": "8.2.1", "confident": True,
+          "candidates": [{"category": "wind", "family": "general", "family_new": None, "ucs": "WIND / GENERAL", "score": 0.713,
+                          "why": ["name matches", "tonal"]}]}
+    md = S.comment_markdown(res, url, "issue-7.freq", dict(ok, suggest=sg), "success")
+    check("Suggested: wind / general (WIND / GENERAL), score 0.71. name matches; tonal." in md and "The submitter chose" not in md
+          and md.index("Clip:") < md.index("Suggested:") < md.index("Engine: FreqShow"), "suggestion agreeing: no disagreement line: %s" % md)
+    sg2 = dict(sg, candidates=[dict(sg["candidates"][0], category="magic", family="teleport", ucs="MAGIC / POOF")])
+    md = S.comment_markdown(res, url, "issue-7.freq", dict(ok, suggest=sg2), "success")
+    check("The submitter chose wind / general; the engine's first pick is magic / teleport." in md and S.verdict(res, dict(ok, suggest=sg2)),
+          "suggestion disagreeing and confident: one plain line, no gate change: %s" % md)
+    md = S.comment_markdown(res, url, "issue-7.freq", dict(ok, suggest=dict(sg2, confident=False)), "success")
+    check("Suggested: magic / teleport" in md and "The submitter chose" not in md, "not confident: the suggestion only")
+    res_new = dict(res, target=dict(res["target"], family="squall", family_new=True))
+    md = S.comment_markdown(res_new, url, "issue-7.freq", dict(ok, suggest=sg), "success")
+    check("The submitter proposes the new family wind / squall; the engine's first pick is the existing family wind / general." in md,
+          "new family against an existing top pick: %s" % md)
+    for bad_sg in (None, "x", {}, {"candidates": []}, {"candidates": [{"category": "a"}]}, {"candidates": [5]},
+                   {"candidates": [{"category": "a", "family": "b", "score": "n"}]}):
+        md = S.comment_markdown(res, url, "issue-7.freq", dict(ok, suggest=bad_sg), "success")
+        check("Suggested:" not in md and "Engine: FreqShow CLI 0.9.0." in md, "suggest %r: no line, comment intact" % (bad_sg,))
+    check("Suggested:" not in S.comment_markdown(res, url, "issue-7.freq", ok, "success"), "no suggest key: no line")
     # the verdict the labels follow
     check(S.verdict(res) and S.verdict(res, ok) and not S.verdict(res, bad) and S.verdict(res, None)
           and not S.verdict({"pass": False}, ok), "verdict: the submission gates and, given a report, the library gate")
@@ -765,6 +787,14 @@ if a[0] == "library-gate":
     fail = [{"rule": "F1", "message": "description is 642 characters (need 40 to 600)"}] if mode == "fail" else []
     print(json.dumps({"sounds": [{"pass": not fail, "fail": fail, "facts": {}}], "summary": {}}))
     sys.exit(1 if fail else 0)
+if a[0] == "suggest":
+    if mode == "suggest_old":
+        print("usage: freqshow <command>", file=sys.stderr); sys.exit(2)
+    if mode == "suggest_bad":
+        print("{not json"); sys.exit(0)
+    print(json.dumps({"ok": True, "kind": a[a.index("--kind") + 1] if "--kind" in a else None, "ucs_version": "8.2.1",
+                      "candidates": [{"category": "wind", "family": "general", "family_new": None, "ucs": "WIND / GENERAL",
+                                      "score": 0.71, "why": ["name matches"]}], "confident": True})); sys.exit(0)
 if a[0] == "info":
     print(json.dumps({"ok": True, "role": os.environ.get("FAKE_ROLE", "plain")})); sys.exit(0)
 if a[0] == "render":
@@ -775,6 +805,10 @@ if a[0] == "render":
     print(json.dumps({"ok": True, "renders": [{"file": out, "seconds": 2.5, "peak_dbfs": -3.25}]})); sys.exit(0)
 sys.exit(2)
 '''
+
+
+def placed_of(calls):
+    return calls[0][1]
 
 
 def test_render_job(tmp, good):
@@ -829,10 +863,17 @@ def test_render_job(tmp, good):
     check(rc == 0 and rep["gate"] == {"pass": True, "fail": []} and rep["clip"] == "issue-7.mp3" and rep["seconds"] == 2.5
           and rep["peak_dbfs"] == -3.25 and rep["role"] == "plain" and rep["render_error"] is None, "a pass: %s" % rep)
     check(rep["version"] == "9.8.7", "the version from the VERSION.json beside the CLI: %s" % rep["version"])
-    check([c[0] for c in calls] == ["format", "library-gate", "info", "render"], "format, gate, info, render: %s" % calls)
+    check([c[0] for c in calls] == ["format", "library-gate", "suggest", "info", "render"], "format, gate, suggest, info, render: %s" % calls)
+    check(calls[2][1] == placed_of(calls) and calls[2][2:] == ["--library", lib, "--top", "3", "--json", "--kind", "sounds"]
+          and rep["suggest"]["candidates"][0]["family"] == "general", "suggest on the formatted Sound, the kind passed, kept in the report: %s" % calls[2])
+    rc2, rep2, calls2 = run("suggest_old")
+    check(rc2 == 0 and rep2["suggest"] is None and rep2["clip"] == "issue-7.mp3" and rep2["gate"]["pass"],
+          "a CLI without suggest: null, nothing else changes")
+    rc2, rep2, calls2 = run("suggest_bad")
+    check(rc2 == 0 and rep2["suggest"] is None and rep2["clip"] == "issue-7.mp3", "malformed suggest output: null, no failure")
     check(calls[0][1:] == [calls[0][1], "-o", calls[0][1]] and calls[1][2:] == ["--project", calls[1][3], "--json"]
           and calls[1][3] == os.path.join(work, "proj"), "format in place, the gate on the staged project: %s" % calls[:2])
-    check("--note" not in calls[3] and "--input" not in calls[3] and calls[3][calls[3].index("-o") + 1] == os.path.abspath(clip),
+    check("--note" not in calls[4] and "--input" not in calls[4] and calls[4][calls[4].index("-o") + 1] == os.path.abspath(clip),
           "a plain Sound renders as it is, to the clip")
     check(ci.cli_version([os.path.join(work, "x.exe")]) is None, "no VERSION.json beside the CLI: no version")
     rc, rep, calls = run("fail")

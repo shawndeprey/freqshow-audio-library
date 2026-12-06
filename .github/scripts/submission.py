@@ -729,7 +729,32 @@ def number(v, fmt):
         return "?"
 
 
-def engine_lines(render, render_job, artifact_url=None):
+def suggest_lines(suggest, res):
+    """The engine's view of the Sound's place (`freqshow suggest`, via the render report): the top candidate with its
+    UCS and score, its reasons, and one line when it is confident and differs from the submitter's choice. A note,
+    never a gate. [] for a missing or malformed report."""
+    try:
+        c = suggest["candidates"][0]
+        cat, fam = str(c["category"]), str(c["family"])
+        out = ["Suggested: %s / %s (%s), score %.2f" % (md_text(cat), md_text(fam), md_text(str(c.get("ucs") or "no UCS")),
+                                                       float(c["score"]))]
+        why = [md_text(str(w)) for w in (c.get("why") or [])[:4]]
+        if why:
+            out[0] += ". " + "; ".join(why) + "."
+        t = res.get("target") or {}
+        if suggest.get("confident") is True and t and (t.get("category"), t.get("family")) != (cat, fam):
+            if t.get("family_new") and not c.get("family_new"):
+                out.append("The submitter proposes the new family %s / %s; the engine's first pick is the existing family %s / %s."
+                           % (md_text(str(t.get("category"))), md_text(str(t.get("family"))), md_text(cat), md_text(fam)))
+            else:
+                out.append("The submitter chose %s / %s; the engine's first pick is %s / %s."
+                           % (md_text(str(t.get("category"))), md_text(str(t.get("family"))), md_text(cat), md_text(fam)))
+        return out
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+        return []
+
+
+def engine_lines(render, render_job, artifact_url=None, res=None):
     """(verdict, after) from the render job's report: the library gate's verdict, then the clip's download line and
     the CLI's version. Both [] when neither a report nor the job's result was given."""
     if not isinstance(render, dict):
@@ -755,6 +780,9 @@ def engine_lines(render, render_job, artifact_url=None):
                     clip, clip)]
     else:
         after = ["Clip unavailable: the render failed (%s)." % md_text(str(render.get("render_error") or "no clip"))]
+    sg = suggest_lines(render.get("suggest"), res) if res is not None else []
+    if sg:
+        after += [""] + sg
     v = render.get("version")
     after += ["", "Engine: FreqShow CLI %s." % (md_text(str(v)).replace("`", "'") if v else "of unknown version")]
     return verdict, after
@@ -769,7 +797,7 @@ def comment_markdown(res, artifact_url=None, artifact_name=None, render=None, re
         lines.append("**PASS**: `%s` (id `%s`, %s bytes). The submission gates passed." % (t.get("path"), t.get("id"),
                                                                                          res.get("bytes")))
         lines.append("")
-        verdict, after = engine_lines(render, render_job, artifact_url)
+        verdict, after = engine_lines(render, render_job, artifact_url, res)
         if verdict:
             lines += verdict + [""]
         if artifact_url:

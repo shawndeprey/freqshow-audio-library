@@ -33,7 +33,8 @@ Sounds are submitted from inside the FreqShow app, not by pull request:
 2. Right-click it in the Library and choose **Submit to the audio library**, pick its kind, category and family
    (or propose a new family, in a new category if needed), give it a file name and a note for the reviewer, and sign in with GitHub.
 3. The app opens an issue here carrying the recipe. An Action checks it and comments with the result and a link
-   to download the `.freq` file; a maintainer listens to it in the FreqShow app.
+   to download the `.freq` file; when the FreqShow release has it, the comment also carries the engine's suggested
+   category, family and UCS (a note for the reviewer, never a gate); a maintainer listens to it in the FreqShow app.
 4. A maintainer reviews it and comments `/approve` (the Sound is committed to `master` and the issue closed) or
    `/reject <reason>`.
 
