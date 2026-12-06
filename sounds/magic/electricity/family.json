@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "magic",
+ "family": "electricity",
+ "ucs": "MAGIC / ELEMENT",
+ "title": "Electricity",
+ "pattern": "",
+ "description": "Electric magic: bolts, arcs and crackling shocks conjured by a caster, dark or bright."
+}

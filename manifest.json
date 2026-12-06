@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "2627e74996b693ea0019073a623743b30e4f42286ef62493a1ef7459909012d9",
- "generated": "2026-12-06T03:38:15Z",
- "count": 59,
+ "version": "8ac723c08aab2a6b66fd735a765624e5d42efa5ab0fa32fbff33fcabbc82a720",
+ "generated": "2026-12-06T03:45:59Z",
+ "count": 61,
  "files": [
   {
    "path": "README.md",
@@ -233,6 +233,16 @@
    "path": "sounds/magic/charm/magic_charm_01.freq",
    "bytes": 9052,
    "sha256": "8ecb9034a638876fc644b202f5db2cd8f809e6a49b8124471fcc7349bfe69130"
+  },
+  {
+   "path": "sounds/magic/electricity/family.json",
+   "bytes": 244,
+   "sha256": "a66a13b191aaff4166897683496a49ac3542617711185905c214f9f26f53c7bb"
+  },
+  {
+   "path": "sounds/magic/electricity/magic_dark_electricity_01.freq",
+   "bytes": 42449,
+   "sha256": "0f4b0a6864b5766ebf3037df0298b29a17948f1577603b3414b0cffd399a3296"
   },
   {
    "path": "sounds/magic/water/family.json",
