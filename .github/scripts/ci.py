@@ -14,8 +14,16 @@
       tree's pattern; master may have moved since the gate job ran, so the tree's part of S7 and S8 is checked again
       on it; a new family's family.json made on master meanwhile is kept. manifest.json is not copied: the caller
       regenerates it. Exit 0 when copied; 3 when refused, MSG holding the comment that says why.
+  ci.py render  --out OUT --freq FILE --library LIB --cli EXE --work DIR --clip CLIP.mp3
+      the render job (Windows, the FreqShow CLI from the releases repository): the check job's result (OUT/result.json)
+      and its recipe FILE are staged as the Godot project DIR/proj (LIB copied to addons/freqshow/library, the Sound
+      placed at its target, then rewritten in the engine's canonical form; a library Synth Sound as the gate's effect
+      carrier), then `freqshow library-gate --json` (the full rule set) and `freqshow render` to the MP3 CLIP: an
+      effect processes 4 s of the carrier, an instrument plays C4 E4 G4 C5, anything else plays as the game would.
+      Writes OUT/render.json {"version", "gate": {"pass", "fail": [{rule, message}]}, "role", "clip", "seconds",
+      "peak_dbfs", "render_error"}. Exit 0 when the library gate passes, 1 otherwise.
 
-The engine never runs here: no render, no library gate (the app runs that before the issue is opened). The library
+check, approve and apply never run the engine (the app runs the library gate before the issue is opened). The library
 holds no index or registry: the tree is the registry (a family is its folder's family.json), and the app derives
 everything else from the files.
 
@@ -105,11 +113,127 @@ def apply(lib, out, msg_path):
     return 0
 
 
+CARRIER = "tests/sounds/fire/torch.freq"   # the effect carrier library-gate renders, relative to the project
+NOTES = ["C4:0.8:0:0.45", "E4:0.8:0.5:0.45", "G4:0.8:1:0.45", "C5:0.8:1.5:1"]
+
+
+def stage(lib, out, freq, proj):
+    """The check job's Sound placed at its target in a copy of LIB, as the Godot project PROJ that library-gate reads
+    (PROJ/addons/freqshow/library), plus the carrier library-gate renders for an effect: a library Synth Sound (the
+    Wind, else sample_source's). Returns the placed file's path. Raises ValueError for a result that is not a pass or
+    a target outside the library's pattern."""
+    res = S.read_json(os.path.join(out, "result.json"))
+    t = res.get("target") or {}
+    if not res.get("pass") or not isinstance(t.get("path"), str) or not S.LIB_FILE_RE.fullmatch(t["path"]):
+        raise ValueError("the check job's result is not a pass with a target in the library's pattern")
+    library = os.path.join(proj, "addons", "freqshow", "library")
+    S.copy_tree(lib, library)
+    with open(freq, "rb") as f:
+        sound = json.loads(f.read().decode("utf-8"))
+    placed = S.place(library, t, sound)
+    src = S.sample_source(lib)
+    if src:
+        dst = os.path.join(proj, *CARRIER.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(os.path.join(lib, *src[:3], src[3] + ".freq"), dst)
+    return placed
+
+
+def run_cli(cli, args, timeout=600):
+    """(exit code, stdout, stderr) of the CLI; a launch failure or a timeout is exit code -1 with the reason."""
+    try:
+        r = subprocess.run(list(cli) + args, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout)
+        return r.returncode, r.stdout, r.stderr
+    except (OSError, subprocess.SubprocessError) as e:
+        return -1, "", "%s: %s" % (type(e).__name__, e)
+
+
+def first_line(*texts):
+    for t in texts:
+        for line in (t or "").splitlines():
+            if line.strip():
+                return line.strip()[:300]
+    return ""
+
+
+def cli_version(cli):
+    """The version in VERSION.json beside the CLI (the release zip carries it), else None."""
+    try:
+        v = S.read_json(os.path.join(os.path.dirname(os.path.abspath(cli[-1])), "VERSION.json")).get("version")
+        return v if isinstance(v, str) and v else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def render_job(lib, out, freq, cli, work, clip):
+    """See the module text (ci.py render). cli is the command as a list (the exe, or an interpreter and a script)."""
+    rep = {"version": cli_version(cli), "gate": None, "role": None, "clip": None, "seconds": None, "peak_dbfs": None,
+           "render_error": None}
+
+    def finish(code):
+        with open(os.path.join(out, "render.json"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
+        log(json.dumps(rep, ensure_ascii=False))
+        return code
+
+    proj = os.path.join(work, "proj")
+    try:
+        placed = stage(lib, out, freq, proj)
+    except (OSError, ValueError, KeyError, UnicodeDecodeError) as e:
+        rep["gate"] = {"pass": False, "fail": [{"rule": "-", "message": "the Sound could not be staged (%s)" % e}]}
+        return finish(1)
+    code, so, se = run_cli(cli, ["format", placed, "-o", placed], 120)
+    if code != 0:
+        log("format: exit %d %s" % (code, first_line(se, so)))
+    code, so, se = run_cli(cli, ["library-gate", placed, "--project", proj, "--json"])
+    log(so + se)
+    try:
+        g = json.loads(so)["sounds"][0]
+        rep["gate"] = {"pass": bool(g.get("pass")) and code == 0,
+                       "fail": [{"rule": str(f.get("rule")), "message": str(f.get("message"))} for f in g.get("fail") or []]}
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        rep["gate"] = {"pass": False, "fail": [{"rule": "-", "message": "the library gate gave no report (exit %d: %s)"
+                                                % (code, first_line(se, so))}]}
+    if not rep["gate"]["pass"] and not rep["gate"]["fail"]:
+        rep["gate"]["fail"] = [{"rule": "-", "message": "the library gate exited %d" % code}]
+    code, so, se = run_cli(cli, ["info", placed, "--json"], 120)
+    try:
+        rep["role"] = json.loads(so).get("role")
+    except (ValueError, AttributeError):
+        pass
+    args = ["render", placed, "-o", os.path.abspath(clip), "--json"]
+    if rep["role"] == "effect":
+        wav = os.path.join(work, "carrier.wav")
+        run_cli(cli, ["render", os.path.join(proj, *CARRIER.split("/")), "-o", wav, "--seconds", "4", "--seed", "1"], 120)
+        args += ["--input", wav]
+    elif rep["role"] == "instrument":
+        for n in NOTES:
+            args += ["--note", n]
+    if os.path.exists(clip):
+        os.remove(clip)
+    code, so, se = run_cli(cli, args, 300)
+    try:
+        r = json.loads(so)["renders"][0]
+        rep["seconds"], rep["peak_dbfs"] = float(r["seconds"]), float(r["peak_dbfs"])
+    except (ValueError, KeyError, IndexError, TypeError):
+        pass
+    if code == 0 and os.path.isfile(clip):
+        rep["clip"] = os.path.basename(clip)
+    else:
+        rep["render_error"] = "exit %d: %s" % (code, first_line(se, so))
+    return finish(0 if rep["gate"]["pass"] else 1)
+
+
 def main(argv):
-    if not argv or argv[0] not in ("check", "approve", "apply"):
+    if not argv or argv[0] not in ("check", "approve", "apply", "render"):
         print(__doc__)
         return 2
     mode = argv[0]
+    if mode == "render":
+        o = S.opts(argv[1:], ("--out", "--freq", "--library", "--cli", "--work", "--clip"))
+        return render_job(os.path.abspath(o["--library"]), os.path.abspath(o["--out"]), o["--freq"], [os.path.abspath(o["--cli"])],
+                          os.path.abspath(o["--work"]), o["--clip"])
     if mode == "apply":
         o = S.opts(argv[1:], ("--out", "--library", "--message"))
         return apply(os.path.abspath(o["--library"]), os.path.abspath(o["--out"]), o["--message"])

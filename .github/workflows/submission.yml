@@ -1,12 +1,14 @@
 name: Submission
-# docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated and answered. No engine runs here
-# (no render, no preview, no release or tag): the app ran the library gate before opening the issue, and the
-# reviewer listens in their own FreqShow app. Two jobs: `check` (ubuntu, read-only token) reads the untrusted issue
-# body, runs the submission gates S1-S9 and, on a pass, uploads the submitted recipe as the run artifact
-# `issue-<N>.freq` (a zip holding that file, kept 90 days); `report` holds the write permission (comment, labels)
-# and reads only the JSON `check` produced. Its comment links to this run, where the recipe is downloadable under
-# Artifacts (GitHub asks for a sign-in). A push that changes .github/ runs the same path on a sample submission
-# (no issue: the comment goes to the job summary and the artifact is `ci-sample.freq`).
+# docs/library.md 12.3 (FreqShow repository): an issue carrying a Sound is gated and answered. Three jobs: `check`
+# (ubuntu, read-only token) reads the untrusted issue body, runs the submission gates S1-S9 and, on a pass, uploads the
+# submitted recipe as the run artifact `issue-<N>.freq` (a zip holding that file, kept 90 days); `render` (Windows,
+# read-only token) takes the newest FreqShow CLI release (`freqshow-cli-*-windows.zip` from
+# shawndeprey/freqshow-releases), runs its library gate on the recipe staged at its target and renders it to the
+# artifact `issue-<N>.mp3` (90 days), failing when the library gate fails; `report` holds the write permission
+# (comment, labels) and reads only the JSON the other two produced. Its comment links to this run, where the recipe
+# and the clip are downloadable under Artifacts (GitHub asks for a sign-in). A push that changes .github/ runs the
+# same path on a sample submission (no issue: the comment goes to the job summary, the artifacts are
+# `ci-sample.freq` and `ci-sample.mp3`).
 on:
   issues:
     types: [opened, edited, reopened]
@@ -68,8 +70,66 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 7
 
-  report:
+  render:
     needs: check
+    if: needs.check.outputs.artifact != ''
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      ARTIFACT: ${{ needs.check.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lib
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.check.outputs.artifact }}
+          path: recipe
+      - uses: actions/download-artifact@v4
+        with:
+          name: submission
+          path: out
+      - name: The FreqShow CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shawndeprey/freqshow-releases --pattern 'freqshow-cli-*-windows.zip' \
+            --dir _zip
+          ls _zip
+          python -I -m zipfile -e _zip/freqshow-cli-*-windows.zip _cli
+          cat _cli/VERSION.json
+      - name: The library gate and the clip
+        id: render
+        run: |
+          clip="${ARTIFACT%.freq}.mp3"
+          mkdir -p clip
+          echo "clip=$clip" >> "$GITHUB_OUTPUT"
+          python -X utf8 -I lib/.github/scripts/ci.py render --out out --freq "recipe/$ARTIFACT" --library lib \
+            --cli _cli/freqshow.exe --work _work --clip "clip/$clip"
+      - name: The clip
+        if: always() && hashFiles(format('clip/{0}', steps.render.outputs.clip)) != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.render.outputs.clip }}
+          path: clip/${{ steps.render.outputs.clip }}
+          if-no-files-found: error
+          retention-days: 90
+      - name: The render report
+        if: always() && hashFiles('out/render.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: render
+          path: out/render.json
+          retention-days: 7
+
+  report:
+    needs: [check, render]
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -79,6 +139,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       ISSUE: ${{ github.event.issue.number }}
       ARTIFACT: ${{ needs.check.outputs.artifact }}
+      RENDER_JOB: ${{ needs.render.result }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
@@ -89,6 +150,12 @@ jobs:
         with:
           name: submission
           path: out
+      - uses: actions/download-artifact@v4
+        if: needs.render.result != 'skipped'
+        continue-on-error: true
+        with:
+          name: render
+          path: render
       - name: Labels
         if: env.ISSUE != ''
         run: |
@@ -100,9 +167,11 @@ jobs:
       - name: Comment and label
         run: |
           args=(comment --result out/result.json)
-          if [ -n "$ARTIFACT" ]; then args+=(--artifact-url "$RUN_URL" --artifact-name "$ARTIFACT"); fi
+          if [ -n "$ARTIFACT" ]; then
+            args+=(--artifact-url "$RUN_URL" --artifact-name "$ARTIFACT" --render render/render.json --render-job "$RENDER_JOB")
+          fi
           python3 -I .github/scripts/submission.py "${args[@]}" > comment.md
-          passed=$(python3 -I -c "import json;print('yes' if json.load(open('out/status.json'))['pass'] else 'no')")
+          passed=$(python3 -I .github/scripts/submission.py verdict --result out/result.json --render render/render.json)
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$ISSUE" ]; then cat comment.md; exit 0; fi
           gh issue comment "$ISSUE" --body-file comment.md

@@ -9,10 +9,13 @@ so adding or removing a Sound can never fail it. Exit 1 on the first failed chec
 from __future__ import annotations
 
 import base64
+import contextlib
 import copy
 import gzip
+import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -123,6 +126,7 @@ def main():
         test_commands_and_comments(tmp, lib, good)
         test_refile(tmp, lib, good)
         test_ci(tmp, lib, good)
+        test_render_job(tmp, good)
         test_sample_and_event(tmp)
         test_workflows()
     finally:
@@ -662,6 +666,180 @@ def test_commands_and_comments(tmp, lib, good):
     check(md.startswith("**Gate failed") and "`S5`" in md and url not in md, "S5 listed in the fail comment, no download line")
     tail = md[md.index("### For the reviewer"):] if "### For the reviewer" in md else ""
     check("`/reject <reason>`" in tail and "/approve" not in tail and "collaborator" in tail, "fail comment: the reject form only: %s" % tail)
+    s5 = res
+    check("Library gate" not in S.comment_markdown(s5, url, "issue-7.freq", {"gate": {"pass": True}}, "success")
+          and "Library gate" not in S.comment_markdown(s5, url, "issue-7.freq", None, "skipped"),
+          "a failed submission gets no library gate lines")
+    test_engine_comment(lib, good, url)
+
+
+def test_engine_comment(lib, good, url):
+    """The render job's lines in the gate comment: the library gate's verdict first, the clip, the CLI's version."""
+    res, _, _ = S.evaluate(body(sub_of(name="wind_calm"), good), lib)
+    ok = {"version": "0.9.0", "gate": {"pass": True, "fail": []}, "role": "plain", "clip": "issue-7.mp3",
+          "seconds": 6.48, "peak_dbfs": -5.99, "render_error": None}
+    md = S.comment_markdown(res, url, "issue-7.freq", ok, "success")
+    order = [md.find(x) for x in ("**PASS**", "**Library gate: PASS**", "Download:", "Clip:", "Engine: FreqShow CLI 0.9.0.",
+                                  "### For the reviewer")]
+    check(-1 not in order and order == sorted(order), "PASS, the verdict, the recipe, the clip, the version, the reviewer: %s" % md)
+    clip = md[md.index("Clip:"):].splitlines()[0]
+    check("(6.48 s, peak -5.99 dBFS)" in clip and "[this check's run](%s)" % url in clip and "`issue-7.mp3`" in clip
+          and "kept 90 days" in clip and "sign in" in clip, "the clip line, in the recipe's style: %s" % clip)
+    bad = dict(ok, gate={"pass": False, "fail": [{"rule": "F1", "message": "description is 642 characters (need 40 to 600)"},
+                                                 {"rule": "N3", "message": "name '<b>x</b> @someone' holds jargon"}]})
+    md = S.comment_markdown(res, url, "issue-7.freq", bad, "failure")
+    check("**Library gate failed:**" in md and "- `F1` description is 642 characters (need 40 to 600)" in md
+          and md.index("**Library gate failed:**") < md.index("Download:"), "the library gate's failures before the download: %s" % md)
+    check("&lt;b>x&lt;/b> &#64;someone" in md and "<b>" not in md and "@someone" not in md, "a failure message makes no tag or mention")
+    check("Clip:" in md and "Engine: FreqShow CLI 0.9.0." in md, "a failed library gate still links its clip and names the CLI")
+    md = S.comment_markdown(res, url, "issue-7.freq", dict(ok, clip=None, render_error="exit 1: boom"), "success")
+    check("Clip unavailable: the render failed (exit 1: boom)." in md and "`issue-7.mp3`" not in md, "no clip: why: %s" % md)
+    md = S.comment_markdown(res, url, "issue-7.freq", dict(ok, version=None, seconds="x"), "success")
+    check("Engine: FreqShow CLI of unknown version." in md and "(? s," in md, "no version, a bad length: %s" % md)
+    for job, want in (("skipped", "the render job was skipped,"), ("cancelled", "the render job was cancelled,"),
+                      ("failure", "the render job failed before writing its report (see [the run's log](%s))" % url),
+                      ("odd`x", "ended with 'odd'x' and wrote no report")):
+        md = S.comment_markdown(res, url, "issue-7.freq", None, job)
+        check(md.count("**Library gate: not run**") == 1 and want in md and "Download:" in md and "Clip:" not in md
+              and md.index("not run") < md.index("Download:"), "render job %s: the comment says so: %s" % (job, md))
+    check("Library gate" not in S.comment_markdown(res, url, "issue-7.freq"), "no render options: no engine lines")
+    # the verdict the labels follow
+    check(S.verdict(res) and S.verdict(res, ok) and not S.verdict(res, bad) and S.verdict(res, None)
+          and not S.verdict({"pass": False}, ok), "verdict: the submission gates and, given a report, the library gate")
+    check(S.read_optional(None) is None and S.read_optional(os.path.join(lib, "none.json")) is None
+          and S.read_optional(os.path.join(lib, "manifest.json")) is not None, "read_optional: None for no path or no file")
+    # through main, as the report job calls it (the report missing: the render job failed)
+    tmp = os.path.dirname(lib)
+    rp, rj = os.path.join(tmp, "result.json"), os.path.join(tmp, "render.json")
+    put(rp, json.dumps(res))
+    put(rj, json.dumps(bad))
+    for argv, want in ((["comment", "--result", rp, "--artifact-url", url, "--artifact-name", "issue-7.freq", "--render",
+                         os.path.join(tmp, "absent.json"), "--render-job", "failure"], "**Library gate: not run**"),
+                       (["comment", "--result", rp, "--artifact-url", url, "--artifact-name", "issue-7.freq", "--render", rj,
+                         "--render-job", "failure"], "**Library gate failed:**"),
+                       (["verdict", "--result", rp, "--render", rj], "no"),
+                       (["verdict", "--result", rp, "--render", os.path.join(tmp, "absent.json")], "yes")):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = S.main(argv)
+        check(rc == 0 and want in buf.getvalue(), "submission.py %s: %s" % (" ".join(argv[:1] + argv[-2:]), buf.getvalue()[:80]))
+
+
+FAKE_CLI = r'''import json, os, sys
+a = sys.argv[1:]
+with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
+    f.write(json.dumps(a) + "\n")
+mode = os.environ.get("FAKE_MODE", "")
+if a[0] == "format":
+    sys.exit(0)
+if a[0] == "library-gate":
+    if mode == "nojson":
+        print("crashed"); sys.exit(3)
+    fail = [{"rule": "F1", "message": "description is 642 characters (need 40 to 600)"}] if mode == "fail" else []
+    print(json.dumps({"sounds": [{"pass": not fail, "fail": fail, "facts": {}}], "summary": {}}))
+    sys.exit(1 if fail else 0)
+if a[0] == "info":
+    print(json.dumps({"ok": True, "role": os.environ.get("FAKE_ROLE", "plain")})); sys.exit(0)
+if a[0] == "render":
+    if mode == "norender":
+        print("freqshow render: the Sound has errors", file=sys.stderr); sys.exit(1)
+    out = a[a.index("-o") + 1]
+    open(out, "wb").write(b"ID3")
+    print(json.dumps({"ok": True, "renders": [{"file": out, "seconds": 2.5, "peak_dbfs": -3.25}]})); sys.exit(0)
+sys.exit(2)
+'''
+
+
+def test_render_job(tmp, good):
+    """ci.py render with a stand-in CLI (a Python script): staging, the commands, the report, the exit code."""
+    lib = os.path.join(tmp, "rlib")
+    make_library(lib)
+    res, sound, data = S.evaluate(body(sub_of(name="wind_calm"), good), lib)
+    out, work = os.path.join(tmp, "rout"), os.path.join(tmp, "rwork")
+    os.makedirs(out, exist_ok=True)
+    put(os.path.join(out, "result.json"), json.dumps(res))
+    freq = os.path.join(tmp, "issue-7.freq")
+    with open(freq, "wb") as f:
+        f.write(data)
+    # staging: the Sound at its target in a copy of the library, with its library keys, and the carrier
+    proj = os.path.join(tmp, "rproj")
+    placed = ci.stage(lib, out, freq, proj)
+    plib = os.path.join(proj, "addons", "freqshow", "library")
+    check(placed == os.path.join(plib, "sounds", "wind", "general", "wind_calm.freq") and os.path.isfile(placed),
+          "stage places the Sound at its target: %s" % placed)
+    d = json.load(open(placed, encoding="utf-8"))
+    check(d["library_id"] == "wind/wind_calm" and d["library_version"] == 1 and d["name"] == sound["name"], "the staged Sound's keys")
+    check(os.path.isfile(os.path.join(plib, "manifest.json")) and not os.path.exists(os.path.join(lib, "sounds/wind/general/wind_calm.freq")),
+          "the library is copied with its manifest; the checkout is untouched")
+    check(json.load(open(os.path.join(proj, *ci.CARRIER.split("/")), encoding="utf-8"))["name"] == "Wind",
+          "the library's Wind is the effect carrier")
+    for r in (dict(res, **{"pass": False}), dict(res, target=dict(res["target"], path="../x.freq"))):
+        put(os.path.join(out, "result.json"), json.dumps(r))
+        try:
+            ci.stage(lib, out, freq, proj)
+            check(False, "stage refuses %s" % r["target"]["path"])
+        except ValueError:
+            check(True, "stage refuses a failed result or a path outside the pattern")
+    put(os.path.join(out, "result.json"), json.dumps(res))
+
+    script = os.path.join(tmp, "fake_cli.py")
+    put(script, FAKE_CLI)
+    put(os.path.join(tmp, "VERSION.json"), json.dumps({"version": "9.8.7"}))
+    logp = os.path.join(tmp, "fake.log")
+    clip = os.path.join(work, "issue-7.mp3")
+    os.makedirs(work, exist_ok=True)
+
+    def run(mode="", role="plain"):
+        if os.path.exists(logp):
+            os.remove(logp)
+        os.environ.update(FAKE_LOG=logp, FAKE_MODE=mode, FAKE_ROLE=role)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = ci.render_job(lib, out, freq, [sys.executable, "-I", script], work, clip)
+        calls = [json.loads(x) for x in open(logp, encoding="utf-8").read().splitlines()] if os.path.exists(logp) else []
+        return rc, json.load(open(os.path.join(out, "render.json"), encoding="utf-8")), calls
+
+    rc, rep, calls = run()
+    check(rc == 0 and rep["gate"] == {"pass": True, "fail": []} and rep["clip"] == "issue-7.mp3" and rep["seconds"] == 2.5
+          and rep["peak_dbfs"] == -3.25 and rep["role"] == "plain" and rep["render_error"] is None, "a pass: %s" % rep)
+    check(rep["version"] == "9.8.7", "the version from the VERSION.json beside the CLI: %s" % rep["version"])
+    check([c[0] for c in calls] == ["format", "library-gate", "info", "render"], "format, gate, info, render: %s" % calls)
+    check(calls[0][1:] == [calls[0][1], "-o", calls[0][1]] and calls[1][2:] == ["--project", calls[1][3], "--json"]
+          and calls[1][3] == os.path.join(work, "proj"), "format in place, the gate on the staged project: %s" % calls[:2])
+    check("--note" not in calls[3] and "--input" not in calls[3] and calls[3][calls[3].index("-o") + 1] == os.path.abspath(clip),
+          "a plain Sound renders as it is, to the clip")
+    check(ci.cli_version([os.path.join(work, "x.exe")]) is None, "no VERSION.json beside the CLI: no version")
+    rc, rep, calls = run("fail")
+    check(rc == 1 and not rep["gate"]["pass"] and rep["gate"]["fail"][0]["rule"] == "F1" and rep["clip"] == "issue-7.mp3",
+          "a library gate failure: exit 1, the reason, the clip still made: %s" % rep)
+    rc, rep, calls = run("nojson")
+    check(rc == 1 and rep["gate"]["fail"][0]["message"] == "the library gate gave no report (exit 3: crashed)",
+          "a gate that writes no JSON is a failure with its exit code: %s" % rep)
+    rc, rep, calls = run(role="effect")
+    r = [c for c in calls if c[0] == "render"]
+    check(len(r) == 2 and r[0][1].endswith("torch.freq") and r[0][-4:] == ["--seconds", "4", "--seed", "1"]
+          and r[1][r[1].index("--input") + 1] == os.path.join(work, "carrier.wav"), "an effect processes 4 s of the carrier: %s" % r)
+    rc, rep, calls = run(role="instrument")
+    r = [c for c in calls if c[0] == "render"][0]
+    check([r[i + 1] for i, x in enumerate(r) if x == "--note"] == ci.NOTES, "an instrument plays the four notes: %s" % r)
+    rc, rep, calls = run("norender")
+    check(rc == 0 and rep["clip"] is None and rep["render_error"] == "exit 1: freqshow render: the Sound has errors"
+          and not os.path.exists(clip), "a failed render: no clip, the reason: %s" % rep)
+    rc, rep, calls = run()
+    check(rc == 0 and os.path.isfile(clip), "a clip again after a failed render")
+    put(os.path.join(out, "result.json"), json.dumps(dict(res, **{"pass": False})))
+    rc, rep, calls = run()
+    check(rc == 1 and rep["gate"]["fail"][0]["rule"] == "-" and "could not be staged" in rep["gate"]["fail"][0]["message"]
+          and calls == [], "a result that is not a pass is never given to the CLI: %s" % rep)
+    put(os.path.join(out, "result.json"), json.dumps(res))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = ci.render_job(lib, out, freq, [os.path.join(tmp, "no_such_cli.exe")], work, clip)
+    rep = json.load(open(os.path.join(out, "render.json"), encoding="utf-8"))
+    check(rc == 1 and "gave no report (exit -1" in rep["gate"]["fail"][0]["message"] and rep["clip"] is None,
+          "a CLI that does not start: a failure with the reason, no clip: %s" % rep)
+    for k in ("FAKE_LOG", "FAKE_MODE", "FAKE_ROLE"):
+        os.environ.pop(k, None)
+    for d in (lib, out, work, proj):
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def test_refile(tmp, lib, good):
@@ -814,6 +992,22 @@ def test_workflows():
           "the cancelled-run notice reads the issue from review.yml's run-name")
     check("submission.py event" in texts.get("submission.yml", "") and "submission.py event" in review,
           "the issue text comes from the event payload")
+    sub = texts.get("submission.yml", "")
+    rj = sub[sub.index("\n  render:"):sub.index("\n  report:")] if "\n  render:" in sub and "\n  report:" in sub else ""
+    check("runs-on: windows-latest" in rj and "needs: check" in rj and "needs.check.outputs.artifact != ''" in rj,
+          "the render job runs on Windows after check, only with a recipe")
+    check("gh release download --repo shawndeprey/freqshow-releases --pattern 'freqshow-cli-*-windows.zip'" in rj
+          and "ci.py render" in rj and "contents: read" in rj and "issues:" not in rj, "the render job: the release CLI, read-only")
+    check(rj.count("GH_TOKEN") == 1 and rj.index("GH_TOKEN") < rj.index("gh release download") < rj.index("ci.py render")
+          and "persist-credentials: false" in rj, "the token only on the download step, never beside the CLI's run")
+    check(rj.count("retention-days: 90") == 1 and "name: render" in rj and rj.count("always()") == 2,
+          "the clip kept 90 days; the clip and the report uploaded even when the gate fails")
+    rp = sub[sub.index("\n  report:"):] if "\n  report:" in sub else ""
+    check("needs: [check, render]" in rp and "!cancelled()" in rp and "needs.check.result == 'success'" in rp
+          and "RENDER_JOB: ${{ needs.render.result }}" in rp and "--render-job" in rp and "submission.py verdict" in rp
+          and "continue-on-error: true" in rp, "the report job comments whatever the render job did")
+    check(all(re.search(r"uses: actions/[a-z-]+@v\d+$", ln.strip()) for ln in sub.splitlines() if "uses:" in ln),
+          "every action pinned to a major version")
     man = texts.get("manifest.yml", "")
     check(man.index("selftest:") > man.index("Regenerate and commit"), "the self-test is its own job after the manifest's")
 

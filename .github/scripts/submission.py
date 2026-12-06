@@ -16,14 +16,20 @@
       parse a review comment: {"command": "approve"|"reject"|"unknown"|null, "path", "name", "reason"}; the command
       word in any case; "unknown" for a first word that starts like a command and is none (reason: the word).
   submission.py comment --result RESULT.json [--artifact-url URL] [--artifact-name NAME]
+                        [--render RENDER.json] [--render-job RESULT]
       the Markdown of the Action's comment on the issue; URL is the workflow run that holds the submitted recipe
-      as the artifact NAME (e.g. issue-12.freq: a zip holding that file).
+      as the artifact NAME (e.g. issue-12.freq: a zip holding that file). On a pass, RENDER is the render job's
+      report (ci.py render: the library gate's verdict, the clip, its length and peak, the CLI's version) and
+      RESULT that job's result (success, failure, cancelled, skipped): with RESULT and no readable RENDER the
+      comment says the engine did not run and why.
+  submission.py verdict --result RESULT.json [--render RENDER.json]
+      prints yes when the submission gates and (when RENDER is readable) the library gate passed, else no.
   submission.py reply   --command COMMAND.json      the comment for a /reject or an unknown command.
   submission.py approved --result RESULT.json --url URL   the comment on an approved issue.
   submission.py event   --event $GITHUB_EVENT_PATH [--body BODY.md] [--comment COMMENT.md]
       write the issue body and the comment body from the event payload to files (never through the environment).
 
-No engine runs here: the reviewer downloads the recipe and listens in the FreqShow app.
+No engine runs here: ci.py render runs the FreqShow CLI in the render job; the reviewer listens in the FreqShow app.
 
 The tree is the registry (2026-12-05): the kinds are fixed (KINDS); a category exists when <kind>/<category>/ holds
 at least one family folder with a family.json; a family exists when <kind>/<category>/<family>/family.json exists.
@@ -704,20 +710,67 @@ def md_text(s):
     return escape_hidden(s).replace("<", "&lt;").replace("@", "&#64;")
 
 
-def comment_markdown(res, artifact_url=None, artifact_name=None):
-    """artifact_url: the workflow run holding the submitted recipe as the artifact artifact_name."""
+JOB_SAYS = {"skipped": "was skipped", "cancelled": "was cancelled", "failure": "failed before writing its report"}
+
+
+def number(v, fmt):
+    try:
+        return fmt % float(v)
+    except (TypeError, ValueError):
+        return "?"
+
+
+def engine_lines(render, render_job, artifact_url=None):
+    """(verdict, after) from the render job's report: the library gate's verdict, then the clip's download line and
+    the CLI's version. Both [] when neither a report nor the job's result was given."""
+    if not isinstance(render, dict):
+        if not render_job:
+            return [], []
+        why = JOB_SAYS.get(render_job, "ended with '%s' and wrote no report" % md_text(str(render_job)).replace("`", "'")[:40])
+        log = " (see [the run's log](%s))" % artifact_url if artifact_url and render_job == "failure" else ""
+        return ["**Library gate: not run**: the render job %s%s, so there is no engine verdict and no clip." % (why, log)], []
+    gate = render.get("gate") if isinstance(render.get("gate"), dict) else {}
+    if gate.get("pass"):
+        verdict = ["**Library gate: PASS** (the FreqShow CLI's full rule set)."]
+    else:
+        verdict = ["**Library gate failed:**", ""]
+        for f in gate.get("fail") or [{"rule": "-", "message": "no verdict"}]:
+            f = f if isinstance(f, dict) else {}
+            verdict.append("- `%s` %s" % (md_text(str(f.get("rule"))).replace("`", "'"), md_text(str(f.get("message")))))
+    clip = render.get("clip")
+    if clip and artifact_url:
+        clip = md_text(str(clip)).replace("`", "'")
+        after = ["Clip: a render of the Sound (%s s, peak %s dBFS) is under **Artifacts** on [this check's run](%s), "
+                 "as `%s` (a zip holding `%s`; sign in to GitHub to download; kept 90 days)."
+                 % (number(render.get("seconds"), "%.2f"), number(render.get("peak_dbfs"), "%.2f"), artifact_url,
+                    clip, clip)]
+    else:
+        after = ["Clip unavailable: the render failed (%s)." % md_text(str(render.get("render_error") or "no clip"))]
+    v = render.get("version")
+    after += ["", "Engine: FreqShow CLI %s." % (md_text(str(v)).replace("`", "'") if v else "of unknown version")]
+    return verdict, after
+
+
+def comment_markdown(res, artifact_url=None, artifact_name=None, render=None, render_job=None):
+    """artifact_url: the workflow run holding the submitted recipe as the artifact artifact_name (and the clip).
+    render: the render job's report (ci.py render), render_job: that job's result; see engine_lines."""
     t = res.get("target") or {}
     lines = []
     if res.get("pass"):
         lines.append("**PASS**: `%s` (id `%s`, %s bytes). The submission gates passed." % (t.get("path"), t.get("id"),
                                                                                          res.get("bytes")))
         lines.append("")
+        verdict, after = engine_lines(render, render_job, artifact_url)
+        if verdict:
+            lines += verdict + [""]
         if artifact_url:
             name = artifact_name or "the .freq file"
             lines.append("Download: the `.freq` file is under **Artifacts** on [this check's run](%s), as `%s` "
                          "(a zip holding `%s`; sign in to GitHub to download; kept 90 days)." % (artifact_url, name, name))
         else:
             lines.append("Download unavailable: the recipe is in the issue body above.")
+        if after:
+            lines += [""] + after
     else:
         lines.append("**Gate failed:**")
         lines.append("")
@@ -726,6 +779,23 @@ def comment_markdown(res, artifact_url=None, artifact_name=None):
     lines.append("")
     lines += reviewer_lines(res, (artifact_name or "issue.freq") if artifact_url else None)
     return "\n".join(lines) + "\n"
+
+
+def verdict(res, render=None):
+    """True when the submission gates passed and, given the render job's report, the library gate too."""
+    if not res.get("pass"):
+        return False
+    gate = render.get("gate") if isinstance(render, dict) else None
+    return not isinstance(gate, dict) or bool(gate.get("pass"))
+
+
+def read_optional(path):
+    """The JSON at path, or None when there is no path, no file or no JSON object in it."""
+    try:
+        d = read_json(path) if path else None
+    except (OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) else None
 
 
 def reply_markdown(cmd):
@@ -863,9 +933,14 @@ def main(argv):
         write_out(parse_command(open(o["--comment"], encoding="utf-8").read()), None)
         return 0
     if cmd == "comment":
-        o = opts(rest, ("--result", "--artifact-url", "--artifact-name"))
+        o = opts(rest, ("--result", "--artifact-url", "--artifact-name", "--render", "--render-job"))
         res = read_json(o["--result"])
-        sys.stdout.write(comment_markdown(res, o.get("--artifact-url") or None, o.get("--artifact-name") or None))
+        sys.stdout.write(comment_markdown(res, o.get("--artifact-url") or None, o.get("--artifact-name") or None,
+                                          read_optional(o.get("--render")), o.get("--render-job") or None))
+        return 0
+    if cmd == "verdict":
+        o = opts(rest, ("--result", "--render"))
+        print("yes" if verdict(read_json(o["--result"]), read_optional(o.get("--render"))) else "no")
         return 0
     if cmd == "reply":
         o = opts(rest, ("--command",))
