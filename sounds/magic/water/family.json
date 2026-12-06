@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "magic",
+ "family": "water",
+ "ucs": "MAGIC / ELEMENT",
+ "title": "Water",
+ "pattern": "",
+ "description": "Water magic: spell casts and splashes that sound conjured, not recorded from a river or rain."
+}

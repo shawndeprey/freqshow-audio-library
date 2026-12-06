@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "5aa899622eb83067fed1ce8b1116e8467cb4b64e8e5da70b8ef3caad8b2234ed",
- "generated": "2026-12-06T01:04:49Z",
- "count": 54,
+ "version": "6de08f4c997b121ed1140d39de4afdbd1f846f8b5d131972f367016481af7352",
+ "generated": "2026-12-06T02:13:44Z",
+ "count": 56,
  "files": [
   {
    "path": "README.md",
@@ -223,6 +223,16 @@
    "path": "sounds/fire/general/fire_01.freq",
    "bytes": 21714,
    "sha256": "7c94b35ee1328561efd76817ae59e8d15806963dfd041a5148a1319df2df7fbd"
+  },
+  {
+   "path": "sounds/magic/water/family.json",
+   "bytes": 239,
+   "sha256": "16ee8907c36b4aae723d0f6e8961ef086835089f67f17a615961c86a92170381"
+  },
+  {
+   "path": "sounds/magic/water/magic_water_01.freq",
+   "bytes": 45079,
+   "sha256": "b90329e9719443b3d47d76160df2908e7b170f01eb04c67eb3c97ab0741f8bfd"
   },
   {
    "path": "sounds/metal/impact/anvil_hit.freq",
