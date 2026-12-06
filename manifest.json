@@ -1,13 +1,13 @@
 {
  "format": 1,
- "version": "afed8a2902578681a230269ea7c4c79e1820a63df8ec99eda264a36507eca10f",
- "generated": "2026-12-06T03:49:38Z",
+ "version": "167de95eecfa8c7cf01b6608c2b7abe1332c7f62285cc1b12eade6d616f343c9",
+ "generated": "2026-12-06T04:04:46Z",
  "count": 65,
  "files": [
   {
    "path": "README.md",
-   "bytes": 2361,
-   "sha256": "486ba994942bed5b0d4ed823f1f9522619c07cd4da21b3e2491474a82c8d4c6d"
+   "bytes": 2512,
+   "sha256": "51e2cc3e657ebe50dfa85ac409cd038bb38b1fd61fbf2b0edf3cfdbaae62fd17"
   },
   {
    "path": "effects/distortion/digital/crunch.freq",
