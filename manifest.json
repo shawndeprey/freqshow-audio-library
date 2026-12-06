@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "8ac723c08aab2a6b66fd735a765624e5d42efa5ab0fa32fbff33fcabbc82a720",
- "generated": "2026-12-06T03:45:59Z",
- "count": 61,
+ "version": "6330bfa12ddbb58d2cc371ce39a8d64a62ee123d10d7e5e9c26a86012f96f2f0",
+ "generated": "2026-12-06T03:47:56Z",
+ "count": 63,
  "files": [
   {
    "path": "README.md",
@@ -273,6 +273,16 @@
    "path": "sounds/metal/impact/family.json",
    "bytes": 275,
    "sha256": "cf89777fe14f49c6be630566dd06ab942e2bfd2130de5e487dca5b7c8d4ca48a"
+  },
+  {
+   "path": "sounds/metal/whoosh/family.json",
+   "bytes": 243,
+   "sha256": "7b37cc795cd60aba46706adb41a6390f7d7a49e1a94499f36ebcbf4021e3e315"
+  },
+  {
+   "path": "sounds/metal/whoosh/metal_whoosh_01.freq",
+   "bytes": 3948,
+   "sha256": "356aa8fc982c4a50ee149312ef106c43ab187989ab0dd1802ae7deb48213c749"
   },
   {
    "path": "sounds/wind/general/family.json",
