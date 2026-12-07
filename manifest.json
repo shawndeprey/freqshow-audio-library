@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "9466ac360e4706acdeac4791fbdda8d122654eb4f6cab30e8a9aeea15f49f79e",
- "generated": "2026-12-07T05:39:58Z",
- "count": 73,
+ "version": "a1126c577f68cd623805da3d4aa66506178443feba615a656acc779af68a8370",
+ "generated": "2026-12-07T05:43:58Z",
+ "count": 74,
  "files": [
   {
    "path": "README.md",
@@ -283,6 +283,11 @@
    "path": "sounds/magic/explosion/magic_explosion_01.freq",
    "bytes": 28369,
    "sha256": "2d95edecac78199753cbb301745a1ff97b47857e2256c04106705df9dfa78f5e"
+  },
+  {
+   "path": "sounds/magic/explosion/magic_explosion_02.freq",
+   "bytes": 20147,
+   "sha256": "d292225372fd472da0b0ee1a13bf5af7bf887a41521fca5e8c407b54d8552f14"
   },
   {
    "path": "sounds/magic/teleport/family.json",
