@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "magic",
+ "family": "explosion",
+ "ucs": "MAGIC / ELEMENT",
+ "title": "Explosion",
+ "pattern": "",
+ "description": "Explosion magic, a family of its own beside charm, electricity, teleport, water."
+}
