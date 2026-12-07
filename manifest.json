@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "a1126c577f68cd623805da3d4aa66506178443feba615a656acc779af68a8370",
- "generated": "2026-12-07T05:43:58Z",
- "count": 74,
+ "version": "dcb8d3295f6f9b35aa925ddce2be7825d54ebdbd7fb8929b084e26f503c602aa",
+ "generated": "2026-12-07T05:45:35Z",
+ "count": 76,
  "files": [
   {
    "path": "README.md",
@@ -288,6 +288,16 @@
    "path": "sounds/magic/explosion/magic_explosion_02.freq",
    "bytes": 20147,
    "sha256": "d292225372fd472da0b0ee1a13bf5af7bf887a41521fca5e8c407b54d8552f14"
+  },
+  {
+   "path": "sounds/magic/ice/family.json",
+   "bytes": 232,
+   "sha256": "9913bb438291bcdfb285a9a09d0d52875e710c642ae94362f47e327664c50708"
+  },
+  {
+   "path": "sounds/magic/ice/magic_frost_01.freq",
+   "bytes": 43511,
+   "sha256": "72b86fbacf46a342865438b93b8fec5da0e772b1f4c4cfcf2e5e903ccfcbaddc"
   },
   {
    "path": "sounds/magic/teleport/family.json",
