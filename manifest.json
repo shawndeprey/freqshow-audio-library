@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "6c973ad0c47b25e415dd41b76bfbafa53d7cbb204d40d5a609ee8aadc14fbf05",
- "generated": "2026-12-07T05:37:05Z",
- "count": 70,
+ "version": "4f164583bfc5503635e37a0f5236cae1d0682467f69bb715333cb08729c0b0c7",
+ "generated": "2026-12-07T05:38:44Z",
+ "count": 71,
  "files": [
   {
    "path": "README.md",
@@ -268,6 +268,11 @@
    "path": "sounds/magic/electricity/magic_dark_electricity_01.freq",
    "bytes": 42449,
    "sha256": "0f4b0a6864b5766ebf3037df0298b29a17948f1577603b3414b0cffd399a3296"
+  },
+  {
+   "path": "sounds/magic/electricity/magic_electricity_01.freq",
+   "bytes": 69828,
+   "sha256": "1aaabd4ddab82c052f3c71a5e9155b84dfb3d310ff80bd8065f49e08c8b767a3"
   },
   {
    "path": "sounds/magic/teleport/family.json",
