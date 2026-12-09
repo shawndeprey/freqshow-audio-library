@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Stereo width",
+  "description": "Narrows or widens a stereo sound by scaling the difference between its two channels. It needs a stereo sound: on a mono one (both ears the same) it does nothing, so use Mono to stereo first. What both ears share (the centre) never changes, so the mono fold-down stays the same. Width 0 % is mono, 100 % unchanged, 400 % four times as wide; a -1 dBTP limiter catches peaks that widening raises.",
+  "tags": ["effect", "stereo", "width", "widener", "narrow", "mid-side", "imager"],
+  "library_id": "stereo/stereo_width",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "width",
+      "label": "Width",
+      "max": 400,
+      "default": 100,
+      "unit": "%",
+      "description": "0 % = mono, 100 % = unchanged, 200 % = twice as wide, 400 % = four times. Needs a stereo sound: a mono one stays mono."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "wd", "type": "width@1", "set": {"width": {"param": "width", "to": [0, 2]}}},
+    {"id": "wd2", "type": "width@1", "set": {"width": 2}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "wd.left"],
+    ["in.right", "wd.right"],
+    ["wd.left", "wd2.left"],
+    ["wd.right", "wd2.right"],
+    ["wd2.left", "lim.left"],
+    ["wd2.right", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

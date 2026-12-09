@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "filter",
+ "family": "vowel",
+ "ucs": "",
+ "title": "Vowel",
+ "pattern": "effects",
+ "description": "Formant filters that make a sound say A, E, I, O or U."
+}

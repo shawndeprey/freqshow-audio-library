@@ -1,0 +1,274 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Distance",
+  "description": "Moves the sound away from the listener. It gets quieter by 6 dB each time the distance doubles, duller as the air swallows the highs, with faint ground echoes and more of the surroundings heard against it. Distance is how far away the sound is in metres (1 m is the sound as it is).",
+  "tags": ["effect", "distance", "far", "air", "attenuation", "game", "space", "outdoors"],
+  "library_id": "space/distance",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "distance",
+      "label": "Distance",
+      "min": 1,
+      "max": 100,
+      "default": 10,
+      "curve": "exp",
+      "unit": "m",
+      "description": "How far away the sound is: each doubling is 6 dB quieter and duller."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_l", "type": "mul@1"},
+    {"id": "fade_r", "type": "mul@1"},
+    {"id": "tap_l1", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.011, "feedback": 0, "damp": 6000}},
+    {"id": "tap_l2", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.037, "feedback": 0, "damp": 4000}},
+    {"id": "tap_r1", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.014, "feedback": 0, "damp": 6000}},
+    {"id": "tap_r2", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.046, "feedback": 0, "damp": 4000}},
+    {
+      "id": "taps_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [1, -26],
+            [10, -17],
+            [100, -11]
+          ]
+        }
+      }
+    },
+    {
+      "id": "taps_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [1, -26],
+            [10, -17],
+            [100, -11]
+          ]
+        }
+      }
+    },
+    {
+      "id": "verb",
+      "type": "reverb@1",
+      "set": {
+        "mix": 1,
+        "size": 0.6,
+        "decay": 1.6,
+        "damping": 0.6,
+        "predelay": 0.02,
+        "diffusion": 0.6,
+        "modulation": 0.25,
+        "low_cut": 150
+      }
+    },
+    {
+      "id": "verb_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [1, -36],
+            [10, -23],
+            [100, -13]
+          ]
+        }
+      }
+    },
+    {
+      "id": "verb_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [1, -36],
+            [10, -23],
+            [100, -13]
+          ]
+        }
+      }
+    },
+    {"id": "mix_l", "type": "add@1"},
+    {"id": "mix_r", "type": "add@1"},
+    {
+      "id": "air_l",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.707,
+        "cutoff": {
+          "param": "distance",
+          "points": [
+            [1, 20000],
+            [2.25, 20000],
+            [3.15, 16903],
+            [4, 15000],
+            [5, 13416],
+            [6.3, 11952],
+            [8, 10607],
+            [10, 9487],
+            [12.5, 8485],
+            [16, 7500],
+            [20, 6708],
+            [25, 6000],
+            [31.5, 5345],
+            [40, 4743],
+            [50, 4243],
+            [63, 3780],
+            [80, 3354],
+            [100, 3000]
+          ]
+        }
+      }
+    },
+    {
+      "id": "air_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.707,
+        "cutoff": {
+          "param": "distance",
+          "points": [
+            [1, 20000],
+            [2.25, 20000],
+            [3.15, 16903],
+            [4, 15000],
+            [5, 13416],
+            [6.3, 11952],
+            [8, 10607],
+            [10, 9487],
+            [12.5, 8485],
+            [16, 7500],
+            [20, 6708],
+            [25, 6000],
+            [31.5, 5345],
+            [40, 4743],
+            [50, 4243],
+            [63, 3780],
+            [80, 3354],
+            [100, 3000]
+          ]
+        }
+      }
+    },
+    {
+      "id": "level_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [1, 0],
+            [1.25, -1.94],
+            [1.6, -4.08],
+            [2, -6.02],
+            [2.5, -7.96],
+            [3.15, -9.97],
+            [4, -12.04],
+            [5, -13.98],
+            [6.3, -15.99],
+            [8, -18.06],
+            [10, -20],
+            [12.5, -21.94],
+            [16, -24.08],
+            [20, -26.02],
+            [25, -27.96],
+            [31.5, -29.97],
+            [40, -32.04],
+            [50, -33.98],
+            [63, -35.99],
+            [80, -38.06],
+            [100, -40]
+          ]
+        }
+      }
+    },
+    {
+      "id": "level_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [1, 0],
+            [1.25, -1.94],
+            [1.6, -4.08],
+            [2, -6.02],
+            [2.5, -7.96],
+            [3.15, -9.97],
+            [4, -12.04],
+            [5, -13.98],
+            [6.3, -15.99],
+            [8, -18.06],
+            [10, -20],
+            [12.5, -21.94],
+            [16, -24.08],
+            [20, -26.02],
+            [25, -27.96],
+            [31.5, -29.97],
+            [40, -32.04],
+            [50, -33.98],
+            [63, -35.99],
+            [80, -38.06],
+            [100, -40]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_l.a"],
+    ["fade_env.out", "fade_l.b"],
+    ["in.right", "fade_r.a"],
+    ["fade_env.out", "fade_r.b"],
+    ["fade_l.out", "tap_l1.in"],
+    ["fade_l.out", "tap_l2.in"],
+    ["fade_r.out", "tap_r1.in"],
+    ["fade_r.out", "tap_r2.in"],
+    ["tap_l1.out", "taps_l.in"],
+    ["tap_l2.out", "taps_l.in"],
+    ["tap_r1.out", "taps_r.in"],
+    ["tap_r2.out", "taps_r.in"],
+    ["fade_l.out", "verb.left"],
+    ["fade_r.out", "verb.right"],
+    ["verb.left", "verb_l.in"],
+    ["verb.right", "verb_r.in"],
+    ["in.left", "mix_l.a"],
+    ["taps_l.out", "mix_l.b"],
+    ["verb_l.out", "mix_l.b"],
+    ["in.right", "mix_r.a"],
+    ["taps_r.out", "mix_r.b"],
+    ["verb_r.out", "mix_r.b"],
+    ["mix_l.out", "air_l.in"],
+    ["mix_r.out", "air_r.in"],
+    ["air_l.out", "level_l.in"],
+    ["air_r.out", "level_r.in"],
+    ["level_l.out", "lim.left"],
+    ["level_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "repair",
+ "family": "dehum",
+ "ucs": "",
+ "title": "Hum removal",
+ "pattern": "effects",
+ "description": "Mains hum at 50 or 60 Hz and its harmonics notched out."
+}

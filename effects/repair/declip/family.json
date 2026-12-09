@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "repair",
+ "family": "declip",
+ "ucs": "",
+ "title": "Clip repair",
+ "pattern": "effects",
+ "description": "Flattened peaks of an overloaded recording redrawn."
+}

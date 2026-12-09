@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Tape saturation",
+  "description": "The soft squash and gentle top-end roll of an analogue tape machine, with a slow wobble as the tape ages. Drive is how hot the tape is hit, Age how worn the machine is (more wobble, duller highs).",
+  "tags": ["effect", "tape", "saturation", "analogue", "warm", "vintage", "wow", "lo-fi"],
+  "library_id": "distortion/tape",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "drive",
+      "label": "Drive",
+      "max": 24,
+      "default": 6,
+      "unit": "dB",
+      "description": "How hot the tape is hit: more squashes and thickens."
+    },
+    {
+      "id": "age",
+      "label": "Age",
+      "default": 0.3,
+      "description": "How worn the machine is: more slow pitch wobble and duller highs."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "sat",
+      "type": "saturate@1",
+      "set": {"type": "tanh", "oversample": "4x", "ceiling": "strict", "bias": 0, "drive": {"param": "drive"}}
+    },
+    {
+      "id": "wow",
+      "type": "chorus@1",
+      "set": {"voices": 1, "delay": 6, "feedback": 0, "mix": 1, "rate": 0.5, "depth": {"param": "age", "to": [0, 1.2]}}
+    },
+    {"id": "head", "type": "onepole@1", "set": {"mode": "lowpass", "cutoff": 14000}},
+    {
+      "id": "worn",
+      "type": "eq@1",
+      "set": {
+        "mode": "high_shelf",
+        "freq": 7000,
+        "q": 0.7,
+        "gain": {
+          "param": "age",
+          "points": [
+            [0, 0],
+            [0.3, -0.6],
+            [1, -6]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_drive",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "drive",
+          "points": [
+            [0, -1.9],
+            [6, -5.45],
+            [12, -9.95],
+            [24, -17.15]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "sat.in"],
+    ["sat.out", "wow.left"],
+    ["wow.left", "head.in"],
+    ["head.out", "worn.in"],
+    ["worn.out", "trim_drive.in"],
+    ["trim_drive.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

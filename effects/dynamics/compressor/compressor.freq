@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Compressor",
+  "description": "A studio compressor: anything louder than Threshold is turned down so the level evens out. Threshold is where it starts, Ratio how hard it turns down (4 = every 4 dB over becomes 1 dB over), Attack how fast it grabs a rise, Release how fast it lets go, Makeup the gain added afterwards. Both channels move together, so the stereo image holds.",
+  "tags": ["effect", "compressor", "dynamics", "compression", "level", "punch", "glue"],
+  "library_id": "dynamics/compressor",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "threshold",
+      "label": "Threshold",
+      "min": -60,
+      "max": 0,
+      "default": -18,
+      "unit": "dB",
+      "description": "Peak level above which the sound is turned down (dBFS)."
+    },
+    {
+      "id": "ratio",
+      "label": "Ratio",
+      "min": 1,
+      "max": 20,
+      "default": 4,
+      "curve": "exp",
+      "unit": ":1",
+      "description": "How hard levels over the threshold are turned down: 1 = off, 4 = 4 dB over becomes 1 dB over, 20 = close to a limiter."
+    },
+    {
+      "id": "attack",
+      "label": "Attack",
+      "min": 0.1,
+      "max": 100,
+      "default": 5,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How fast it reacts when the level rises: short catches hits, longer lets the first snap through."
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "min": 10,
+      "max": 2000,
+      "default": 150,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How fast it lets go when the level falls."
+    },
+    {
+      "id": "makeup",
+      "label": "Makeup",
+      "min": -12,
+      "max": 24,
+      "unit": "dB",
+      "description": "Gain added after compression; a -1 dBTP limiter catches any peak it pushes over."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "cp",
+      "type": "compressor@1",
+      "set": {
+        "knee": 6,
+        "lookahead": 1.5,
+        "threshold": {"param": "threshold"},
+        "ratio": {"param": "ratio"},
+        "attack": {"param": "attack", "to": [0.0001, 0.1]},
+        "release": {"param": "release", "to": [0.01, 2]},
+        "makeup": {"param": "makeup"}
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "cp.left"],
+    ["in.right", "cp.right"],
+    ["cp.left", "lim.left"],
+    ["cp.right", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

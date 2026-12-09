@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "space",
+ "family": "doppler",
+ "ucs": "",
+ "title": "Doppler",
+ "pattern": "effects",
+ "description": "A sound passing by: pitch up as it comes, down as it goes."
+}

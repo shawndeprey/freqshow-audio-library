@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "stereo",
+ "family": "widen",
+ "ucs": "",
+ "title": "Mono to stereo",
+ "pattern": "effects",
+ "description": "A mono sound given independent left and right ears."
+}

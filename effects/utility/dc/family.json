@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "utility",
+ "family": "dc",
+ "ucs": "",
+ "title": "DC removal",
+ "pattern": "effects",
+ "description": "A constant offset taken out of a recording."
+}

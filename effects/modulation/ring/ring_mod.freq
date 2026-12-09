@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Ring modulator",
+  "description": "Multiplies the sound by a steady tone, turning it metallic, robotic and bell-like (the classic Dalek voice). Frequency is the tone's pitch (low values wobble, high values clang), Amount blends from the dry sound to the full effect at an even loudness.",
+  "tags": ["effect", "modulation", "ring-mod", "ring-modulator", "metallic", "robotic", "sci-fi", "dalek"],
+  "library_id": "modulation/ring_mod",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "freq",
+      "label": "Frequency",
+      "min": 20,
+      "max": 2000,
+      "default": 440,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Pitch of the tone the sound is multiplied by: under about 40 Hz a fast wobble, higher a metallic, robotic clang."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 1,
+      "description": "0 %: the dry sound. 100 %: only the ring-modulated sound (the original pitch disappears)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "osc", "type": "sine@1", "set": {"freq": {"param": "freq"}}},
+    {
+      "id": "wet",
+      "type": "mul@1",
+      "set": {
+        "b": {
+          "param": "amount",
+          "points": [
+            [0, 0],
+            [0.2, 0.2462],
+            [0.4, 0.603],
+            [0.6, 1.029],
+            [0.8, 1.3333],
+            [1, 1.4142]
+          ]
+        }
+      }
+    },
+    {
+      "id": "carrier",
+      "type": "add@1",
+      "set": {
+        "b": {
+          "param": "amount",
+          "points": [
+            [0, 1],
+            [0.2, 0.9847],
+            [0.4, 0.9045],
+            [0.6, 0.686],
+            [0.8, 0.3333],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {"id": "ring", "type": "mul@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["osc.out", "wet.a"],
+    ["wet.out", "carrier.a"],
+    ["in.left", "ring.a"],
+    ["carrier.out", "ring.b"],
+    ["ring.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "filter",
+ "family": "resonator",
+ "ucs": "",
+ "title": "Resonant bodies",
+ "pattern": "effects",
+ "description": "A tuned body that rings along with the sound."
+}

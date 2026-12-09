@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Plate reverb",
+  "description": "The dense, bright shimmer of a studio plate: an even wash with no gap before it. Amount is how much plate you hear, Size how long it rings, Tone how bright the ring is.",
+  "tags": ["effect", "reverb", "plate", "studio", "bright", "space"],
+  "library_id": "space/plate",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 0.35,
+      "description": "How much of the plate you hear around the sound."
+    },
+    {
+      "id": "size",
+      "label": "Size",
+      "default": 0.5,
+      "description": "How long the plate rings: from a short sheen to a long wash."
+    },
+    {
+      "id": "tone",
+      "label": "Tone",
+      "default": 0.75,
+      "description": "How bright the ring is: up keeps the highs ringing, down darkens the tail."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_m0", "type": "mul@1"},
+    {"id": "fade_m1", "type": "mul@1"},
+    {
+      "id": "verb",
+      "type": "reverb@1",
+      "set": {
+        "mix": 1,
+        "predelay": 0,
+        "low_cut": 150,
+        "modulation": 0.35,
+        "diffusion": 1,
+        "size": {"param": "size", "to": [0.3, 0.55]},
+        "decay": {"param": "size", "to": [0.8, 5], "curve": "exp"},
+        "damping": {"param": "tone", "to": [0.75, 0.05]}
+      }
+    },
+    {
+      "id": "wet_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -60],
+            [0.25, -10],
+            [0.6, -3],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wet_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -60],
+            [0.25, -10],
+            [0.6, -3],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {"id": "mix_l", "type": "add@1"},
+    {"id": "mix_r", "type": "add@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_m0.a"],
+    ["fade_env.out", "fade_m0.b"],
+    ["in.right", "fade_m1.a"],
+    ["fade_env.out", "fade_m1.b"],
+    ["fade_m0.out", "verb.left"],
+    ["fade_m1.out", "verb.right"],
+    ["verb.left", "wet_l.in"],
+    ["verb.right", "wet_r.in"],
+    ["in.left", "mix_l.a"],
+    ["wet_l.out", "mix_l.b"],
+    ["in.right", "mix_r.a"],
+    ["wet_r.out", "mix_r.b"],
+    ["mix_l.out", "lim.left"],
+    ["mix_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Phase invert",
+  "description": "Flips the polarity of one or both channels (every sample turned upside down): fixes a microphone wired out of phase or a layer that cancels another. Channel picks which side is flipped.",
+  "tags": ["effect", "phase", "polarity", "invert", "flip", "utility", "repair"],
+  "library_id": "utility/phase_invert",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "channel",
+      "label": "Channel",
+      "kind": "choice",
+      "default": 2,
+      "options": ["left", "right", "both"],
+      "description": "Which channel's polarity is flipped."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "inv_l",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "channel",
+          "points": [
+            [0, -1, "hold"],
+            [1, 1, "hold"],
+            [2, -1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "inv_r",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "channel",
+          "points": [
+            [0, 1, "hold"],
+            [1, -1, "hold"],
+            [2, -1]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "inv_l.in"],
+    ["in.right", "inv_r.in"],
+    ["inv_l.out", "out.left"],
+    ["inv_r.out", "out.right"]
+  ]
+}

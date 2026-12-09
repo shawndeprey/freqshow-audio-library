@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Spring reverb",
+  "description": "The twangy, splashy ring of a spring tank in a guitar amp: hits come back as a chirp that boings away. Amount is how much spring you hear, Tension how tight the springs are (the pitch of the chirp), Decay how long the boing repeats.",
+  "tags": ["effect", "reverb", "spring", "amp", "twang", "vintage", "space"],
+  "library_id": "space/spring",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 0.35,
+      "description": "How much of the spring you hear around the sound."
+    },
+    {
+      "id": "tension",
+      "label": "Tension",
+      "default": 0.5,
+      "description": "How tight the springs are: tighter springs chirp higher and quicker."
+    },
+    {"id": "decay", "label": "Decay", "default": 0.5, "description": "How long the boing keeps coming back."}
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_m", "type": "mul@1"},
+    {"id": "hp", "type": "svf@1", "set": {"mode": "highpass", "q": 0.7, "cutoff": 120}},
+    {
+      "id": "disp1",
+      "type": "allpass@1",
+      "set": {"stages": 8, "q": 3, "freq": {"param": "tension", "to": [3000, 7000], "curve": "exp"}}
+    },
+    {
+      "id": "disp2",
+      "type": "allpass@1",
+      "set": {"stages": 8, "q": 3, "freq": {"param": "tension", "to": [2600, 6000], "curve": "exp"}}
+    },
+    {
+      "id": "disp3",
+      "type": "allpass@1",
+      "set": {"stages": 8, "q": 2, "freq": {"param": "tension", "to": [2200, 5000], "curve": "exp"}}
+    },
+    {
+      "id": "loop",
+      "type": "delay@1",
+      "set": {
+        "max_time": 0.08,
+        "mix": 1,
+        "time": {"param": "tension", "to": [0.055, 0.032], "curve": "exp"},
+        "feedback": {"param": "decay", "to": [0.35, 0.85]},
+        "damp": 5000
+      }
+    },
+    {
+      "id": "lp",
+      "type": "svf@1",
+      "set": {"mode": "lowpass", "q": 0.7, "cutoff": {"param": "tension", "to": [2600, 5000], "curve": "exp"}}
+    },
+    {
+      "id": "wet",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -60],
+            [0.25, -10],
+            [0.6, -3],
+            [1, 1]
+          ]
+        }
+      }
+    },
+    {"id": "mix", "type": "add@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_m.a"],
+    ["fade_env.out", "fade_m.b"],
+    ["fade_m.out", "hp.in"],
+    ["hp.out", "disp1.in"],
+    ["disp1.out", "disp2.in"],
+    ["disp2.out", "disp3.in"],
+    ["disp3.out", "loop.in"],
+    ["loop.out", "lp.in"],
+    ["lp.out", "wet.in"],
+    ["in.left", "mix.a"],
+    ["wet.out", "mix.b"],
+    ["mix.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Occlusion",
+  "description": "Puts the sound behind something: a closed door, a thin wall or a thick wall. The highs are swallowed, the level drops and a little of the room on your side comes through. Barrier is what is in the way, Amount how fully it blocks the sound (0 is no barrier).",
+  "tags": ["effect", "occlusion", "wall", "door", "behind", "muffle", "game", "indoors"],
+  "library_id": "filter/occlusion",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "barrier",
+      "label": "Barrier",
+      "kind": "choice",
+      "options": ["door", "thin wall", "thick wall"],
+      "description": "What is between the sound and the listener."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 1,
+      "description": "How fully the barrier blocks the sound: 0 is open, 1 fully behind it."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "amt", "type": "constant@1", "set": {"value": {"param": "amount"}}},
+    {
+      "id": "bar_fc",
+      "type": "constant@1",
+      "set": {
+        "value": {
+          "param": "barrier",
+          "points": [
+            [0, 1872, "hold"],
+            [1, 749, "hold"],
+            [2, 312]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bar_db",
+      "type": "constant@1",
+      "set": {
+        "value": {
+          "param": "barrier",
+          "points": [
+            [0, -6, "hold"],
+            [1, -12, "hold"],
+            [2, -20]
+          ]
+        }
+      }
+    },
+    {"id": "cut", "type": "map@1", "set": {"curve": "exp", "in_lo": 0, "in_hi": 1, "out_lo": 22000}},
+    {"id": "lvl", "type": "mul@1"},
+    {"id": "lp_l1", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707}},
+    {"id": "lp_l2", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707}},
+    {"id": "lp_r1", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707}},
+    {"id": "lp_r2", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707}},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_l", "type": "mul@1"},
+    {"id": "fade_r", "type": "mul@1"},
+    {
+      "id": "room",
+      "type": "reverb@1",
+      "set": {
+        "mix": 1,
+        "size": 0.22,
+        "decay": 0.5,
+        "damping": 0.8,
+        "predelay": 0.005,
+        "diffusion": 0.8,
+        "modulation": 0.2,
+        "low_cut": 120
+      }
+    },
+    {
+      "id": "room_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -80],
+            [0.3, -30],
+            [1, -18]
+          ]
+        }
+      }
+    },
+    {
+      "id": "room_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -80],
+            [0.3, -30],
+            [1, -18]
+          ]
+        }
+      }
+    },
+    {"id": "mix_l", "type": "add@1"},
+    {"id": "mix_r", "type": "add@1"},
+    {"id": "level_l", "type": "gain@1"},
+    {"id": "level_r", "type": "gain@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["amt.out", "cut.in"],
+    ["bar_fc.out", "cut.out_hi"],
+    ["amt.out", "lvl.a"],
+    ["bar_db.out", "lvl.b"],
+    ["cut.out", "lp_l1.cutoff"],
+    ["cut.out", "lp_l2.cutoff"],
+    ["cut.out", "lp_r1.cutoff"],
+    ["cut.out", "lp_r2.cutoff"],
+    ["in.left", "lp_l1.in"],
+    ["lp_l1.out", "lp_l2.in"],
+    ["in.right", "lp_r1.in"],
+    ["lp_r1.out", "lp_r2.in"],
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["lp_l2.out", "fade_l.a"],
+    ["fade_env.out", "fade_l.b"],
+    ["lp_r2.out", "fade_r.a"],
+    ["fade_env.out", "fade_r.b"],
+    ["fade_l.out", "room.left"],
+    ["fade_r.out", "room.right"],
+    ["room.left", "room_l.in"],
+    ["room.right", "room_r.in"],
+    ["lp_l2.out", "mix_l.a"],
+    ["room_l.out", "mix_l.b"],
+    ["lp_r2.out", "mix_r.a"],
+    ["room_r.out", "mix_r.b"],
+    ["mix_l.out", "level_l.in"],
+    ["mix_r.out", "level_r.in"],
+    ["lvl.out", "level_l.db"],
+    ["lvl.out", "level_r.db"],
+    ["level_l.out", "lim.left"],
+    ["level_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

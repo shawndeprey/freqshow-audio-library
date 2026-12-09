@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Channel swap",
+  "description": "Swaps the left and right channels: what was on the left is heard on the right and the reverse. No settings.",
+  "tags": ["effect", "channel-swap", "swap", "stereo", "left", "right", "utility", "mirror"],
+  "library_id": "utility/channel_swap",
+  "library_version": 1,
+  "units": [{"id": "in", "type": "input@1"}, {"id": "out", "type": "output@1"}],
+  "wires": [
+    ["in.left", "out.right"],
+    ["in.right", "out.left"]
+  ]
+}

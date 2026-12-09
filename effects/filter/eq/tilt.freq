@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Tilt EQ",
+  "description": "Tips the whole spectrum like a seesaw around one frequency: brighter and thinner one way, darker and heavier the other; at 0 dB the sound passes unchanged. Tilt is how far it tips (positive lifts the highs and lowers the lows by half each), Pivot is the frequency that stays put.",
+  "tags": ["effect", "eq", "tilt", "tone", "brightness", "mixing", "shelf"],
+  "library_id": "filter/tilt",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "tilt",
+      "label": "Tilt",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Positive: highs up and lows down by half this each (brighter). Negative: highs down and lows up (darker)."
+    },
+    {
+      "id": "pivot",
+      "label": "Pivot",
+      "min": 200,
+      "max": 5000,
+      "default": 1000,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "The frequency the seesaw turns around; it stays at its level."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "low",
+      "type": "eq@1",
+      "set": {"mode": "low_shelf", "q": 0.707, "freq": {"param": "pivot"}, "gain": {"param": "tilt", "to": [6, -6]}}
+    },
+    {
+      "id": "high",
+      "type": "eq@1",
+      "set": {"mode": "high_shelf", "q": 0.707, "freq": {"param": "pivot"}, "gain": {"param": "tilt", "to": [-6, 6]}}
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "low.in"],
+    ["low.out", "high.in"],
+    ["high.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Tube saturation",
+  "description": "The warm, round thickening of a valve amp: soft at first, fuller and furrier as it is pushed. Drive is how hard the tube is pushed, Warmth how lopsided and mellow the tube sounds.",
+  "tags": ["effect", "tube", "valve", "saturation", "warm", "distortion", "analogue"],
+  "library_id": "distortion/tube",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "drive",
+      "label": "Drive",
+      "max": 24,
+      "default": 8,
+      "unit": "dB",
+      "description": "How hard the sound is pushed into the tube."
+    },
+    {
+      "id": "warmth",
+      "label": "Warmth",
+      "default": 0.5,
+      "description": "How warm the tube is: up is rounder and mellower, down cleaner and brighter."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "sat",
+      "type": "saturate@1",
+      "set": {
+        "type": "soft",
+        "oversample": "4x",
+        "ceiling": "strict",
+        "drive": {"param": "drive"},
+        "bias": {"param": "warmth", "to": [0.2, 0.6]}
+      }
+    },
+    {
+      "id": "mellow",
+      "type": "onepole@1",
+      "set": {"mode": "lowpass", "cutoff": {"param": "warmth", "to": [20000, 7000], "curve": "exp"}}
+    },
+    {
+      "id": "trim_drive",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "drive",
+          "points": [
+            [0, 1.2],
+            [4, -1.3],
+            [8, -4.7],
+            [16, -10.9],
+            [24, -15.1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_warmth",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "warmth",
+          "points": [
+            [0, -2.75],
+            [0.5, 0],
+            [1, 3.5]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "sat.in"],
+    ["sat.out", "mellow.in"],
+    ["mellow.out", "trim_drive.in"],
+    ["trim_drive.out", "trim_warmth.in"],
+    ["trim_warmth.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

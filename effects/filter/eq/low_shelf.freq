@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Low shelf",
+  "description": "Raises or lowers everything below one frequency: more or less weight and body; at 0 dB the sound passes unchanged. Frequency is the corner of the shelf, Gain how much the lows go up or down.",
+  "tags": ["effect", "eq", "shelf", "low-shelf", "bass", "tone", "body"],
+  "library_id": "filter/low_shelf",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "freq",
+      "label": "Frequency",
+      "min": 30,
+      "max": 1000,
+      "default": 120,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Corner of the shelf (where it has half its gain): everything below it is raised or lowered."
+    },
+    {
+      "id": "gain",
+      "label": "Gain",
+      "min": -24,
+      "max": 24,
+      "unit": "dB",
+      "description": "Boost or cut below the corner. 0 = no change."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "shelf",
+      "type": "eq@1",
+      "set": {"mode": "low_shelf", "q": 0.707, "freq": {"param": "freq"}, "gain": {"param": "gain"}}
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "shelf.in"],
+    ["shelf.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

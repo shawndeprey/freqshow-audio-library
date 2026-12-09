@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Auto-pan",
+  "description": "Moves the sound from side to side and back, again and again: one side fades as the other rises, on an equal-power law so the loudness holds. Rate is how many trips per second, Depth how far towards each side it swings (0 = unchanged), Shape how it moves: smoothly (sine), at an even speed (triangle) or jumping between the sides (square). A -1 dBTP limiter catches the +3 dB a full side gets.",
+  "tags": ["effect", "auto-pan", "autopan", "pan", "stereo", "movement", "modulation", "lfo"],
+  "library_id": "stereo/auto_pan",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "rate",
+      "label": "Rate",
+      "min": 0.05,
+      "max": 20,
+      "default": 1,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "How many left-right trips per second."
+    },
+    {
+      "id": "depth",
+      "label": "Depth",
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "description": "How far it swings towards each side: 100 % reaches fully left and fully right, 0 % leaves the sound where it is."
+    },
+    {
+      "id": "shape",
+      "label": "Shape",
+      "kind": "choice",
+      "options": ["sine", "triangle", "square"],
+      "description": "Sine moves smoothly, triangle at an even speed, square jumps from side to side."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "lfo_sine", "type": "lfo@1", "set": {"shape": "sine", "freq": {"param": "rate"}}},
+    {"id": "lfo_tri", "type": "lfo@1", "set": {"shape": "triangle", "freq": {"param": "rate"}}},
+    {"id": "lfo_sq", "type": "lfo@1", "set": {"shape": "square", "freq": {"param": "rate"}}},
+    {"id": "sq_soft", "type": "onepole@1", "set": {"mode": "lowpass", "cutoff": 60}},
+    {
+      "id": "w_sine",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "shape",
+          "points": [
+            [0, 1, "hold"],
+            [1, 0, "hold"],
+            [2, 0]
+          ]
+        }
+      }
+    },
+    {
+      "id": "w_tri",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "shape",
+          "points": [
+            [0, 0, "hold"],
+            [1, 1, "hold"],
+            [2, 0]
+          ]
+        }
+      }
+    },
+    {
+      "id": "w_sq",
+      "type": "scale@1",
+      "set": {
+        "mul": {
+          "param": "shape",
+          "points": [
+            [0, 0, "hold"],
+            [1, 0, "hold"],
+            [2, 1]
+          ]
+        }
+      }
+    },
+    {"id": "pos", "type": "add@1"},
+    {"id": "mix", "type": "scale@1", "set": {"add": 0.5, "mul": {"param": "depth", "to": [0, 0.5]}}},
+    {"id": "fade_l", "type": "xfade@1"},
+    {"id": "fade_r", "type": "xfade@1"},
+    {"id": "comp_l", "type": "gain@1", "set": {"db": 3.0103}},
+    {"id": "comp_r", "type": "gain@1", "set": {"db": 3.0103}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["lfo_sine.out", "w_sine.in"],
+    ["lfo_tri.out", "w_tri.in"],
+    ["lfo_sq.out", "sq_soft.in"],
+    ["sq_soft.out", "w_sq.in"],
+    ["w_sine.out", "pos.a"],
+    ["w_tri.out", "pos.b"],
+    ["w_sq.out", "pos.b"],
+    ["pos.out", "mix.in"],
+    ["in.left", "fade_l.a"],
+    ["mix.out", "fade_l.mix"],
+    ["in.right", "fade_r.b"],
+    ["mix.out", "fade_r.mix"],
+    ["fade_l.out", "comp_l.in"],
+    ["fade_r.out", "comp_r.in"],
+    ["comp_l.out", "lim.left"],
+    ["comp_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

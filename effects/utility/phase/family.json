@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "utility",
+ "family": "phase",
+ "ucs": "",
+ "title": "Polarity and channels",
+ "pattern": "effects",
+ "description": "Polarity flipped or left and right swapped."
+}

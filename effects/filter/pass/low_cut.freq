@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Low cut",
+  "description": "Removes the lows below the cutoff: rumble, thumps, boom. (A high-pass filter.) Everything above the cutoff is kept. Cutoff is where the lows start to go (3 dB down there), Slope how steeply they go below it.",
+  "tags": ["effect", "filter", "low-cut", "high-pass", "hpf", "rumble", "cleanup"],
+  "library_id": "filter/low_cut",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "cutoff",
+      "label": "Cutoff",
+      "min": 20,
+      "max": 2000,
+      "default": 80,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Lows below this are removed (3 dB down at this frequency); raise it to remove more."
+    },
+    {
+      "id": "slope",
+      "label": "Slope",
+      "kind": "choice",
+      "options": ["12 dB", "24 dB"],
+      "description": "How steeply the lows below the cutoff are removed, in dB per octave (24 dB is steeper)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "hp1",
+      "type": "svf@1",
+      "set": {"mode": "highpass", "cutoff": {"param": "cutoff"}, "q": {"param": "slope", "to": [0.7071, 0.5412]}}
+    },
+    {"id": "hp2", "type": "svf@1", "set": {"mode": "highpass", "cutoff": {"param": "cutoff"}, "q": 1.3066}},
+    {"id": "pick", "type": "xfade@1", "set": {"mix": {"param": "slope", "to": [0, 1]}}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "hp1.in"],
+    ["hp1.out", "hp2.in"],
+    ["hp1.out", "pick.a"],
+    ["hp2.out", "pick.b"],
+    ["pick.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

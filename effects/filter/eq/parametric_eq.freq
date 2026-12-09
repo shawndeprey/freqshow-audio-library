@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Parametric EQ",
+  "description": "A four-band studio equaliser that boosts or cuts parts of the spectrum; at 0 dB on every band the sound passes unchanged. Low shelf raises or lowers everything below its frequency, the two mid bands lift or dip a bell around theirs (Q sets how narrow), high shelf raises or lowers everything above its frequency.",
+  "tags": ["effect", "eq", "equalizer", "parametric", "tone", "mixing", "shelf", "bell"],
+  "library_id": "filter/parametric_eq",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "low_freq",
+      "label": "Low shelf",
+      "min": 30,
+      "max": 500,
+      "default": 100,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Corner of the low shelf: everything below it is raised or lowered."
+    },
+    {
+      "id": "low_gain",
+      "label": "Low gain",
+      "min": -24,
+      "max": 24,
+      "unit": "dB",
+      "description": "Boost or cut below the low shelf's corner. 0 = no change."
+    },
+    {
+      "id": "lmid_freq",
+      "label": "Low mid",
+      "min": 100,
+      "max": 2000,
+      "default": 400,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Centre of the low-mid bell (body, boxiness, warmth)."
+    },
+    {
+      "id": "lmid_gain",
+      "label": "Low mid gain",
+      "min": -24,
+      "max": 24,
+      "unit": "dB",
+      "description": "Boost or cut at the low-mid centre. 0 = no change."
+    },
+    {
+      "id": "lmid_q",
+      "label": "Low mid Q",
+      "min": 0.3,
+      "max": 10,
+      "default": 1,
+      "curve": "exp",
+      "description": "How narrow the low-mid bell is: 0.7 broad and musical, 4 to 10 surgical.",
+      "advanced": true
+    },
+    {
+      "id": "hmid_freq",
+      "label": "High mid",
+      "min": 1000,
+      "max": 10000,
+      "default": 3000,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Centre of the high-mid bell (presence, harshness, bite)."
+    },
+    {
+      "id": "hmid_gain",
+      "label": "High mid gain",
+      "min": -24,
+      "max": 24,
+      "unit": "dB",
+      "description": "Boost or cut at the high-mid centre. 0 = no change."
+    },
+    {
+      "id": "hmid_q",
+      "label": "High mid Q",
+      "min": 0.3,
+      "max": 10,
+      "default": 1,
+      "curve": "exp",
+      "description": "How narrow the high-mid bell is: 0.7 broad and musical, 4 to 10 surgical.",
+      "advanced": true
+    },
+    {
+      "id": "high_freq",
+      "label": "High shelf",
+      "min": 2000,
+      "max": 16000,
+      "default": 8000,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Corner of the high shelf: everything above it is raised or lowered."
+    },
+    {
+      "id": "high_gain",
+      "label": "High gain",
+      "min": -24,
+      "max": 24,
+      "unit": "dB",
+      "description": "Boost or cut above the high shelf's corner. 0 = no change."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "low",
+      "type": "eq@1",
+      "set": {"mode": "low_shelf", "q": 0.707, "freq": {"param": "low_freq"}, "gain": {"param": "low_gain"}}
+    },
+    {
+      "id": "lmid",
+      "type": "eq@1",
+      "set": {"mode": "peak", "freq": {"param": "lmid_freq"}, "gain": {"param": "lmid_gain"}, "q": {"param": "lmid_q"}}
+    },
+    {
+      "id": "hmid",
+      "type": "eq@1",
+      "set": {"mode": "peak", "freq": {"param": "hmid_freq"}, "gain": {"param": "hmid_gain"}, "q": {"param": "hmid_q"}}
+    },
+    {
+      "id": "high",
+      "type": "eq@1",
+      "set": {"mode": "high_shelf", "q": 0.707, "freq": {"param": "high_freq"}, "gain": {"param": "high_gain"}}
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "low.in"],
+    ["low.out", "lmid.in"],
+    ["lmid.out", "hmid.in"],
+    ["hmid.out", "high.in"],
+    ["high.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

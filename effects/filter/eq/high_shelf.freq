@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "High shelf",
+  "description": "Raises or lowers everything above one frequency: more or less air and sparkle; at 0 dB the sound passes unchanged. Frequency is the corner of the shelf, Gain how much the highs go up or down.",
+  "tags": ["effect", "eq", "shelf", "high-shelf", "treble", "tone", "air"],
+  "library_id": "filter/high_shelf",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "freq",
+      "label": "Frequency",
+      "min": 1000,
+      "max": 16000,
+      "default": 6000,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Corner of the shelf (where it has half its gain): everything above it is raised or lowered."
+    },
+    {
+      "id": "gain",
+      "label": "Gain",
+      "min": -24,
+      "max": 24,
+      "unit": "dB",
+      "description": "Boost or cut above the corner. 0 = no change."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "shelf",
+      "type": "eq@1",
+      "set": {"mode": "high_shelf", "q": 0.707, "freq": {"param": "freq"}, "gain": {"param": "gain"}}
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "shelf.in"],
+    ["shelf.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

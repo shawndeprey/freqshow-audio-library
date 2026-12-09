@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Expander",
+  "description": "A downward expander: below Threshold, each dB the sound falls becomes Ratio dB, so gaps and room tone sink smoothly with no hard gate step. Above Threshold the sound passes untouched. Attack is how fast it opens when the sound rises, Release how gently it turns down when it falls.",
+  "tags": ["effect", "expander", "gate", "dynamics", "downward-expander", "clean", "repair"],
+  "library_id": "dynamics/expander",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "threshold",
+      "label": "Threshold",
+      "min": -60,
+      "max": 0,
+      "default": -40,
+      "unit": "dB",
+      "description": "Peak level (dBFS) above which the sound passes untouched; under it the level is pushed down."
+    },
+    {
+      "id": "ratio",
+      "label": "Ratio",
+      "min": 1.5,
+      "max": 4,
+      "default": 2,
+      "unit": ":1",
+      "description": "How hard levels under the threshold are pushed down: at 2 a sound 10 dB under the threshold comes out 20 dB under it, at 4 40 dB."
+    },
+    {
+      "id": "attack",
+      "label": "Attack",
+      "min": 0.1,
+      "max": 50,
+      "default": 1,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How fast it opens when the sound rises (time constant)."
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "min": 10,
+      "max": 1000,
+      "default": 120,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How gently it turns the level down once the sound falls (time constant)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "al", "type": "abs@1"},
+    {"id": "ar", "type": "abs@1"},
+    {"id": "neg", "type": "scale@1", "set": {"mul": -1}},
+    {"id": "dif", "type": "add@1"},
+    {"id": "pos", "type": "clip@1", "set": {"lo": 0, "hi": 1000000}},
+    {"id": "mx", "type": "add@1"},
+    {
+      "id": "env",
+      "type": "follower@1",
+      "set": {
+        "detector": "peak",
+        "attack": {"param": "attack", "to": [0.0001, 0.05]},
+        "release": {"param": "release", "to": [0.01, 1]}
+      }
+    },
+    {"id": "rel", "type": "gain@1", "set": {"db": {"param": "threshold", "to": [30, 0]}}},
+    {"id": "rel2", "type": "gain@1", "set": {"db": {"param": "threshold", "to": [30, 0]}}},
+    {"id": "under", "type": "clip@1", "set": {"lo": 0, "hi": 1}},
+    {"id": "curve", "type": "power@1", "set": {"exponent": {"param": "ratio", "to": [0.5, 3]}}},
+    {"id": "gl", "type": "mul@1"},
+    {"id": "gr", "type": "mul@1"},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "al.in"],
+    ["in.right", "ar.in"],
+    ["al.out", "neg.in"],
+    ["ar.out", "dif.a"],
+    ["neg.out", "dif.b"],
+    ["dif.out", "pos.in"],
+    ["al.out", "mx.a"],
+    ["pos.out", "mx.b"],
+    ["mx.out", "env.in"],
+    ["env.out", "rel.in"],
+    ["rel.out", "rel2.in"],
+    ["rel2.out", "under.in"],
+    ["under.out", "curve.in"],
+    ["in.left", "gl.a"],
+    ["curve.out", "gl.b"],
+    ["in.right", "gr.a"],
+    ["curve.out", "gr.b"],
+    ["gl.out", "out.left"],
+    ["gr.out", "out.right"]
+  ]
+}

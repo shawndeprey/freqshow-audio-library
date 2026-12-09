@@ -1,0 +1,152 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Flanger",
+  "description": "The sweeping jet-plane whoosh of a flanger: a comb of notches that glides up and down through the sound. Speed is how fast it sweeps, Depth how far, Resonance how sharp and metallic the sweep rings, Amount how strong the effect is.",
+  "tags": ["effect", "flanger", "jet", "sweep", "whoosh", "modulation", "sci-fi"],
+  "library_id": "modulation/flanger",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "speed",
+      "label": "Speed",
+      "min": 0.05,
+      "max": 5,
+      "default": 0.3,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "How many sweeps per second."
+    },
+    {"id": "depth", "label": "Depth", "default": 0.6, "description": "How far the sweep travels up and down."},
+    {"id": "resonance", "label": "Resonance", "default": 0.4, "description": "How sharp and metallic the sweep rings."},
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 0.8,
+      "description": "How strong the effect is against the untouched sound."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_m0", "type": "mul@1"},
+    {"id": "fade_m1", "type": "mul@1"},
+    {
+      "id": "fl",
+      "type": "chorus@1",
+      "set": {
+        "voices": 1,
+        "delay": 2.5,
+        "mix": 1,
+        "rate": {"param": "speed"},
+        "depth": {"param": "depth", "to": [0.2, 2.1]},
+        "feedback": {"param": "resonance", "to": [0, 0.85]}
+      }
+    },
+    {"id": "dry_l", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [1, 0.5]}}},
+    {"id": "dry_r", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [1, 0.5]}}},
+    {"id": "wet_l", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [0, 0.5]}}},
+    {"id": "wet_r", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [0, 0.5]}}},
+    {"id": "ml", "type": "add@1"},
+    {"id": "mr", "type": "add@1"},
+    {
+      "id": "trim_amount_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0],
+            [0.4, 1.55],
+            [0.6, 2.2],
+            [0.8, 2.6],
+            [1, 2.8]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_amount_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0],
+            [0.4, 1.55],
+            [0.6, 2.2],
+            [0.8, 2.6],
+            [1, 2.8]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_res_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "resonance",
+          "points": [
+            [0, 0.2],
+            [0.4, 0],
+            [0.7, -0.35],
+            [1, -1.85]
+          ]
+        }
+      }
+    },
+    {
+      "id": "trim_res_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "resonance",
+          "points": [
+            [0, 0.2],
+            [0.4, 0],
+            [0.7, -0.35],
+            [1, -1.85]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_m0.a"],
+    ["fade_env.out", "fade_m0.b"],
+    ["in.right", "fade_m1.a"],
+    ["fade_env.out", "fade_m1.b"],
+    ["fade_m0.out", "fl.left"],
+    ["fade_m1.out", "fl.right"],
+    ["in.left", "dry_l.in"],
+    ["in.right", "dry_r.in"],
+    ["fl.left", "wet_l.in"],
+    ["fl.right", "wet_r.in"],
+    ["dry_l.out", "ml.a"],
+    ["wet_l.out", "ml.b"],
+    ["dry_r.out", "mr.a"],
+    ["wet_r.out", "mr.b"],
+    ["ml.out", "trim_amount_l.in"],
+    ["trim_amount_l.out", "trim_res_l.in"],
+    ["trim_res_l.out", "lim.left"],
+    ["mr.out", "trim_amount_r.in"],
+    ["trim_amount_r.out", "trim_res_r.in"],
+    ["trim_res_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

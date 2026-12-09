@@ -1,0 +1,237 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Multiband compressor",
+  "description": "Three compressors, one each for the lows, the mids and the highs, split by two crossovers that add back flat. A boomy low end can be held down without ducking the rest. Low and High crossover set where the bands meet; each band's Threshold and Ratio set where and how hard it is turned down; Attack and Release are shared; each band has its own Makeup. A -1 dBTP limiter ends the chain.",
+  "tags": ["effect", "multiband-compressor", "multiband", "compressor", "dynamics", "mastering", "bass", "tame"],
+  "library_id": "dynamics/multiband_compressor",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "low_xover",
+      "label": "Low crossover",
+      "min": 60,
+      "max": 500,
+      "default": 200,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Where the low band ends and the mid band begins."
+    },
+    {
+      "id": "high_xover",
+      "label": "High crossover",
+      "min": 1000,
+      "max": 8000,
+      "default": 3000,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Where the mid band ends and the high band begins."
+    },
+    {
+      "id": "low_threshold",
+      "label": "Low threshold",
+      "min": -60,
+      "max": 0,
+      "default": -18,
+      "unit": "dB",
+      "description": "Peak level (dBFS) above which the low band is turned down."
+    },
+    {
+      "id": "low_ratio",
+      "label": "Low ratio",
+      "min": 1,
+      "max": 20,
+      "default": 2,
+      "curve": "exp",
+      "unit": ":1",
+      "description": "How hard the low band is turned down over its threshold (1 = off)."
+    },
+    {
+      "id": "mid_threshold",
+      "label": "Mid threshold",
+      "min": -60,
+      "max": 0,
+      "default": -18,
+      "unit": "dB",
+      "description": "Peak level (dBFS) above which the mid band is turned down."
+    },
+    {
+      "id": "mid_ratio",
+      "label": "Mid ratio",
+      "min": 1,
+      "max": 20,
+      "default": 2,
+      "curve": "exp",
+      "unit": ":1",
+      "description": "How hard the mid band is turned down over its threshold (1 = off)."
+    },
+    {
+      "id": "high_threshold",
+      "label": "High threshold",
+      "min": -60,
+      "max": 0,
+      "default": -18,
+      "unit": "dB",
+      "description": "Peak level (dBFS) above which the high band is turned down."
+    },
+    {
+      "id": "high_ratio",
+      "label": "High ratio",
+      "min": 1,
+      "max": 20,
+      "default": 2,
+      "curve": "exp",
+      "unit": ":1",
+      "description": "How hard the high band is turned down over its threshold (1 = off)."
+    },
+    {
+      "id": "attack",
+      "label": "Attack",
+      "min": 0.1,
+      "max": 100,
+      "default": 10,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How fast every band reacts when its level rises.",
+      "advanced": true
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "min": 10,
+      "max": 2000,
+      "default": 150,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How fast every band lets go when its level falls.",
+      "advanced": true
+    },
+    {
+      "id": "low_makeup",
+      "label": "Low makeup",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Gain added to the low band after compression.",
+      "advanced": true
+    },
+    {
+      "id": "mid_makeup",
+      "label": "Mid makeup",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Gain added to the mid band after compression.",
+      "advanced": true
+    },
+    {
+      "id": "high_makeup",
+      "label": "High makeup",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Gain added to the high band after compression.",
+      "advanced": true
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "lo1_l", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "lo2_l", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "rest1_l", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "rest2_l", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "mid1_l", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "mid2_l", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "hi1_l", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "hi2_l", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "ap_l", "type": "allpass@1", "set": {"q": 0.707, "stages": 1, "freq": {"param": "high_xover"}}},
+    {"id": "sum_l", "type": "add@1"},
+    {"id": "lo1_r", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "lo2_r", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "rest1_r", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "rest2_r", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "low_xover"}}},
+    {"id": "mid1_r", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "mid2_r", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "hi1_r", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "hi2_r", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "high_xover"}}},
+    {"id": "ap_r", "type": "allpass@1", "set": {"q": 0.707, "stages": 1, "freq": {"param": "high_xover"}}},
+    {"id": "sum_r", "type": "add@1"},
+    {
+      "id": "cp_low",
+      "type": "compressor@1",
+      "set": {
+        "knee": 6,
+        "lookahead": 1.5,
+        "threshold": {"param": "low_threshold"},
+        "ratio": {"param": "low_ratio"},
+        "attack": {"param": "attack", "to": [0.0001, 0.1]},
+        "release": {"param": "release", "to": [0.01, 2]},
+        "makeup": {"param": "low_makeup"}
+      }
+    },
+    {
+      "id": "cp_mid",
+      "type": "compressor@1",
+      "set": {
+        "knee": 6,
+        "lookahead": 1.5,
+        "threshold": {"param": "mid_threshold"},
+        "ratio": {"param": "mid_ratio"},
+        "attack": {"param": "attack", "to": [0.0001, 0.1]},
+        "release": {"param": "release", "to": [0.01, 2]},
+        "makeup": {"param": "mid_makeup"}
+      }
+    },
+    {
+      "id": "cp_high",
+      "type": "compressor@1",
+      "set": {
+        "knee": 6,
+        "lookahead": 1.5,
+        "threshold": {"param": "high_threshold"},
+        "ratio": {"param": "high_ratio"},
+        "attack": {"param": "attack", "to": [0.0001, 0.1]},
+        "release": {"param": "release", "to": [0.01, 2]},
+        "makeup": {"param": "high_makeup"}
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "lo1_l.in"],
+    ["lo1_l.out", "lo2_l.in"],
+    ["lo2_l.out", "ap_l.in"],
+    ["in.left", "rest1_l.in"],
+    ["rest1_l.out", "rest2_l.in"],
+    ["rest2_l.out", "mid1_l.in"],
+    ["mid1_l.out", "mid2_l.in"],
+    ["rest2_l.out", "hi1_l.in"],
+    ["hi1_l.out", "hi2_l.in"],
+    ["ap_l.out", "cp_low.left"],
+    ["mid2_l.out", "cp_mid.left"],
+    ["hi2_l.out", "cp_high.left"],
+    ["cp_low.left", "sum_l.a"],
+    ["cp_mid.left", "sum_l.b"],
+    ["cp_high.left", "sum_l.b"],
+    ["sum_l.out", "lim.left"],
+    ["lim.left", "out.left"],
+    ["in.right", "lo1_r.in"],
+    ["lo1_r.out", "lo2_r.in"],
+    ["lo2_r.out", "ap_r.in"],
+    ["in.right", "rest1_r.in"],
+    ["rest1_r.out", "rest2_r.in"],
+    ["rest2_r.out", "mid1_r.in"],
+    ["mid1_r.out", "mid2_r.in"],
+    ["rest2_r.out", "hi1_r.in"],
+    ["hi1_r.out", "hi2_r.in"],
+    ["ap_r.out", "cp_low.right"],
+    ["mid2_r.out", "cp_mid.right"],
+    ["hi2_r.out", "cp_high.right"],
+    ["cp_low.right", "sum_r.a"],
+    ["cp_mid.right", "sum_r.b"],
+    ["cp_high.right", "sum_r.b"],
+    ["sum_r.out", "lim.right"],
+    ["lim.right", "out.right"]
+  ]
+}

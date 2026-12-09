@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "filter",
+ "family": "pass",
+ "ucs": "",
+ "title": "Low and high cut",
+ "pattern": "effects",
+ "description": "Removes rumble below a cutoff or hiss above it, at 12 or 24 dB per octave."
+}

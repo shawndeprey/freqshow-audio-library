@@ -1,0 +1,121 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Graphic EQ",
+  "description": "A ten-band equaliser with one slider per octave from 31 Hz to 16 kHz; with every slider at 0 dB the sound passes unchanged. Each slider raises or lowers the octave around its frequency.",
+  "tags": ["effect", "eq", "equalizer", "graphic-eq", "tone", "mixing", "bands"],
+  "library_id": "filter/graphic_eq",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "g31",
+      "label": "31 Hz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 31 Hz. 0 = no change."
+    },
+    {
+      "id": "g63",
+      "label": "63 Hz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 63 Hz. 0 = no change."
+    },
+    {
+      "id": "g125",
+      "label": "125 Hz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 125 Hz. 0 = no change."
+    },
+    {
+      "id": "g250",
+      "label": "250 Hz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 250 Hz. 0 = no change."
+    },
+    {
+      "id": "g500",
+      "label": "500 Hz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 500 Hz. 0 = no change."
+    },
+    {
+      "id": "g1000",
+      "label": "1 kHz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 1 kHz. 0 = no change."
+    },
+    {
+      "id": "g2000",
+      "label": "2 kHz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 2 kHz. 0 = no change."
+    },
+    {
+      "id": "g4000",
+      "label": "4 kHz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 4 kHz. 0 = no change."
+    },
+    {
+      "id": "g8000",
+      "label": "8 kHz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 8 kHz. 0 = no change."
+    },
+    {
+      "id": "g16000",
+      "label": "16 kHz",
+      "min": -12,
+      "max": 12,
+      "unit": "dB",
+      "description": "Boost or cut in the octave around 16 kHz. 0 = no change."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "b31", "type": "eq@1", "set": {"mode": "peak", "freq": 31, "q": 1.4, "gain": {"param": "g31"}}},
+    {"id": "b63", "type": "eq@1", "set": {"mode": "peak", "freq": 63, "q": 1.4, "gain": {"param": "g63"}}},
+    {"id": "b125", "type": "eq@1", "set": {"mode": "peak", "freq": 125, "q": 1.4, "gain": {"param": "g125"}}},
+    {"id": "b250", "type": "eq@1", "set": {"mode": "peak", "freq": 250, "q": 1.4, "gain": {"param": "g250"}}},
+    {"id": "b500", "type": "eq@1", "set": {"mode": "peak", "freq": 500, "q": 1.4, "gain": {"param": "g500"}}},
+    {"id": "b1000", "type": "eq@1", "set": {"mode": "peak", "freq": 1000, "q": 1.4, "gain": {"param": "g1000"}}},
+    {"id": "b2000", "type": "eq@1", "set": {"mode": "peak", "freq": 2000, "q": 1.4, "gain": {"param": "g2000"}}},
+    {"id": "b4000", "type": "eq@1", "set": {"mode": "peak", "freq": 4000, "q": 1.4, "gain": {"param": "g4000"}}},
+    {"id": "b8000", "type": "eq@1", "set": {"mode": "peak", "freq": 8000, "q": 1.4, "gain": {"param": "g8000"}}},
+    {"id": "b16000", "type": "eq@1", "set": {"mode": "peak", "freq": 16000, "q": 1.4, "gain": {"param": "g16000"}}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "b31.in"],
+    ["b31.out", "b63.in"],
+    ["b63.out", "b125.in"],
+    ["b125.out", "b250.in"],
+    ["b250.out", "b500.in"],
+    ["b500.out", "b1000.in"],
+    ["b1000.out", "b2000.in"],
+    ["b2000.out", "b4000.in"],
+    ["b4000.out", "b8000.in"],
+    ["b8000.out", "b16000.in"],
+    ["b16000.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

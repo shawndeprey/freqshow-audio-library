@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Wavefolder",
+  "description": "Folds the wave back on itself: hollow and glassy at first, then metallic, ringing and synthetic. Drive is how many times the wave folds over, Amount how much folded sound replaces the original.",
+  "tags": ["effect", "wavefolder", "fold", "distortion", "synth", "metallic", "digital"],
+  "library_id": "distortion/wavefold",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "drive",
+      "label": "Drive",
+      "max": 36,
+      "default": 12,
+      "unit": "dB",
+      "description": "How hard the wave is folded: more folds give brighter, more metallic tones."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 1,
+      "description": "How much of the folded sound replaces the original."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "fold",
+      "type": "saturate@1",
+      "set": {"type": "fold", "oversample": "2x", "ceiling": "strict", "drive": {"param": "drive"}}
+    },
+    {"id": "dry", "type": "saturate@1", "set": {"type": "fold", "oversample": "2x", "ceiling": "strict", "drive": -24}},
+    {
+      "id": "trim_drive",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "drive",
+          "points": [
+            [0, -3.65],
+            [6, -8.6],
+            [12, -12.7],
+            [24, -18],
+            [36, -18.2]
+          ]
+        }
+      }
+    },
+    {"id": "blend", "type": "xfade@1", "set": {"mix": {"param": "amount"}}},
+    {
+      "id": "trim_amount",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, 0],
+            [0.25, -2.1],
+            [0.5, -3],
+            [0.75, -2.1],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "fold.in"],
+    ["in.left", "dry.in"],
+    ["dry.out", "blend.a"],
+    ["fold.out", "trim_drive.in"],
+    ["trim_drive.out", "blend.b"],
+    ["blend.out", "trim_amount.in"],
+    ["trim_amount.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

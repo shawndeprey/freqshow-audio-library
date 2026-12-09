@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Limiter",
+  "description": "A brick-wall limiter. Peaks are turned down just before they arrive so the sound never goes above Ceiling (true peak, between the samples too), and everything below passes untouched. Ceiling is the highest level allowed, Release how fast the level comes back after a loud passage.",
+  "tags": ["effect", "limiter", "dynamics", "brickwall", "true-peak", "ceiling", "loudness", "mastering"],
+  "library_id": "dynamics/limiter",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "ceiling",
+      "label": "Ceiling",
+      "min": -12,
+      "max": 0,
+      "default": -1,
+      "unit": "dBTP",
+      "description": "The highest level the output may reach (true peak)."
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "min": 10,
+      "max": 500,
+      "default": 80,
+      "curve": "exp",
+      "unit": "ms",
+      "description": "How fast the level comes back after limiting: short is louder, long is smoother."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "lim",
+      "type": "limiter@1",
+      "set": {"lookahead": 1.5, "ceiling": {"param": "ceiling"}, "release": {"param": "release", "to": [0.01, 0.5]}}
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "lim.left"],
+    ["in.right", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

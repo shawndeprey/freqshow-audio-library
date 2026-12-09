@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "DC remove",
+  "description": "Re-centres a sound that has drifted off zero (a constant offset or inaudible drift below about 4 Hz). Such an offset wastes headroom and thumps at starts and stops; everything audible passes unchanged. No sliders.",
+  "tags": ["effect", "utility", "dc-offset", "dc-remove", "cleanup", "repair", "headroom"],
+  "library_id": "utility/dc_remove",
+  "library_version": 1,
+  "dual_mono": true,
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "dc", "type": "onepole@1", "set": {"mode": "highpass", "cutoff": 4}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "dc.in"],
+    ["dc.out", "out.left"]
+  ]
+}

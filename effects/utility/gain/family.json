@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "utility",
+ "family": "gain",
+ "ucs": "",
+ "title": "Gain",
+ "pattern": "effects",
+ "description": "Level up or down by an exact number of decibels."
+}

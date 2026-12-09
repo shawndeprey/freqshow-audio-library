@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Balance",
+  "description": "Shifts a stereo sound towards one side the way a mixer's balance knob does. At 0 both channels are untouched; moving right fades the left channel out on an equal-power curve (-3 dB at 50 %, silent at 100 %) while the right stays at 0 dB, and the reverse to the left. Position is where the sound sits.",
+  "tags": ["effect", "balance", "pan", "stereo", "position", "left", "right", "utility"],
+  "library_id": "stereo/balance",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "position",
+      "label": "Position",
+      "min": -100,
+      "max": 100,
+      "unit": "%",
+      "description": "-100 % = only the left channel, 0 = unchanged, 100 % = only the right channel."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "fade_l",
+      "type": "xfade@1",
+      "set": {
+        "mix": {
+          "param": "position",
+          "points": [
+            [-100, 0],
+            [0, 0],
+            [100, 1]
+          ]
+        }
+      }
+    },
+    {
+      "id": "fade_r",
+      "type": "xfade@1",
+      "set": {
+        "mix": {
+          "param": "position",
+          "points": [
+            [-100, 1],
+            [0, 0],
+            [100, 0]
+          ]
+        }
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "fade_l.a"],
+    ["in.right", "fade_r.a"],
+    ["fade_l.out", "out.left"],
+    ["fade_r.out", "out.right"]
+  ]
+}

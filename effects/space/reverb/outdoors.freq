@@ -1,0 +1,232 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Outdoors",
+  "description": "Out in the open air: a few faint echoes off the ground and far walls and a thin, sparse wash, with the highs fading as the sound gets further away. Distance is how far away the sound is, Openness how empty the surroundings are (a bare field against a street between buildings).",
+  "tags": ["effect", "outdoors", "open-air", "field", "space", "distance", "exterior"],
+  "library_id": "space/outdoors",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "distance",
+      "label": "Distance",
+      "default": 0.3,
+      "description": "How far away the sound is: further is duller, with more echo against the direct sound."
+    },
+    {
+      "id": "openness",
+      "label": "Openness",
+      "default": 0.6,
+      "description": "How empty the surroundings are: up is a bare field, down a street between buildings with more echo."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "fade_go", "type": "start@1"},
+    {
+      "id": "fade_env",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.01, 0],
+          [0.008, 1, 1]
+        ]
+      }
+    },
+    {"id": "fade_l", "type": "mul@1"},
+    {"id": "fade_r", "type": "mul@1"},
+    {"id": "tap_l1", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.023, "feedback": 0, "damp": 7000}},
+    {"id": "tap_l2", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.061, "feedback": 0, "damp": 5000}},
+    {"id": "tap_r1", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.029, "feedback": 0, "damp": 7000}},
+    {"id": "tap_r2", "type": "delay@1", "set": {"max_time": 0.1, "mix": 1, "time": 0.074, "feedback": 0, "damp": 5000}},
+    {
+      "id": "taps_open_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "openness",
+          "points": [
+            [0, -9],
+            [1, -21]
+          ]
+        }
+      }
+    },
+    {
+      "id": "taps_open_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "openness",
+          "points": [
+            [0, -9],
+            [1, -21]
+          ]
+        }
+      }
+    },
+    {
+      "id": "taps_dist_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [0, -8],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {
+      "id": "taps_dist_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [0, -8],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {
+      "id": "verb",
+      "type": "reverb@1",
+      "set": {
+        "mix": 1,
+        "size": 0.9,
+        "decay": 1.1,
+        "damping": 0.7,
+        "predelay": 0.04,
+        "diffusion": 0.2,
+        "modulation": 0.2,
+        "low_cut": 200
+      }
+    },
+    {
+      "id": "verb_open_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "openness",
+          "points": [
+            [0, -14],
+            [1, -26]
+          ]
+        }
+      }
+    },
+    {
+      "id": "verb_open_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "openness",
+          "points": [
+            [0, -14],
+            [1, -26]
+          ]
+        }
+      }
+    },
+    {
+      "id": "verb_dist_l",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [0, -8],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {
+      "id": "verb_dist_r",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "distance",
+          "points": [
+            [0, -8],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {"id": "mix_l", "type": "add@1"},
+    {"id": "mix_r", "type": "add@1"},
+    {
+      "id": "air_l",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.6,
+        "cutoff": {
+          "param": "distance",
+          "points": [
+            [0, 20000],
+            [0.5, 9000, "smooth"],
+            [1, 3500]
+          ]
+        }
+      }
+    },
+    {
+      "id": "air_r",
+      "type": "svf@1",
+      "set": {
+        "mode": "lowpass",
+        "q": 0.6,
+        "cutoff": {
+          "param": "distance",
+          "points": [
+            [0, 20000],
+            [0.5, 9000, "smooth"],
+            [1, 3500]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["fade_go.trigger", "fade_env.trigger"],
+    ["in.left", "fade_l.a"],
+    ["fade_env.out", "fade_l.b"],
+    ["in.right", "fade_r.a"],
+    ["fade_env.out", "fade_r.b"],
+    ["fade_l.out", "tap_l1.in"],
+    ["fade_l.out", "tap_l2.in"],
+    ["fade_r.out", "tap_r1.in"],
+    ["fade_r.out", "tap_r2.in"],
+    ["tap_l1.out", "taps_open_l.in"],
+    ["tap_l2.out", "taps_open_l.in"],
+    ["tap_r1.out", "taps_open_r.in"],
+    ["tap_r2.out", "taps_open_r.in"],
+    ["taps_open_l.out", "taps_dist_l.in"],
+    ["taps_open_r.out", "taps_dist_r.in"],
+    ["fade_l.out", "verb.left"],
+    ["fade_r.out", "verb.right"],
+    ["verb.left", "verb_open_l.in"],
+    ["verb.right", "verb_open_r.in"],
+    ["verb_open_l.out", "verb_dist_l.in"],
+    ["verb_open_r.out", "verb_dist_r.in"],
+    ["in.left", "mix_l.a"],
+    ["taps_dist_l.out", "mix_l.b"],
+    ["verb_dist_l.out", "mix_l.b"],
+    ["in.right", "mix_r.a"],
+    ["taps_dist_r.out", "mix_r.b"],
+    ["verb_dist_r.out", "mix_r.b"],
+    ["mix_l.out", "air_l.in"],
+    ["mix_r.out", "air_r.in"],
+    ["air_l.out", "lim.left"],
+    ["air_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

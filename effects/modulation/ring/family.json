@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "modulation",
+ "family": "ring",
+ "ucs": "",
+ "title": "Ring modulation",
+ "pattern": "effects",
+ "description": "The sound multiplied by a tone: metallic, bell-like, robotic."
+}

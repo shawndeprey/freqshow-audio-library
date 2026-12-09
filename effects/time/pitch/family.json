@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "time",
+ "family": "pitch",
+ "ucs": "",
+ "title": "Pitch shift",
+ "pattern": "effects",
+ "description": "Pitch moved by semitones without changing length."
+}

@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "De-clip",
+  "description": "Repairs a recording that was clipped (recorded too loud, so its peaks were cut flat): each flat top is redrawn as the curve the wave was following, so the lost peaks come back and the harsh buzz of the clipping goes away. Clip level Auto finds the level itself; pick a level when the take was turned down after it clipped. Strength blends from clipped to restored. A limiter after it keeps the restored peaks under -1 dB. Delays the sound by about 11.6 ms.",
+  "tags": ["effect", "declip", "clipping", "distortion-removal", "clean", "repair", "recording"],
+  "library_id": "repair/declip",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "clip_level",
+      "label": "Clip level",
+      "kind": "choice",
+      "options": ["Auto", "-1 dB", "-3 dB", "-6 dB", "-12 dB"],
+      "description": "The level the flat tops sit at: Auto finds it (the loudest value in the take); a level treats flat tops at or above it as clipped."
+    },
+    {
+      "id": "strength",
+      "label": "Strength",
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "description": "How far the clipped peaks are restored (%): 0 leaves them, 100 redraws them fully."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "dc",
+      "type": "declip@1",
+      "set": {
+        "auto_level": {
+          "param": "clip_level",
+          "points": [
+            [0, 1],
+            [1, 0],
+            [4, 0]
+          ]
+        },
+        "clip_level": {
+          "param": "clip_level",
+          "points": [
+            [0, 0],
+            [1, -1],
+            [2, -3],
+            [3, -6],
+            [4, -12]
+          ]
+        },
+        "strength": {"param": "strength", "to": [0, 1]}
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "dc.left"],
+    ["in.right", "dc.right"],
+    ["dc.left", "lim.left"],
+    ["dc.right", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

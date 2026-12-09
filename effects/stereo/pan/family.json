@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "stereo",
+ "family": "pan",
+ "ucs": "",
+ "title": "Panning",
+ "pattern": "effects",
+ "description": "Left-right balance and automatic panning."
+}

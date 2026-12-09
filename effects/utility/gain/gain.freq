@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Gain",
+  "description": "Turns the whole sound up or down by an exact number of decibels. Gain is the change (+6 dB is about twice as loud on a meter); a -1 dBTP limiter stops a boost from clipping.",
+  "tags": ["effect", "gain", "volume", "level", "trim", "utility", "amplify"],
+  "library_id": "utility/gain",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "gain",
+      "label": "Gain",
+      "min": -48,
+      "max": 24,
+      "unit": "dB",
+      "description": "How much louder (+) or quieter (-) the sound becomes."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "g_l", "type": "gain@1", "set": {"db": {"param": "gain"}}},
+    {"id": "g_r", "type": "gain@1", "set": {"db": {"param": "gain"}}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "g_l.in"],
+    ["in.right", "g_r.in"],
+    ["g_l.out", "lim.left"],
+    ["g_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

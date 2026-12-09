@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Pitch shift",
+  "description": "Raises or lowers the pitch without changing the length: a deeper or higher voice, a bigger or smaller creature, a sound tuned to a key. Semitones and Cents set the shift; Amount below 100 % keeps the original under the shifted copy (a harmony). Delays the sound by up to 60 ms while shifting; at 0 it passes the sound through untouched.",
+  "tags": ["effect", "pitch", "pitch-shift", "transpose", "harmony", "deeper", "higher"],
+  "library_id": "time/pitch_shift",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "semitones",
+      "label": "Semitones",
+      "min": -24,
+      "max": 24,
+      "unit": "st",
+      "description": "Pitch change in semitones (12 = an octave up, -12 = an octave down)."
+    },
+    {
+      "id": "cents",
+      "label": "Cents",
+      "min": -100,
+      "max": 100,
+      "unit": "ct",
+      "description": "Fine pitch change in cents (hundredths of a semitone)."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "description": "How much of the shifted sound replaces the original (100 % = only the shifted sound)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "ps",
+      "type": "pitchshift@1",
+      "set": {
+        "semitones": {"param": "semitones"},
+        "cents": {"param": "cents"},
+        "mix": {"param": "amount", "to": [0, 1]}
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "ps.left"],
+    ["in.right", "ps.right"],
+    ["ps.left", "lim.left"],
+    ["ps.right", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

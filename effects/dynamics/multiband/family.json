@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "dynamics",
+ "family": "multiband",
+ "ucs": "",
+ "title": "Multiband compression",
+ "pattern": "effects",
+ "description": "Lows, mids and highs compressed on their own."
+}

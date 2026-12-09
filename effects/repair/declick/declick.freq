@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "De-click",
+  "description": "Finds and removes clicks, ticks and pops (a vinyl tick, a glitch at an edit, a mouth click, a cable crackle) and redraws each gap smoothly from the sound around it, in both channels at once. The start of a new sound is never taken for a click. Sensitivity is how readily a spike counts as a click; Max length is the longest disturbance treated as one. Delays the sound by 16.7 ms.",
+  "tags": ["effect", "declick", "click-removal", "pop", "crackle", "clean", "repair", "recording"],
+  "library_id": "repair/declick",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "sensitivity",
+      "label": "Sensitivity",
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "description": "How readily a spike counts as a click (%); higher finds fainter clicks, 0 is off."
+    },
+    {
+      "id": "max_length",
+      "label": "Max length",
+      "min": 0.2,
+      "max": 5,
+      "default": 2,
+      "unit": "ms",
+      "description": "The longest disturbance treated as a click (ms); anything longer is left alone."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "dc",
+      "type": "declick@1",
+      "set": {"sensitivity": {"param": "sensitivity", "to": [0, 1]}, "max_length": {"param": "max_length"}}
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "dc.left"],
+    ["in.right", "dc.right"],
+    ["dc.left", "out.left"],
+    ["dc.right", "out.right"]
+  ]
+}

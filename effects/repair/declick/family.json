@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "repair",
+ "family": "declick",
+ "ucs": "",
+ "title": "Click removal",
+ "pattern": "effects",
+ "description": "Clicks, ticks and pops cut out and the gap redrawn."
+}

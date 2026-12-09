@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "dynamics",
+ "family": "deesser",
+ "ucs": "",
+ "title": "De-essing",
+ "pattern": "effects",
+ "description": "Harsh high frequencies turned down only when they stick out."
+}

@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Small speaker",
+  "description": "Played back through a little speaker: a phone, a toy, a laptop or a pocket radio, with no bass and a boxy bump where the cone resonates. Size is how big the speaker is (tiny to a small radio), Amount how much of the speaker sound replaces the original.",
+  "tags": ["effect", "speaker", "phone", "laptop", "toy", "lo-fi", "filter", "device"],
+  "library_id": "filter/small_speaker",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "size",
+      "label": "Size",
+      "default": 0.4,
+      "description": "How big the speaker is: small is thin and boxy, bigger keeps more lows and highs."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 1,
+      "description": "How much of the speaker sound replaces the original."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "cone",
+      "type": "svf@1",
+      "set": {"mode": "highpass", "q": 1.4, "cutoff": {"param": "size", "to": [505, 196], "curve": "exp"}}
+    },
+    {
+      "id": "hp2",
+      "type": "onepole@1",
+      "set": {"mode": "highpass", "cutoff": {"param": "size", "to": [252, 98], "curve": "exp"}}
+    },
+    {
+      "id": "lp",
+      "type": "svf@1",
+      "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "size", "to": [4450, 8100], "curve": "exp"}}
+    },
+    {"id": "dry", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [1, 0]}}},
+    {"id": "wet", "type": "scale@1", "set": {"mul": {"param": "amount", "to": [0, 1]}}},
+    {"id": "mix", "type": "add@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "cone.in"],
+    ["cone.out", "hp2.in"],
+    ["hp2.out", "lp.in"],
+    ["lp.out", "wet.in"],
+    ["in.left", "dry.in"],
+    ["dry.out", "mix.a"],
+    ["wet.out", "mix.b"],
+    ["mix.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

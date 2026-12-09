@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "space",
+ "family": "distance",
+ "ucs": "",
+ "title": "Distance",
+ "pattern": "effects",
+ "description": "A sound placed near or far: quieter, duller and more roomy with distance."
+}

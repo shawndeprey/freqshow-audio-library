@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Radio",
+  "description": "Out of an AM radio or a dashboard speaker: a thin band with a bright, nasal edge and a little broadcast grit. Amount is how much the radio narrows and colours the sound.",
+  "tags": ["effect", "radio", "broadcast", "am", "lo-fi", "filter", "device", "vintage"],
+  "library_id": "filter/radio",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 0.8,
+      "description": "How much it sounds like a radio: more is narrower, brighter at the edge and grittier."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "hp",
+      "type": "svf@1",
+      "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "amount", "to": [30, 300], "curve": "exp"}}
+    },
+    {
+      "id": "lp",
+      "type": "svf@1",
+      "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "amount", "to": [18000, 3500], "curve": "exp"}}
+    },
+    {
+      "id": "edge",
+      "type": "eq@1",
+      "set": {"mode": "peak", "freq": 2000, "q": 2, "gain": {"param": "amount", "to": [0, 6]}}
+    },
+    {
+      "id": "grit",
+      "type": "saturate@1",
+      "set": {"type": "soft", "oversample": "2x", "ceiling": "strict", "drive": {"param": "amount", "to": [0, 6]}}
+    },
+    {
+      "id": "trim_amount",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -3.35],
+            [0.4, -5.55],
+            [0.8, -7.5],
+            [1, -8]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "hp.in"],
+    ["hp.out", "lp.in"],
+    ["lp.out", "edge.in"],
+    ["edge.out", "grit.in"],
+    ["grit.out", "trim_amount.in"],
+    ["trim_amount.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

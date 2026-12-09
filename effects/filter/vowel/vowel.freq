@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Vowel filter",
+  "description": "Makes the sound 'speak' a vowel, like a talk box or a wah held still: buzzy and noisy sounds take it best. Vowel picks A, E, I, O or U, Amount blends from the dry sound to the full vowel, Throat moves the vowel up (smaller, younger) or down (bigger, monstrous), Sharpness makes it softer and breathy or more ringing.",
+  "tags": ["effect", "filter", "vowel", "formant", "talk-box", "voice", "wah", "creature"],
+  "library_id": "filter/vowel",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "vowel",
+      "label": "Vowel",
+      "kind": "choice",
+      "options": ["A", "E", "I", "O", "U"],
+      "description": "Which vowel the sound speaks."
+    },
+    {"id": "amount", "label": "Amount", "default": 1, "description": "0 %: the dry sound. 100 %: only the vowel."},
+    {
+      "id": "throat",
+      "label": "Throat",
+      "min": -12,
+      "max": 12,
+      "unit": "st",
+      "description": "Moves every resonance up (a smaller throat: children, small creatures) or down (a bigger one: giants, monsters), in semitones."
+    },
+    {
+      "id": "sharpness",
+      "label": "Sharpness",
+      "default": 0.5,
+      "description": "Low: soft and breathy. 50 %: a natural voice. High: ringing and whistly."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "vow",
+      "type": "formant@1",
+      "set": {
+        "voice": "tenor",
+        "vowel": {"param": "vowel"},
+        "shift": {"param": "throat"},
+        "resonance": {"param": "sharpness"}
+      }
+    },
+    {
+      "id": "wet",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "vowel",
+          "points": [
+            [0, 10.3],
+            [1, 14.7],
+            [2, 16.2],
+            [3, 14.5],
+            [4, 14.2]
+          ]
+        }
+      }
+    },
+    {"id": "mix", "type": "xfade@1", "set": {"mix": {"param": "amount"}}},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "vow.in"],
+    ["vow.out", "wet.in"],
+    ["in.left", "mix.a"],
+    ["wet.out", "mix.b"],
+    ["mix.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

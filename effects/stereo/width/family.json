@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "stereo",
+ "family": "width",
+ "ucs": "",
+ "title": "Stereo width",
+ "pattern": "effects",
+ "description": "The spread between the ears narrowed or widened."
+}

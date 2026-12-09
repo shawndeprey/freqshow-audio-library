@@ -1,0 +1,9 @@
+{
+ "kind": "effects",
+ "category": "filter",
+ "family": "eq",
+ "ucs": "",
+ "title": "Equalisers",
+ "pattern": "effects",
+ "description": "Boosts and cuts by frequency: parametric and graphic EQ, tilt, low and high shelves."
+}

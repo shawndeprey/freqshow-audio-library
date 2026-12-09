@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "De-esser",
+  "description": "Tames harsh 's', 'sh' and 't' sounds and sharp hiss. Only the band above Frequency is turned down, and only while it is louder than Threshold; everything below passes untouched. Frequency is where the harsh band starts, Threshold how loud it must be before it is turned down, Range the most it is turned down.",
+  "tags": ["effect", "de-esser", "deesser", "sibilance", "dynamics", "voice", "dialogue", "harsh", "repair"],
+  "library_id": "dynamics/deesser",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "freq",
+      "label": "Frequency",
+      "min": 3000,
+      "max": 12000,
+      "default": 6500,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "Where the harsh band starts: everything above it is watched and turned down."
+    },
+    {
+      "id": "threshold",
+      "label": "Threshold",
+      "min": -60,
+      "max": 0,
+      "default": -30,
+      "unit": "dB",
+      "description": "Peak level (dBFS) of the harsh band above which it is turned down."
+    },
+    {
+      "id": "range",
+      "label": "Range",
+      "max": 24,
+      "default": 8,
+      "unit": "dB",
+      "description": "The most the harsh band is turned down (0 = off)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "lo_l_1", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "lo_l_2", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "lo_r_1", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "lo_r_2", "type": "svf@1", "set": {"mode": "lowpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "hi_l_1", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "hi_l_2", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "hi_r_1", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {"id": "hi_r_2", "type": "svf@1", "set": {"mode": "highpass", "q": 0.707, "cutoff": {"param": "freq"}}},
+    {
+      "id": "cp",
+      "type": "compressor@1",
+      "set": {
+        "threshold": {"param": "threshold"},
+        "ratio": 100,
+        "knee": 3,
+        "attack": 0.0005,
+        "release": 0.06,
+        "lookahead": 0
+      }
+    },
+    {"id": "neg_l", "type": "scale@1", "set": {"mul": -1}},
+    {"id": "neg_r", "type": "scale@1", "set": {"mul": -1}},
+    {"id": "dif_l", "type": "add@1"},
+    {"id": "dif_r", "type": "add@1"},
+    {"id": "floor_l", "type": "gain@1", "set": {"db": {"param": "range", "to": [0, -24]}}},
+    {"id": "floor_r", "type": "gain@1", "set": {"db": {"param": "range", "to": [0, -24]}}},
+    {"id": "sum_l", "type": "add@1"},
+    {"id": "sum_r", "type": "add@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "lo_l_1.in"],
+    ["lo_l_1.out", "lo_l_2.in"],
+    ["in.right", "lo_r_1.in"],
+    ["lo_r_1.out", "lo_r_2.in"],
+    ["in.left", "hi_l_1.in"],
+    ["hi_l_1.out", "hi_l_2.in"],
+    ["in.right", "hi_r_1.in"],
+    ["hi_r_1.out", "hi_r_2.in"],
+    ["hi_l_2.out", "cp.left"],
+    ["hi_r_2.out", "cp.right"],
+    ["cp.left", "neg_l.in"],
+    ["cp.right", "neg_r.in"],
+    ["hi_l_2.out", "dif_l.a"],
+    ["neg_l.out", "dif_l.b"],
+    ["hi_r_2.out", "dif_r.a"],
+    ["neg_r.out", "dif_r.b"],
+    ["dif_l.out", "floor_l.in"],
+    ["dif_r.out", "floor_r.in"],
+    ["lo_l_2.out", "sum_l.a"],
+    ["cp.left", "sum_l.b"],
+    ["floor_l.out", "sum_l.b"],
+    ["lo_r_2.out", "sum_r.a"],
+    ["cp.right", "sum_r.b"],
+    ["floor_r.out", "sum_r.b"],
+    ["sum_l.out", "lim.left"],
+    ["sum_r.out", "lim.right"],
+    ["lim.left", "out.left"],
+    ["lim.right", "out.right"]
+  ]
+}

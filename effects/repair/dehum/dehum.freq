@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "De-hum",
+  "description": "Removes electrical mains hum and its buzz with very narrow notches at the hum's frequency and its multiples, leaving the rest of the sound untouched. Mains picks 50 Hz (Europe, most of the world) or 60 Hz (the Americas), Harmonics how many multiples are removed (more for a buzz, fewer for a pure hum), Depth how deep the notches are.",
+  "tags": ["effect", "repair", "de-hum", "hum", "mains", "notch", "cleanup", "buzz"],
+  "library_id": "repair/dehum",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "mains",
+      "label": "Mains",
+      "kind": "choice",
+      "default": 1,
+      "options": ["50 Hz", "60 Hz"],
+      "description": "The frequency of the hum: 50 Hz in Europe and most of the world, 60 Hz in the Americas."
+    },
+    {
+      "id": "harmonics",
+      "label": "Harmonics",
+      "kind": "choice",
+      "default": 3,
+      "options": ["1", "2", "3", "4", "5", "6"],
+      "description": "How many multiples of the hum are notched out: 1 for a pure low hum, 4 to 6 for a buzz."
+    },
+    {
+      "id": "depth",
+      "label": "Depth",
+      "default": 1,
+      "description": "How deep the notches are: 100 % removes the hum completely, lower leaves some of it."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {"id": "bp1", "type": "svf@1", "set": {"mode": "bandpass", "q": 16, "cutoff": {"param": "mains", "to": [50, 60]}}},
+    {"id": "cut1", "type": "mul@1", "set": {"b": -1}},
+    {"id": "y1", "type": "add@1"},
+    {"id": "bp2", "type": "svf@1", "set": {"mode": "bandpass", "q": 16, "cutoff": {"param": "mains", "to": [100, 120]}}},
+    {
+      "id": "cut2",
+      "type": "mul@1",
+      "set": {
+        "b": {
+          "param": "harmonics",
+          "points": [
+            [0, 0],
+            [1, -1],
+            [5, -1]
+          ]
+        }
+      }
+    },
+    {"id": "y2", "type": "add@1"},
+    {"id": "bp3", "type": "svf@1", "set": {"mode": "bandpass", "q": 16, "cutoff": {"param": "mains", "to": [150, 180]}}},
+    {
+      "id": "cut3",
+      "type": "mul@1",
+      "set": {
+        "b": {
+          "param": "harmonics",
+          "points": [
+            [0, 0],
+            [1, 0],
+            [2, -1],
+            [5, -1]
+          ]
+        }
+      }
+    },
+    {"id": "y3", "type": "add@1"},
+    {"id": "bp4", "type": "svf@1", "set": {"mode": "bandpass", "q": 16, "cutoff": {"param": "mains", "to": [200, 240]}}},
+    {
+      "id": "cut4",
+      "type": "mul@1",
+      "set": {
+        "b": {
+          "param": "harmonics",
+          "points": [
+            [0, 0],
+            [2, 0],
+            [3, -1],
+            [5, -1]
+          ]
+        }
+      }
+    },
+    {"id": "y4", "type": "add@1"},
+    {"id": "bp5", "type": "svf@1", "set": {"mode": "bandpass", "q": 16, "cutoff": {"param": "mains", "to": [250, 300]}}},
+    {
+      "id": "cut5",
+      "type": "mul@1",
+      "set": {
+        "b": {
+          "param": "harmonics",
+          "points": [
+            [0, 0],
+            [3, 0],
+            [4, -1],
+            [5, -1]
+          ]
+        }
+      }
+    },
+    {"id": "y5", "type": "add@1"},
+    {"id": "bp6", "type": "svf@1", "set": {"mode": "bandpass", "q": 16, "cutoff": {"param": "mains", "to": [300, 360]}}},
+    {
+      "id": "cut6",
+      "type": "mul@1",
+      "set": {
+        "b": {
+          "param": "harmonics",
+          "points": [
+            [0, 0],
+            [4, 0],
+            [5, -1]
+          ]
+        }
+      }
+    },
+    {"id": "depth", "type": "mul@1", "set": {"b": {"param": "depth"}}},
+    {"id": "sum", "type": "add@1"},
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "bp1.in"],
+    ["bp1.out", "cut1.a"],
+    ["in.left", "y1.a"],
+    ["cut1.out", "y1.b"],
+    ["cut1.out", "depth.a"],
+    ["y1.out", "bp2.in"],
+    ["bp2.out", "cut2.a"],
+    ["y1.out", "y2.a"],
+    ["cut2.out", "y2.b"],
+    ["cut2.out", "depth.a"],
+    ["y2.out", "bp3.in"],
+    ["bp3.out", "cut3.a"],
+    ["y2.out", "y3.a"],
+    ["cut3.out", "y3.b"],
+    ["cut3.out", "depth.a"],
+    ["y3.out", "bp4.in"],
+    ["bp4.out", "cut4.a"],
+    ["y3.out", "y4.a"],
+    ["cut4.out", "y4.b"],
+    ["cut4.out", "depth.a"],
+    ["y4.out", "bp5.in"],
+    ["bp5.out", "cut5.a"],
+    ["y4.out", "y5.a"],
+    ["cut5.out", "y5.b"],
+    ["cut5.out", "depth.a"],
+    ["y5.out", "bp6.in"],
+    ["bp6.out", "cut6.a"],
+    ["cut6.out", "depth.a"],
+    ["in.left", "sum.a"],
+    ["depth.out", "sum.b"],
+    ["sum.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

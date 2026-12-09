@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Resonator body",
+  "description": "Adds a tuned, hollow ring under the sound, as if it were played inside a pipe, a tube or a metal body; the dry sound stays as it is. Pitch is the note the body rings at (with its harmonics), Ring how long it keeps ringing, Amount how loud the ring is under the dry sound.",
+  "tags": ["effect", "filter", "resonator", "comb", "pitched", "metallic", "tube", "body"],
+  "library_id": "filter/body",
+  "library_version": 1,
+  "dual_mono": true,
+  "params": [
+    {
+      "id": "pitch",
+      "label": "Pitch",
+      "min": 40,
+      "max": 2000,
+      "default": 220,
+      "curve": "exp",
+      "unit": "Hz",
+      "description": "The note the body rings at; its harmonics ring with it."
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "default": 0.5,
+      "description": "Low: a short, soft colouring. High: a long, singing ring (longest on low pitches)."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "default": 0.5,
+      "description": "How loud the ring is under the dry sound: 0 % is the dry sound alone."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "comb",
+      "type": "comb@1",
+      "set": {
+        "freq": {"param": "pitch"},
+        "damp": 10000,
+        "feedback": {
+          "param": "ring",
+          "points": [
+            [0, 0.3],
+            [0.25, 0.65],
+            [0.5, 0.85],
+            [0.75, 0.94],
+            [1, 0.98]
+          ]
+        }
+      }
+    },
+    {"id": "neg", "type": "mul@1", "set": {"b": -1}},
+    {
+      "id": "trim_ring",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "ring",
+          "points": [
+            [0, 10.5],
+            [0.25, 1.8],
+            [0.5, -3.8],
+            [0.75, -8.2],
+            [1, -11]
+          ]
+        }
+      }
+    },
+    {
+      "id": "wet",
+      "type": "gain@1",
+      "set": {
+        "db": {
+          "param": "amount",
+          "points": [
+            [0, -120],
+            [0.02, -40],
+            [0.25, -10],
+            [0.6, -3],
+            [1, 0]
+          ]
+        }
+      }
+    },
+    {"id": "lim", "type": "limiter@1", "set": {"ceiling": -1, "release": 0.08, "lookahead": 1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "comb.in"],
+    ["in.left", "neg.a"],
+    ["comb.out", "trim_ring.in"],
+    ["neg.out", "trim_ring.in"],
+    ["trim_ring.out", "wet.in"],
+    ["in.left", "lim.left"],
+    ["wet.out", "lim.left"],
+    ["lim.left", "out.left"]
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "De-breath",
+  "description": "Tames breaths and the noise between phrases. Whenever the take is quieter than Threshold it is turned down by Amount, and it opens again the moment the voice or the sound returns. It holds open for a tenth of a second so word endings and tails are not clipped. Threshold is the level a breath stays under, Amount how far breaths and gaps are turned down.",
+  "tags": ["effect", "de-breath", "breath", "gate", "expander", "voice", "dialogue", "repair", "clean"],
+  "library_id": "dynamics/debreath",
+  "library_version": 1,
+  "params": [
+    {
+      "id": "threshold",
+      "label": "Threshold",
+      "min": -60,
+      "max": -10,
+      "default": -35,
+      "unit": "dB",
+      "description": "Peak level (dBFS) under which breaths and gaps are turned down; set it just above the loudest breath."
+    },
+    {
+      "id": "amount",
+      "label": "Amount",
+      "max": 24,
+      "default": 12,
+      "unit": "dB",
+      "description": "How far breaths and gaps are turned down (0 = off)."
+    }
+  ],
+  "units": [
+    {"id": "in", "type": "input@1"},
+    {
+      "id": "gt",
+      "type": "gate@1",
+      "set": {
+        "lookahead": 1.5,
+        "hysteresis": 6,
+        "hold": 0.1,
+        "attack": 0.0005,
+        "release": 0.08,
+        "threshold": {"param": "threshold"},
+        "range": {"param": "amount"}
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["in.left", "gt.left"],
+    ["in.right", "gt.right"],
+    ["gt.left", "out.left"],
+    ["gt.right", "out.right"]
+  ]
+}
