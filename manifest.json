@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "b813053bc62a1b71b88a5e80c7b59abff1d9fde05af3a11f6551893f436a8306",
- "generated": "2026-12-09T04:02:19Z",
+ "version": "9de5dfc06eab181191fd717de3d95a2c9c45f4323074c2cb87b13b40451a1196",
+ "generated": "2026-12-28T02:20:22Z",
  "count": 141,
  "files": [
   {
@@ -281,8 +281,8 @@
   },
   {
    "path": "effects/repair/declick/declick.freq",
-   "bytes": 1508,
-   "sha256": "51ba95a3c6b34404cfab3ce802dd5ff76c67bb0b2b61d9412c511850876546b9"
+   "bytes": 1445,
+   "sha256": "8340348a935274c3ed96575cc4e370b57dee9078f395a510fe523a9b09507ccc"
   },
   {
    "path": "effects/repair/declick/family.json",

@@ -2,10 +2,10 @@
   "format": 1,
   "type": "synth",
   "name": "De-click",
-  "description": "Finds and removes clicks, ticks and pops (a vinyl tick, a glitch at an edit, a mouth click, a cable crackle) and redraws each gap smoothly from the sound around it, in both channels at once. The start of a new sound is never taken for a click. Sensitivity is how readily a spike counts as a click; Max length is the longest disturbance treated as one. Delays the sound by 16.7 ms.",
+  "description": "Repairs short spikes and recorded clicks. Max length sets the core of the click. When a click rings out, the repair follows it back to the background. Use one instance. Delay: 16.7 ms at 48 kHz.",
   "tags": ["effect", "declick", "click-removal", "pop", "crackle", "clean", "repair", "recording"],
   "library_id": "repair/declick",
-  "library_version": 1,
+  "library_version": 2,
   "params": [
     {
       "id": "sensitivity",
@@ -13,7 +13,7 @@
       "max": 100,
       "default": 50,
       "unit": "%",
-      "description": "How readily a spike counts as a click (%); higher finds fainter clicks, 0 is off."
+      "description": "Raise to catch quieter clicks. At zero the signal passes through with the same delay."
     },
     {
       "id": "max_length",
@@ -22,7 +22,7 @@
       "max": 5,
       "default": 2,
       "unit": "ms",
-      "description": "The longest disturbance treated as a click (ms); anything longer is left alone."
+      "description": "Maximum click core in milliseconds. Use a short window for digital ticks and a longer one for acoustic clicks. Ringing can extend past the core."
     }
   ],
   "units": [
@@ -30,7 +30,11 @@
     {
       "id": "dc",
       "type": "declick@1",
-      "set": {"sensitivity": {"param": "sensitivity", "to": [0, 1]}, "max_length": {"param": "max_length"}}
+      "set": {
+        "method": "isolated",
+        "sensitivity": {"param": "sensitivity", "to": [0, 1]},
+        "max_length": {"param": "max_length"}
+      }
     },
     {"id": "out", "type": "output@1"}
   ],
