@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "reptile",
+ "ucs": "ANIMALS / REPTILE",
+ "title": "Reptile",
+ "pattern": "physical-voices",
+ "description": "Snakes, alligators and other reptiles: hisses and low growls."
+}

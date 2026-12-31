@@ -1,0 +1,167 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Snake hiss",
+  "description": "A large snake hissing a warning. A bright push of air comes to a dead stop, then a quieter breath is drawn back in, over about 2 seconds.",
+  "tags": ["snake", "hiss", "reptile", "warning", "jungle", "desert", "breath"],
+  "library_id": "animals/snake_hiss",
+  "library_version": 1,
+  "max_duration": 1.95,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.4771, 0],
+          [0.02, 0.6513, 0],
+          [0.05, 0.5673, 0],
+          [0.5, 0.5779, 0],
+          [1, 0.4538, 0],
+          [1.02, 0.4214, 0],
+          [1.045, 0, 0],
+          [1.07, 0, 0],
+          [1.09, -0.1537, 0],
+          [1.16, -0.3622, 0],
+          [1.3, -0.4095, 0],
+          [1.6, -0.5081, 0],
+          [1.88, -0.2351, 0],
+          [1.93, -0.3715, 0],
+          [1.947, -0.06, 0]
+        ]
+      }
+    },
+    {
+      "id": "narrow",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.7047, 0],
+          [1, 0.7204, 0],
+          [1.05, 0.6552, 0],
+          [1.95, 0.6054, 0]
+        ]
+      }
+    },
+    {
+      "id": "shine",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -5.518, 0],
+          [1, 6.286, 0],
+          [1.05, -11.49, 0],
+          [1.95, 15.18, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 5173, "response": 0.008, "capacity": 100}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "ct": 1,
+        "ta": 0.3,
+        "lc": 0.5,
+        "convergence": 0,
+        "hiss": 1.061,
+        "place": 0.5705,
+        "mouth": 10.32,
+        "gap": 3.581,
+        "air": 0.2029,
+        "response": 0.006,
+        "width": 0,
+        "bow": 1,
+        "length": 4.525,
+        "bore": 1.008,
+        "mouth_length": 2.387,
+        "larynx_length": 0.07463,
+        "larynx_area": 0.5388,
+        "wall": 0.2652,
+        "skin": 0.3559,
+        "loss": 0.007709,
+        "fold_length": 0.9102,
+        "fold_thickness": 0.11,
+        "fold_depth": 0.4,
+        "taper": 0.8,
+        "trachea_length": 4.7,
+        "trachea_area": 0.5318,
+        "chink": 7.261,
+        "level": -16.64
+      }
+    },
+    {"id": "snout", "type": "eq@1", "set": {"freq": 12580, "q": 0.7}},
+    {"id": "palate", "type": "eq@1", "set": {"freq": 857.4, "gain": -1.214, "q": 0.7}},
+    {"id": "air", "type": "svf@1", "set": {"cutoff": 19610, "q": 0.6}},
+    {"id": "rumble", "type": "noise@1", "set": {"color": "pink"}},
+    {"id": "hide", "type": "svf@1", "set": {"cutoff": 334.9, "q": 0.6}},
+    {"id": "depth", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 243, "q": 0.9}},
+    {"id": "flow", "type": "scale@1", "set": {"mul": 0.000002146}},
+    {"id": "chest", "type": "mul@1"},
+    {"id": "sum", "type": "add@1"},
+    {
+      "id": "inward",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 3.229, 0],
+          [1.02, -2.264, 0],
+          [1.06, 9.684, 0],
+          [1.5, 9.368, 0],
+          [1.95, 22.69, 0]
+        ]
+      }
+    },
+    {"id": "nostril", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 4094, "q": 0.7}},
+    {"id": "b4", "type": "eq@1", "set": {"freq": 4395, "q": 3, "gain": 0.7925}},
+    {"id": "b8", "type": "eq@1", "set": {"freq": 9088, "q": 3, "gain": 4.959}},
+    {
+      "id": "drawn",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.7685, 0],
+          [1.02, 1.67, 0],
+          [1.06, -12.93, 0],
+          [1.95, -23.94, 0]
+        ]
+      }
+    },
+    {"id": "hollow", "type": "eq@1", "set": {"freq": 2338, "q": 1.221}},
+    {"id": "trim", "type": "scale@1", "set": {"mul": 3.32514}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["push.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["rumble.out", "hide.in"],
+    ["hide.out", "depth.in"],
+    ["depth.out", "chest.a"],
+    ["lungs.pressure", "flow.in"],
+    ["flow.out", "chest.b"],
+    ["throat.left", "sum.a"],
+    ["chest.out", "sum.b"],
+    ["sum.out", "snout.in"],
+    ["snout.out", "palate.in"],
+    ["palate.out", "air.in"],
+    ["air.out", "nostril.in"],
+    ["nostril.out", "b4.in"],
+    ["b4.out", "b8.in"],
+    ["b8.out", "hollow.in"],
+    ["hollow.out", "trim.in"],
+    ["start.trigger", "drawn.trigger"],
+    ["drawn.out", "hollow.gain"],
+    ["start.trigger", "inward.trigger"],
+    ["inward.out", "nostril.gain"],
+    ["trim.out", "out.left"],
+    ["trim.out", "out.right"],
+    ["start.trigger", "narrow.trigger"],
+    ["start.trigger", "shine.trigger"],
+    ["narrow.out", "throat.closure"],
+    ["shine.out", "snout.gain"]
+  ],
+  "variation": {"pitch": 1.5}
+}

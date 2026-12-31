@@ -1,0 +1,222 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Kitten mew",
+  "description": "A kitten mewing once. The pitch swoops up as the mouth opens, holds, and drops as it shuts. About 0.8 seconds, with no room echo.",
+  "tags": ["kitten", "cat", "mew", "meow", "pet", "cute", "short"],
+  "library_id": "animals/kitten_mew",
+  "library_version": 1,
+  "max_duration": 0.83,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.055, 0, 0],
+          [0.075, 0.4017, 0],
+          [0.12, 0.3171, 0],
+          [0.16, 0.6179, 0],
+          [0.19, 0.2736, 0],
+          [0.23, 0.7005, 0],
+          [0.32, 0.6967, 0],
+          [0.42, 0.902, 0],
+          [0.5, 0.8779, 0],
+          [0.6, 0.5747, 0],
+          [0.67, 0.6791, 0],
+          [0.7, 0.3965, 0],
+          [0.745, 0.3925, 0],
+          [0.775, 0, 0],
+          [0.82, 0, 1]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.07, 0.2607, 0],
+          [0.11, 0.7094, 0],
+          [0.15, 0.7792, 0],
+          [0.2, 0.8754, 0],
+          [0.3, 0.8472, 0],
+          [0.42, 0.8276, 0],
+          [0.52, 0.8376, 0],
+          [0.62, 0.8285, 0],
+          [0.68, 0.7685, 0],
+          [0.71, 0.4722, 0],
+          [0.75, 0.03164, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.07, 2.139, 0],
+          [0.13, 1.025, 0],
+          [0.18, 0.7486, 0],
+          [0.22, 4.098, 0],
+          [0.32, 4.642, 0],
+          [0.4, 5.576, 0],
+          [0.48, 1.045, 0],
+          [0.58, 0.433, 0],
+          [0.68, 0.6697, 0],
+          [0.76, 0.03, 0]
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.07, 0.03766, 0],
+          [0.13, 0.02726, 0],
+          [0.19, 0.01491, 0],
+          [0.24, 0.06928, 0],
+          [0.35, -0.06356, 0],
+          [0.45, -0.05452, 0],
+          [0.53, 0.02167, 0],
+          [0.62, 0.02154, 0],
+          [0.69, -0.001821, 0],
+          [0.75, -0.008346, 0]
+        ]
+      }
+    },
+    {"id": "wet", "type": "noise@1"},
+    {"id": "spit", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 7516, "q": 0.6}},
+    {
+      "id": "ring",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.15, -2.021, 0],
+          [0.22, 6.89, 0],
+          [0.27, 9.456, 0],
+          [0.33, 15.8, 0],
+          [0.39, 17.29, 0],
+          [0.45, 13.24, 0],
+          [0.52, -4.874, 0],
+          [0.62, -2.704, 0]
+        ]
+      }
+    },
+    {"id": "palate", "type": "eq@1", "set": {"freq": 10640, "q": 5.655}},
+    {
+      "id": "hood",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.15, -3.55, 0],
+          [0.22, 4.87, 0],
+          [0.27, 3.219, 0],
+          [0.33, 4.303, 0],
+          [0.39, 0.1933, 0],
+          [0.45, -0.9487, 0],
+          [0.52, -5.098, 0],
+          [0.62, -9.407, 0]
+        ]
+      }
+    },
+    {"id": "cheek", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 3689, "q": 0.7}},
+    {"id": "lip", "type": "eq@1", "set": {"freq": 4621, "gain": 6.307, "q": 5.038}},
+    {
+      "id": "smack",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.07, 0.001907, 0],
+          [0.158, 0.001501, 0],
+          [0.163, 0.01164, 0],
+          [0.172, 0.0007941, 0],
+          [0.193, 0.003967, 0],
+          [0.197, 0.007882, 0],
+          [0.207, 0.001428, 0],
+          [0.7, 0.000646, 0],
+          [0.755, 0.002128, 0],
+          [0.79, 0.0004861, 0],
+          [0.825, 0, 0]
+        ]
+      }
+    },
+    {"id": "spray", "type": "mul@1"},
+    {"id": "head", "type": "svf@1", "set": {"cutoff": 13120, "q": 0.7}},
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "response": 0.004, "strength": 7092}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "trachea_length": 5.764,
+        "trachea_area": 0.3032,
+        "larynx_length": 0.1865,
+        "larynx_area": 0.0744,
+        "wall": 1.779,
+        "loss": 0.02608,
+        "ta": 0.1942,
+        "convergence": 0.004987,
+        "chink": 0,
+        "air": 2.62,
+        "response": 0.005,
+        "width": 0,
+        "length": 4.442,
+        "bore": 2.991,
+        "mouth_length": 2.303,
+        "fold_length": 0.4847,
+        "fold_thickness": 0.05726,
+        "fold_depth": 0.2786,
+        "taper": 1,
+        "level": 5.638
+      }
+    },
+    {
+      "id": "fuller",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.44, 0, 0],
+          [0.48, 8, 0],
+          [0.62, 8, 0],
+          [0.66, 0, 0]
+        ]
+      }
+    },
+    {"id": "tongue_ring", "type": "eq@1", "set": {"freq": 2230, "q": 2.8}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "press.trigger"],
+    ["push.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["stretch.out", "throat.ct"],
+    ["jaw.out", "throat.mouth"],
+    ["press.out", "throat.gap"],
+    ["start.trigger", "smack.trigger"],
+    ["wet.out", "spit.in"],
+    ["spit.out", "spray.a"],
+    ["smack.out", "spray.b"],
+    ["throat.left", "head.in"],
+    ["spray.out", "head.in"],
+    ["start.trigger", "ring.trigger"],
+    ["start.trigger", "hood.trigger"],
+    ["ring.out", "palate.gain"],
+    ["hood.out", "cheek.gain"],
+    ["head.out", "palate.in"],
+    ["palate.out", "cheek.in"],
+    ["cheek.out", "lip.in"],
+    ["start.trigger", "fuller.trigger"],
+    ["fuller.out", "tongue_ring.gain"],
+    ["lip.out", "tongue_ring.in"],
+    ["tongue_ring.out", "out.left"],
+    ["tongue_ring.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

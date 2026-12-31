@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "voices",
+ "family": "laugh",
+ "ucs": "VOICES / LAUGH",
+ "title": "Laugh",
+ "pattern": "physical-voices",
+ "description": "Human laughter: a child's giggle."
+}

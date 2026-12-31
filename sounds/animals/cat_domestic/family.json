@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "cat_domestic",
+ "ucs": "ANIMALS / CAT DOMESTIC",
+ "title": "Domestic cat",
+ "pattern": "physical-voices",
+ "description": "House cats and kittens: hisses, purrs, yowls and mews."
+}

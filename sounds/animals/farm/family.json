@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "farm",
+ "ucs": "ANIMALS / FARM",
+ "title": "Farm animal",
+ "pattern": "physical-voices",
+ "description": "Cattle, sheep, goats and pigs: moos, bellows, bleats, grunts and squeals."
+}

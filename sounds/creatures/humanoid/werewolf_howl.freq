@@ -1,0 +1,379 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Werewolf howl",
+  "description": "A werewolf howling in a half-human voice. One clear tone climbs, holds and slowly sinks, over a trace of breath, for about 3.2 seconds.",
+  "tags": ["werewolf", "howl", "wolf", "monster", "horror", "night", "long"],
+  "library_id": "creatures/werewolf_howl",
+  "library_version": 1,
+  "max_duration": 3.178,
+  "seed": 7,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.50514, 0],
+          [0.04, 0.5, 0],
+          [0.154, 0.5084, 0],
+          [0.248, 0.50187, 0],
+          [0.343, 0.4913, 0],
+          [0.438, 0.63326, 0],
+          [0.533, 0.67757, 0],
+          [0.628, 1.0405, 0],
+          [0.723, 0.91611, 0],
+          [0.817, 0.99146, 0],
+          [0.912, 1.1496, 0],
+          [1.007, 1.5097, 0],
+          [1.102, 0.84106, 0],
+          [1.196, 1.5, 0],
+          [1.291, 1.5658, 0],
+          [1.386, 1.4558, 0],
+          [1.481, 1.4171, 0],
+          [1.576, 1.396, 0],
+          [1.67, 0.86816, 0],
+          [1.765, 0.97498, 0],
+          [1.86, 1.4269, 0],
+          [1.955, 1.5551, 0],
+          [2.05, 1.5661, 0],
+          [2.144, 1.5264, 0],
+          [2.239, 1.5559, 0],
+          [2.334, 1.5148, 0],
+          [2.429, 0.93152, 0],
+          [2.524, 0.74474, 0],
+          [2.618, 0.54068, 0],
+          [2.713, 0.63853, 0],
+          [2.808, 0.573, 0],
+          [2.903, 0.60912, 0],
+          [2.998, 0.4992, 0],
+          [3.092, 0.50166, 0],
+          [3.189, 0, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 3500, "response": 0.002, "capacity": 60}},
+    {"id": "wet", "type": "noise@1"},
+    {"id": "tear", "type": "svf@1", "set": {"cutoff": 22.141}},
+    {
+      "id": "grit",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.99389, 0]
+        ]
+      }
+    },
+    {"id": "torn", "type": "mul@1"},
+    {"id": "gust", "type": "scale@1", "set": {"mul": 0.61557, "add": 1}},
+    {"id": "force", "type": "mul@1"},
+    {
+      "id": "sigh",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.0059, 0]
+        ]
+      }
+    },
+    {"id": "exhale", "type": "mul@1"},
+    {
+      "id": "pitch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.27288, 0],
+          [0.15, 0.4188, 0],
+          [0.3, 0.42282, 0],
+          [0.4, 0.49499, 0],
+          [0.5, 0.56353, 0],
+          [0.6, 0.59675, 0],
+          [0.75, 0.61432, 0],
+          [1, 0.61489, 0],
+          [1.3, 0.621, 0],
+          [1.7, 0.61773, 0],
+          [2, 0.61522, 0],
+          [2.2, 0.60374, 0],
+          [2.35, 0.59359, 0],
+          [2.45, 0.57374, 0],
+          [2.55, 0.55571, 0],
+          [2.65, 0.50497, 0],
+          [2.8, 0.48746, 0],
+          [3.2, 0.47808, 0]
+        ]
+      }
+    },
+    {"id": "uneven", "type": "scale@1", "set": {"mul": 0.043947, "add": 0}},
+    {"id": "tight", "type": "add@1"},
+    {
+      "id": "glottis",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "rough",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.0057908, 0]
+        ]
+      }
+    },
+    {
+      "id": "tube",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 8, 0]
+        ]
+      }
+    },
+    {
+      "id": "mouth",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.31807, 0],
+          [0.6, 0.35452, 0],
+          [2.4, 0.28709, 0],
+          [2.7, 0.27723, 0]
+        ]
+      }
+    },
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "loss": 0.0057681,
+        "wall": 1.5,
+        "ta": 0.099395,
+        "convergence": 0,
+        "air": 0.18528,
+        "bore": 2,
+        "mouth_length": 2,
+        "fold_length": 0.59842,
+        "fold_thickness": 0.13,
+        "fold_depth": 0.4,
+        "response": 0.002
+      }
+    },
+    {
+      "id": "rasp",
+      "type": "airway@1",
+      "set": {
+        "air_onset": 0,
+        "width": 0,
+        "loss": 0.020536,
+        "wall": 1.5,
+        "trachea_length": 2,
+        "trachea_area": 0.5,
+        "gap": 2.8385,
+        "chink": 8,
+        "air": 2.0926,
+        "hiss": 0.51032,
+        "closure": 0,
+        "place": 0.78604,
+        "bore": 1.8494,
+        "mouth_length": 2,
+        "fold_length": 1.2,
+        "fold_thickness": 0.26,
+        "response": 0.002
+      }
+    },
+    {
+      "id": "vgain",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -24.024, 0],
+          [0.1, -16.607, 0],
+          [0.18, -11, 0],
+          [0.26, -4, 0],
+          [0.35, -2.3546, 0],
+          [0.5, -0.14901, 0],
+          [2.3, 0.8373, 0],
+          [2.8, -0.22017, 0],
+          [3.05, -7.7149, 0],
+          [3.2, -30, 0]
+        ]
+      }
+    },
+    {
+      "id": "wgain",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -57.452, 0],
+          [0.5, -54.305, 0],
+          [2.3, -55.575, 0],
+          [2.8, -48.508, 0]
+        ]
+      }
+    },
+    {"id": "dull", "type": "svf@1", "set": {"cutoff": 512.61}},
+    {"id": "clean", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 250}},
+    {"id": "body", "type": "eq@1", "set": {"mode": "low_shelf", "freq": 686.9, "gain": -15.517}},
+    {"id": "airy", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 6094.2, "gain": 7.3984}},
+    {"id": "wind_low", "type": "svf@1", "set": {"cutoff": 90}},
+    {"id": "puffing", "type": "mul@1"},
+    {"id": "puff_level", "type": "gain@1", "set": {"db": -110.19}},
+    {"id": "mix", "type": "add@1"},
+    {"id": "all", "type": "add@1"},
+    {
+      "id": "ridge_at",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 354.43, 0],
+          [0.3, 340.46, 0],
+          [0.6, 459.32, 0],
+          [2.3, 445.48, 0],
+          [2.7, 339, 0]
+        ]
+      }
+    },
+    {
+      "id": "ridge_up",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.16488, 0],
+          [3, -1.1183, 0]
+        ]
+      }
+    },
+    {"id": "ridge", "type": "eq@1", "set": {"q": 1.3571}},
+    {
+      "id": "shade",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 9.8032, 0],
+          [0.5, -0.065675, 0],
+          [2.3, -0.63866, 0],
+          [2.8, 6.5145, 0]
+        ]
+      }
+    },
+    {"id": "soft", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 2264.4}},
+    {
+      "id": "deep",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.066744, 0],
+          [1, 0.7357, 0],
+          [3, 0.85606, 0]
+        ]
+      }
+    },
+    {"id": "chest", "type": "eq@1", "set": {"mode": "low_shelf", "freq": 330.45}},
+    {"id": "e1", "type": "eq@1", "set": {"freq": 526.4, "q": 1.3427, "gain": -14}},
+    {"id": "e2", "type": "eq@1", "set": {"freq": 965.72, "q": 1.5165, "gain": -13.989}},
+    {"id": "e3", "type": "eq@1", "set": {"freq": 1444.2, "q": 1.3576, "gain": -13.579}},
+    {"id": "e4", "type": "eq@1", "set": {"freq": 2252, "q": 1.4605, "gain": -12.336}},
+    {"id": "e5", "type": "eq@1", "set": {"freq": 4172, "q": 1.5041, "gain": -13.421}},
+    {"id": "e6", "type": "eq@1", "set": {"freq": 5680.1, "q": 1.6276, "gain": -13.736}},
+    {"id": "e7", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 8973.9, "q": 1.4, "gain": -13.85}},
+    {"id": "mic", "type": "svf@1", "set": {"cutoff": 19768}},
+    {"id": "steep", "type": "svf@1", "set": {"cutoff": 19817, "q": 0.9}},
+    {"id": "floor", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 300}},
+    {"id": "trim", "type": "gain@1", "set": {"db": 27.583}},
+    {
+      "id": "room",
+      "type": "reverb@1",
+      "set": {
+        "size": 0.3,
+        "decay": 0.57903,
+        "damping": 0.3,
+        "predelay": 0.004,
+        "modulation": 0,
+        "mix": 0.51374,
+        "low_cut": 60
+      }
+    },
+    {"id": "recorder", "type": "limiter@1", "set": {"ceiling": -1.3, "release": 0.03}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["push.out", "lungs.drive"],
+    ["start.trigger", "grit.trigger"],
+    ["start.trigger", "sigh.trigger"],
+    ["wet.out", "tear.in"],
+    ["tear.out", "torn.a"],
+    ["grit.out", "torn.b"],
+    ["torn.out", "gust.in"],
+    ["torn.out", "uneven.in"],
+    ["lungs.pressure", "force.a"],
+    ["gust.out", "force.b"],
+    ["force.out", "throat.pressure"],
+    ["force.out", "exhale.a"],
+    ["sigh.out", "exhale.b"],
+    ["exhale.out", "rasp.pressure"],
+    ["start.trigger", "pitch.trigger"],
+    ["pitch.out", "tight.a"],
+    ["uneven.out", "tight.b"],
+    ["tight.out", "throat.ct"],
+    ["start.trigger", "glottis.trigger"],
+    ["glottis.out", "throat.gap"],
+    ["start.trigger", "rough.trigger"],
+    ["rough.out", "throat.imbalance"],
+    ["start.trigger", "tube.trigger"],
+    ["start.trigger", "mouth.trigger"],
+    ["tube.out", "throat.length"],
+    ["tube.out", "rasp.length"],
+    ["mouth.out", "throat.mouth"],
+    ["mouth.out", "rasp.mouth"],
+    ["start.trigger", "vgain.trigger"],
+    ["vgain.out", "throat.level"],
+    ["start.trigger", "wgain.trigger"],
+    ["wgain.out", "rasp.level"],
+    ["throat.left", "all.a"],
+    ["all.out", "dull.in"],
+    ["dull.out", "clean.in"],
+    ["clean.out", "mix.a"],
+    ["rasp.left", "body.in"],
+    ["body.out", "airy.in"],
+    ["airy.out", "mix.b"],
+    ["wet.out", "wind_low.in"],
+    ["wind_low.out", "puffing.a"],
+    ["force.out", "puffing.b"],
+    ["puffing.out", "puff_level.in"],
+    ["puff_level.out", "all.b"],
+    ["mix.out", "ridge.in"],
+    ["start.trigger", "ridge_at.trigger"],
+    ["ridge_at.out", "ridge.freq"],
+    ["start.trigger", "ridge_up.trigger"],
+    ["ridge_up.out", "ridge.gain"],
+    ["ridge.out", "soft.in"],
+    ["start.trigger", "shade.trigger"],
+    ["shade.out", "soft.gain"],
+    ["soft.out", "chest.in"],
+    ["start.trigger", "deep.trigger"],
+    ["deep.out", "chest.gain"],
+    ["chest.out", "e1.in"],
+    ["e1.out", "e2.in"],
+    ["e2.out", "e3.in"],
+    ["e3.out", "e4.in"],
+    ["e4.out", "e5.in"],
+    ["e5.out", "e6.in"],
+    ["e6.out", "e7.in"],
+    ["e7.out", "mic.in"],
+    ["mic.out", "steep.in"],
+    ["steep.out", "floor.in"],
+    ["floor.out", "trim.in"],
+    ["trim.out", "room.left"],
+    ["room.left", "recorder.left"],
+    ["room.left", "recorder.right"],
+    ["recorder.left", "out.left"],
+    ["recorder.right", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

@@ -1,0 +1,223 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Elephant trumpet",
+  "description": "An elephant trumpeting once through its trunk in a room. The buzzing call cracks high, drops, then holds a falling note and breaks at the end. About 1.4 seconds.",
+  "tags": ["elephant", "trumpet", "trunk", "animal", "safari", "zoo", "loud"],
+  "library_id": "animals/elephant_trumpet",
+  "library_version": 1,
+  "max_duration": 1.405,
+  "seed": 7,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.008, 0.9776, 0],
+          [0.03, 0.9643, 0],
+          [0.06, 0.8597, 0],
+          [0.1, 0.6602, 0],
+          [0.2, 0.9625, 0],
+          [0.32, 0.9812, 0],
+          [0.45, 0.8878, 0],
+          [0.54, 0.8394, 0],
+          [0.62, 0.7116, 0],
+          [0.66, 0.7689, 0],
+          [0.7, 0.02997, 0],
+          [0.74, 0, 0],
+          [1.405, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.02, 0.861, 0],
+          [0.045, 0.9029, 0],
+          [0.055, 0.2993, 0],
+          [0.07, 0.3998, 0],
+          [0.085, 0.5526, 0],
+          [0.1, 0.6522, 0],
+          [0.13, 0.6012, 0],
+          [0.16, 0.619, 0],
+          [0.19, 0.5856, 0],
+          [0.22, 0.5863, 0],
+          [0.27, 0.5822, 0],
+          [0.32, 0.5668, 0],
+          [0.37, 0.5686, 0],
+          [0.42, 0.5611, 0],
+          [0.47, 0.5427, 0],
+          [0.51, 0.5364, 0],
+          [0.55, 0.5489, 0],
+          [0.6, 0.5466, 0],
+          [0.625, 0.5085, 0],
+          [0.65, 0.493, 0],
+          [0.665, 0.2118, 0],
+          [0.72, 0.1999, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 16.06, 0],
+          [0.06, 17.2, 0],
+          [0.2, 6.852, 0],
+          [0.45, 7.265, 0],
+          [0.62, 12.28, 0],
+          [0.74, 2.552, 0]
+        ]
+      }
+    },
+    {
+      "id": "uneven",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.4022, 0],
+          [0.06, 0.3121, 0],
+          [0.12, 0.003067, 0],
+          [0.5, 0.002359, 0],
+          [0.7, 0.1955, 0]
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.03327, 0],
+          [0.1, 0.01477, 0],
+          [0.35, -0.1377, 0],
+          [0.6, -0.0006601, 0],
+          [0.72, -0.006193, 0]
+        ]
+      }
+    },
+    {
+      "id": "rasp",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.7432, 0],
+          [0.1, 0.05947, 0],
+          [0.4, 0.04968, 0],
+          [0.7, 0.2892, 0]
+        ]
+      }
+    },
+    {"id": "twitch", "type": "wander@1", "set": {"rate": 50}},
+    {"id": "tension", "type": "scale@1", "set": {"mul": 0.004596, "add": 0.1191}},
+    {"id": "drift", "type": "wander@1", "set": {"rate": 8.244}},
+    {"id": "sway", "type": "scale@1", "set": {"mul": 0.001772, "add": 0}},
+    {"id": "pull", "type": "add@1"},
+    {
+      "id": "lungs",
+      "type": "breath@1",
+      "set": {"variation": 0, "strength": 8000, "capacity": 100, "initial": 1, "response": 0.004}
+    },
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "response": 0.004,
+        "chink": 0.9669,
+        "convergence": 0.004047,
+        "bore": 6.272,
+        "length": 124.6,
+        "mouth_length": 6.75,
+        "larynx_length": 0.3002,
+        "larynx_area": 0.7452,
+        "fold_length": 0.3178,
+        "fold_thickness": 0.1035,
+        "fold_depth": 0.3156,
+        "trachea_length": 21.61,
+        "trachea_area": 4.787,
+        "wall": 1.031,
+        "loss": 0.005008,
+        "skin": 0.5341,
+        "taper": 0.9603,
+        "level": 2.453
+      }
+    },
+    {"id": "trunk", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 654, "q": 0.991}},
+    {"id": "trunk_ring", "type": "eq@1", "set": {"freq": 1064, "gain": 5.146, "q": 2.414}},
+    {"id": "distance", "type": "svf@1", "set": {"cutoff": 3094, "q": 0.6}},
+    {"id": "tone1", "type": "eq@1", "set": {"freq": 350, "gain": -12.88, "q": 1.3, "mode": "low_shelf"}},
+    {"id": "tone2", "type": "eq@1", "set": {"freq": 600, "gain": -5.902, "q": 1.3}},
+    {"id": "tone3", "type": "eq@1", "set": {"freq": 900, "gain": 2.494, "q": 1.3}},
+    {"id": "tone4", "type": "eq@1", "set": {"freq": 1300, "gain": 1.561, "q": 1.3}},
+    {"id": "tone5", "type": "eq@1", "set": {"freq": 1900, "gain": -0.7597, "q": 1.3}},
+    {"id": "tone6", "type": "eq@1", "set": {"freq": 2700, "gain": 7.223, "q": 1.3}},
+    {"id": "tone7", "type": "eq@1", "set": {"freq": 4000, "gain": -2, "q": 1.3}},
+    {"id": "tone8", "type": "eq@1", "set": {"freq": 6500, "gain": 4, "q": 1.3}},
+    {"id": "tone9", "type": "eq@1", "set": {"freq": 10000, "gain": 3, "q": 1.3, "mode": "high_shelf"}},
+    {
+      "id": "room",
+      "type": "reverb@1",
+      "set": {
+        "size": 0.4144,
+        "decay": 1.175,
+        "damping": 0.2243,
+        "predelay": 0.002978,
+        "low_cut": 827.9,
+        "modulation": 0,
+        "mix": 1
+      }
+    },
+    {"id": "wet", "type": "gain@1", "set": {"db": -11.75}},
+    {"id": "both", "type": "add@1"},
+    {"id": "mix", "type": "add@1"},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "uneven.trigger"],
+    ["start.trigger", "press.trigger"],
+    ["start.trigger", "rasp.trigger"],
+    ["push.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["twitch.out", "tension.in"],
+    ["tension.out", "throat.ta"],
+    ["drift.out", "sway.in"],
+    ["stretch.out", "pull.a"],
+    ["sway.out", "pull.b"],
+    ["pull.out", "throat.ct"],
+    ["jaw.out", "throat.mouth"],
+    ["uneven.out", "throat.imbalance"],
+    ["press.out", "throat.gap"],
+    ["rasp.out", "throat.air"],
+    ["throat.left", "trunk.in"],
+    ["trunk.out", "trunk_ring.in"],
+    ["trunk_ring.out", "distance.in"],
+    ["distance.out", "tone1.in"],
+    ["tone1.out", "tone2.in"],
+    ["tone2.out", "tone3.in"],
+    ["tone3.out", "tone4.in"],
+    ["tone4.out", "tone5.in"],
+    ["tone5.out", "tone6.in"],
+    ["tone6.out", "tone7.in"],
+    ["tone7.out", "tone8.in"],
+    ["tone8.out", "tone9.in"],
+    ["tone9.out", "room.left"],
+    ["room.left", "both.a"],
+    ["room.right", "both.b"],
+    ["both.out", "wet.in"],
+    ["tone9.out", "mix.a"],
+    ["wet.out", "mix.b"],
+    ["mix.out", "out.left"],
+    ["mix.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

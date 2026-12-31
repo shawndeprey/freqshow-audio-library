@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "crow",
+ "ucs": "BIRDS / CROW",
+ "title": "Crow",
+ "pattern": "physical-voices",
+ "description": "Crows and ravens: caws and croaks."
+}

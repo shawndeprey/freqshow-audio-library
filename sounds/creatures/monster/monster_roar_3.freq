@@ -1,0 +1,371 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Monster roar (raspy screech)",
+  "description": "A rasping monster screech with almost no low end. The rough, narrow cry wavers in strength and stops dead after about 2.2 seconds.",
+  "tags": ["monster", "roar", "screech", "rasp", "creature", "horror", "harsh"],
+  "library_id": "creatures/monster_roar_3",
+  "library_version": 1,
+  "max_duration": 2.173,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.045, 0, 0],
+          [0.08, 0.7913, 0],
+          [0.14, 1.021, 0],
+          [0.2, 1.193, 0],
+          [0.26, 0.7304, 0],
+          [0.38, 0.7756, 0],
+          [0.5, 0.7274, 0],
+          [0.62, 0.766, 0],
+          [0.74, 0.647, 0],
+          [0.86, 0.7299, 0],
+          [0.98, 0.8959, 0],
+          [1.1, 1.014, 0],
+          [1.22, 1.005, 0],
+          [1.34, 0.7514, 0],
+          [1.46, 0.8274, 0],
+          [1.58, 0.6809, 0],
+          [1.64, 1.039, 0],
+          [1.7, 0.4901, 0],
+          [1.76, 0.7918, 0],
+          [1.82, 0.5211, 0],
+          [1.88, 0.4326, 0],
+          [1.94, 0.692, 0],
+          [2.173, 0.3163, 0]
+        ]
+      }
+    },
+    {
+      "id": "fade",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -26, 0],
+          [0.04, -24.67, 0],
+          [0.08, -35.92, 0],
+          [0.12, -26.1, 0],
+          [0.16, -21.51, 0],
+          [0.2, -23.86, 0],
+          [0.24, -20.27, 0],
+          [0.28, -19.57, 0],
+          [0.32, -17.27, 0],
+          [0.36, -17.74, 0],
+          [0.4, -17.15, 0],
+          [0.44, -21.19, 0],
+          [0.48, -22.06, 0],
+          [0.52, -13.06, 0],
+          [0.56, -21.65, 0],
+          [0.6, -25.29, 0],
+          [0.64, -19.68, 0],
+          [0.68, -22.23, 0],
+          [0.72, -21.41, 0],
+          [0.76, -18.74, 0],
+          [0.8, -17.18, 0],
+          [0.84, -24.44, 0],
+          [0.88, -20.31, 0],
+          [0.92, -18.65, 0],
+          [0.96, -22.65, 0],
+          [1, -19.58, 0],
+          [1.04, -21.56, 0],
+          [1.08, -26.67, 0],
+          [1.12, -24.77, 0],
+          [1.16, -28.04, 0],
+          [1.2, -31.63, 0],
+          [1.24, -28.39, 0],
+          [1.28, -28.1, 0],
+          [1.32, -25.66, 0],
+          [1.36, -23.1, 0],
+          [1.4, -23.16, 0],
+          [1.44, -23.87, 0],
+          [1.48, -19.18, 0],
+          [1.52, -21.94, 0],
+          [1.56, -19.3, 0],
+          [1.6, -21.96, 0],
+          [1.64, -27, 0],
+          [1.68, -29.87, 0],
+          [1.72, -35.21, 0],
+          [1.76, -41.82, 0],
+          [1.8, -39.97, 0],
+          [1.84, -43.18, 0],
+          [1.88, -45.53, 0],
+          [1.92, -48.9, 0],
+          [1.96, -63.16, 0],
+          [2, -70.66, 0],
+          [2.04, -76.12, 0],
+          [2.08, -83.01, 0],
+          [2.12, -88.89, 0],
+          [2.16, -93.84, 0],
+          [2.173, -97.1, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.3998, 0],
+          [0.4, 0.1768, 1],
+          [1, 0.3923, 1],
+          [1.6, 0.2709, 1],
+          [1.95, 0.3347, 1]
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.2169, 0],
+          [0.4, -0.251, 1],
+          [1, 0.2258, 1],
+          [1.6, -0.3086, 1],
+          [1.95, -0.1607, 1]
+        ]
+      }
+    },
+    {
+      "id": "uneven",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.6229, 0],
+          [0.4, 0.4987, 1],
+          [1, 0.5288, 1],
+          [1.6, 0.6432, 1],
+          [1.95, 0.6553, 1]
+        ]
+      }
+    },
+    {
+      "id": "tract",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 11.71, 0],
+          [0.4, 15.68, 1],
+          [1, 9.836, 1],
+          [1.6, 11.87, 1],
+          [1.95, 11.85, 1]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 5.854, 0],
+          [0.4, 5.303, 1],
+          [1, 12.64, 1],
+          [1.6, 10.65, 1],
+          [1.95, 5.692, 1]
+        ]
+      }
+    },
+    {
+      "id": "blow",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.8697, 0],
+          [0.4, 0.8401, 1],
+          [1, 1.08, 1],
+          [1.6, 1.116, 1],
+          [1.95, 0.7829, 1]
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 8172, 0],
+          [0.1, 11910, 1],
+          [0.6, 18500, 1],
+          [1.6, 22460, 1]
+        ]
+      }
+    },
+    {
+      "id": "chest",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.587, 0],
+          [0.15, 2.028, 1],
+          [0.4, -3.894, 1],
+          [0.7, -0.6791, 1],
+          [1, 5.734, 1],
+          [1.3, 1.213, 1],
+          [1.6, 3.361, 1],
+          [1.8, -6.489, 1],
+          [1.95, -4.773, 1]
+        ]
+      }
+    },
+    {
+      "id": "rasp",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -9.883, 0],
+          [0.15, -4.47, 1],
+          [0.4, -5.088, 1],
+          [0.7, 5.661, 1],
+          [1, -6.711, 1],
+          [1.3, 5.241, 1],
+          [1.6, -0.8947, 1],
+          [1.8, 1.681, 1],
+          [1.95, -8.102, 1]
+        ]
+      }
+    },
+    {"id": "wet", "type": "noise@1"},
+    {"id": "flutter", "type": "svf@1", "set": {"cutoff": 275.6}},
+    {"id": "gust", "type": "scale@1", "set": {"mul": 6.394, "add": 1}},
+    {"id": "force", "type": "mul@1"},
+    {"id": "share", "type": "mul@1"},
+    {"id": "shake", "type": "scale@1", "set": {"mul": 1.629}},
+    {"id": "slap", "type": "scale@1", "set": {"mul": 2.373}},
+    {
+      "id": "lungs",
+      "type": "breath@1",
+      "set": {"variation": 0, "response": 0.004, "capacity": 60, "initial": 1, "strength": 4000}
+    },
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "response": 0.004,
+        "width": 0,
+        "fold_length": 1.6,
+        "fold_thickness": 0.35,
+        "fold_depth": 1,
+        "bore": 4,
+        "mouth_length": 3.08,
+        "ta": 0.2684,
+        "convergence": 0.2,
+        "chink": 4,
+        "air": 2.642,
+        "level": -7.209,
+        "loss": 0.01645,
+        "wall": 1.5,
+        "skin": 0.3,
+        "trachea_length": 18,
+        "trachea_area": 5
+      }
+    },
+    {
+      "id": "breath",
+      "type": "airway@1",
+      "set": {
+        "response": 0.004,
+        "width": 0,
+        "skin": 0,
+        "bore": 4,
+        "mouth_length": 3.08,
+        "fold_length": 1.6,
+        "ta": 0.1,
+        "ct": 0.3,
+        "gap": 2.946,
+        "chink": 20,
+        "air": 4,
+        "hiss": 1,
+        "closure": 0.2517,
+        "place": 0.6305,
+        "level": 12.46,
+        "loss": 0.03871,
+        "wall": 1.5,
+        "trachea_length": 2,
+        "trachea_area": 0.5
+      }
+    },
+    {"id": "mix", "type": "add@1"},
+    {"id": "mouth", "type": "svf@1", "set": {"q": 0.55}},
+    {"id": "lips", "type": "svf@1", "set": {"q": 0.9972}},
+    {"id": "b1", "type": "eq@1", "set": {"freq": 60, "gain": -10.53, "q": 1.4, "mode": "low_shelf"}},
+    {"id": "b2", "type": "eq@1", "set": {"freq": 120, "gain": -18.74, "q": 1.4}},
+    {"id": "b3", "type": "eq@1", "set": {"freq": 230, "gain": -18.34, "q": 1.4}},
+    {"id": "b4", "type": "eq@1", "set": {"freq": 400, "gain": -7.45, "q": 1.4}},
+    {"id": "b5", "type": "eq@1", "set": {"freq": 700, "gain": -9.711, "q": 1.4}},
+    {"id": "b6", "type": "eq@1", "set": {"freq": 1200, "gain": 7.709, "q": 1.4}},
+    {"id": "b7", "type": "eq@1", "set": {"freq": 2100, "gain": 2.525, "q": 1.4}},
+    {"id": "b8", "type": "eq@1", "set": {"freq": 3700, "gain": 1.483, "q": 1.4}},
+    {"id": "b9", "type": "eq@1", "set": {"freq": 8200, "gain": -15.39, "q": 0.9}},
+    {"id": "b10", "type": "eq@1", "set": {"freq": 11000, "gain": -4.382, "q": 1.4, "mode": "high_shelf"}},
+    {"id": "low", "type": "eq@1", "set": {"freq": 300, "mode": "low_shelf"}},
+    {"id": "high", "type": "eq@1", "set": {"freq": 3000, "mode": "high_shelf"}},
+    {"id": "trim", "type": "gain@1"},
+    {"id": "cap", "type": "limiter@1", "set": {"ceiling": -1.2, "release": 0.03}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "fade.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "press.trigger"],
+    ["start.trigger", "uneven.trigger"],
+    ["start.trigger", "tract.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "blow.trigger"],
+    ["start.trigger", "clear.trigger"],
+    ["start.trigger", "chest.trigger"],
+    ["start.trigger", "rasp.trigger"],
+    ["breath.left", "mix.b"],
+    ["flutter.out", "shake.in"],
+    ["shake.out", "throat.ct"],
+    ["flutter.out", "slap.in"],
+    ["slap.out", "throat.gap"],
+    ["push.out", "lungs.drive"],
+    ["wet.out", "flutter.in"],
+    ["flutter.out", "gust.in"],
+    ["gust.out", "force.a"],
+    ["lungs.pressure", "force.b"],
+    ["force.out", "throat.pressure"],
+    ["force.out", "share.a"],
+    ["blow.out", "share.b"],
+    ["share.out", "breath.pressure"],
+    ["stretch.out", "throat.ct"],
+    ["press.out", "throat.gap"],
+    ["uneven.out", "throat.imbalance"],
+    ["tract.out", "throat.length"],
+    ["tract.out", "breath.length"],
+    ["jaw.out", "throat.mouth"],
+    ["jaw.out", "breath.mouth"],
+    ["clear.out", "mouth.cutoff"],
+    ["clear.out", "lips.cutoff"],
+    ["chest.out", "low.gain"],
+    ["rasp.out", "high.gain"],
+    ["fade.out", "trim.db"],
+    ["throat.left", "mix.a"],
+    ["mix.out", "mouth.in"],
+    ["mouth.out", "lips.in"],
+    ["lips.out", "b1.in"],
+    ["b1.out", "b2.in"],
+    ["b2.out", "b3.in"],
+    ["b3.out", "b4.in"],
+    ["b4.out", "b5.in"],
+    ["b5.out", "b6.in"],
+    ["b6.out", "b7.in"],
+    ["b7.out", "b8.in"],
+    ["b8.out", "b9.in"],
+    ["b9.out", "b10.in"],
+    ["b10.out", "low.in"],
+    ["low.out", "high.in"],
+    ["high.out", "trim.in"],
+    ["trim.out", "cap.left"],
+    ["cap.left", "out.left"],
+    ["cap.left", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

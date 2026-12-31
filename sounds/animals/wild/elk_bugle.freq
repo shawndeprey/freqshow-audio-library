@@ -1,0 +1,372 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Elk bugle",
+  "description": "An elk bugling among trees. Two thin, close whistles slide up, hold together, then break and fall, over 2.5 seconds.",
+  "tags": ["elk", "deer", "bugle", "whistle", "animal", "forest", "wilderness"],
+  "library_id": "animals/elk_bugle",
+  "library_version": 1,
+  "max_duration": 2.5,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "blow",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.4, 0],
+          [0.02, 1, 0],
+          [2, 1, 0],
+          [2.03, 0, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0.03, "response": 0.004, "capacity": 60, "strength": 1000}},
+    {
+      "id": "hollow",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, 22.02, 0],
+          [0.05, 22.91, 0],
+          [0.08, 21.36, 0],
+          [0.1, 21.57, 0],
+          [0.13, 17.9, 0],
+          [0.15, 15.33, 0],
+          [0.165, 13.58, 0],
+          [0.18, 13.44, 0],
+          [0.2, 12.49, 0],
+          [0.22, 10.76, 0],
+          [0.24, 10.2, 0],
+          [0.27, 8.892, 0],
+          [0.3, 8.766, 0],
+          [0.35, 8.776, 0],
+          [0.42, 8.222, 0],
+          [0.5, 8.179, 0],
+          [0.6, 8.192, 0],
+          [0.7, 8.158, 0],
+          [0.85, 8.237, 0],
+          [1, 8.328, 0],
+          [1.15, 8.275, 0],
+          [1.3, 7.999, 0],
+          [1.45, 7.964, 0],
+          [1.6, 7.944, 0],
+          [1.75, 7.948, 0],
+          [1.8, 8.185, 0],
+          [1.84, 8.333, 0],
+          [1.88, 8.59, 0],
+          [1.92, 10.8, 0],
+          [1.96, 12.76, 0],
+          [2, 18.37, 0],
+          [2.05, 14.05, 0]
+        ]
+      }
+    },
+    {
+      "id": "hollow2",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 6.357, 0],
+          [0.05, 6.043, 0],
+          [0.085, 5.653, 0],
+          [0.1, 8.795, 0],
+          [0.15, 7.157, 0],
+          [0.2, 5.622, 0],
+          [0.24, 5.445, 0],
+          [0.3, 7.289, 0],
+          [0.49, 7.261, 0],
+          [0.6, 7.269, 0],
+          [0.75, 7.363, 0],
+          [0.85, 7.424, 0],
+          [1, 7.41, 0],
+          [1.15, 7.433, 0],
+          [1.3, 7.348, 0],
+          [1.45, 7.183, 0],
+          [1.6, 7.033, 0],
+          [1.75, 7.121, 0],
+          [1.85, 6.769, 0],
+          [1.95, 6.433, 0],
+          [2, 6.785, 0]
+        ]
+      }
+    },
+    {"id": "noise", "type": "noise@1"},
+    {"id": "slow", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 59.43}},
+    {
+      "id": "nerve",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.045, 0],
+          [0.2, 1.335, 0],
+          [0.27, 0.3238, 0],
+          [0.5, 0.2967, 0],
+          [1.6, 0.2181, 0],
+          [1.72, 0.6902, 0],
+          [1.85, 0, 0],
+          [2, 1.606, 0]
+        ]
+      }
+    },
+    {"id": "shiver", "type": "mul@1"},
+    {"id": "small", "type": "scale@1", "set": {"mul": 0, "add": 0}},
+    {"id": "small2", "type": "scale@1", "set": {"mul": -3.599, "add": 0}},
+    {"id": "tube", "type": "add@1"},
+    {"id": "tube2", "type": "add@1"},
+    {"id": "reach", "type": "scale@1", "set": {"mul": 0.8838, "add": 0.636}},
+    {"id": "reach2", "type": "scale@1", "set": {"mul": 0.8838, "add": 0.636}},
+    {
+      "id": "nose",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "response": 0.003,
+        "bore": 1.5,
+        "mouth": 0.8,
+        "mouth_length": 1,
+        "closure": 0.778,
+        "place": 0.5,
+        "slit": 1.951,
+        "gap": 3,
+        "chink": 0,
+        "air": 0.1515,
+        "hiss": 0,
+        "level": -9.697
+      }
+    },
+    {
+      "id": "nose2",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "response": 0.003,
+        "bore": 1.5,
+        "mouth": 0.8,
+        "mouth_length": 1,
+        "closure": 0.778,
+        "place": 0.5,
+        "slit": 1.951,
+        "gap": 3,
+        "chink": 0,
+        "air": 0.087,
+        "hiss": 0
+      }
+    },
+    {
+      "id": "side",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -8.576, 0],
+          [0.09, -8.936, 0],
+          [0.1, -32.43, 0],
+          [0.2, -30.5, 0],
+          [0.24, -34.71, 0],
+          [0.28, -79.62, 0],
+          [0.49, -78.1, 0],
+          [0.52, -24.27, 0],
+          [0.6, -24.36, 0],
+          [0.7, -18.61, 0],
+          [0.8, -12.74, 0],
+          [1, -14.41, 0],
+          [1.2, -19.5, 0],
+          [1.3, -19.57, 0],
+          [1.45, -22.94, 0],
+          [1.6, -25.54, 0],
+          [1.72, -28.19, 0],
+          [1.8, -18.99, 0],
+          [1.95, -13.31, 0],
+          [2, -62.1, 0]
+        ]
+      }
+    },
+    {"id": "rough", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 217, "q": 0.6}},
+    {
+      "id": "storm",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 3.082, 0],
+          [0.2, 0.5108, 0],
+          [0.3, 0.06616, 0],
+          [0.5, 0.2322, 0],
+          [1.5, 0.3608, 0],
+          [1.65, 0.9387, 0],
+          [1.8, 1.336, 0],
+          [2, 3.163, 0]
+        ]
+      }
+    },
+    {"id": "squall", "type": "mul@1"},
+    {"id": "gale", "type": "scale@1", "set": {"mul": 0.7365, "add": 1}},
+    {"id": "torn", "type": "mul@1"},
+    {"id": "both", "type": "add@1"},
+    {
+      "id": "swell",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 38.9, 0],
+          [0.03, 21.47, 0],
+          [0.06, -4.888, 0],
+          [0.09, -18.27, 0],
+          [0.12, 2.516, 0],
+          [0.15, -9.901, 0],
+          [0.18, 8.996, 0],
+          [0.21, 2.791, 0],
+          [0.24, -5.863, 0],
+          [0.27, -31.8, 0],
+          [0.3, -13.34, 0],
+          [0.35, -8.541, 0],
+          [0.42, -1.663, 0],
+          [0.48, 6.216, 0],
+          [0.55, -4.511, 0],
+          [0.65, 0.6283, 0],
+          [0.75, -1.205, 0],
+          [0.85, -0.1752, 0],
+          [0.95, 1.207, 0],
+          [1.05, -4.559, 0],
+          [1.15, 2.177, 0],
+          [1.3, 6.082, 0],
+          [1.45, 5.038, 0],
+          [1.6, -1.819, 0],
+          [1.7, 3.571, 0],
+          [1.76, 0.07352, 0],
+          [1.8, -4.749, 0],
+          [1.84, -1.959, 0],
+          [1.88, -8.774, 0],
+          [1.92, -10.87, 0],
+          [1.96, -2.822, 0],
+          [2, -13.07, 0]
+        ]
+      }
+    },
+    {"id": "loud", "type": "gain@1"},
+    {"id": "curl", "type": "mul@1"},
+    {
+      "id": "rasp",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -6.49, 0],
+          [0.15, -4.279, 0],
+          [0.25, -12.15, 0],
+          [2, -4.517, 0]
+        ]
+      }
+    },
+    {"id": "curled", "type": "gain@1"},
+    {"id": "curl3", "type": "mul@1"},
+    {"id": "curled3", "type": "gain@1", "set": {"db": -7.453}},
+    {"id": "bend", "type": "add@1"},
+    {"id": "bend3", "type": "add@1"},
+    {"id": "floor", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 553.4}},
+    {
+      "id": "woods",
+      "type": "reverb@1",
+      "set": {
+        "size": 0.7361,
+        "decay": 2.012,
+        "damping": 0.5,
+        "predelay": 0.006893,
+        "diffusion": 0.7265,
+        "modulation": 0,
+        "low_cut": 600
+      }
+    },
+    {"id": "wetcut", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 1774, "q": 0.7}},
+    {"id": "halo", "type": "eq@1", "set": {"freq": 2933, "q": 1.005, "gain": 2.707}},
+    {"id": "far", "type": "gain@1", "set": {"db": -5.781}},
+    {"id": "bus", "type": "add@1"},
+    {
+      "id": "fade",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [2.3, 0, 0],
+          [2.5, -30, 0]
+        ]
+      }
+    },
+    {"id": "trim", "type": "gain@1"},
+    {"id": "lid", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 6310, "q": 0.7}},
+    {"id": "lid2", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 4500, "q": 0.7}},
+    {"id": "trim2", "type": "gain@1", "set": {"db": -10.9979}},
+    {"id": "lid3", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 7500, "q": 0.9}},
+    {"id": "floor2", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 800, "q": 0.7}},
+    {"id": "cap", "type": "limiter@1", "set": {"ceiling": -1.6}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "blow.trigger"],
+    ["start.trigger", "hollow.trigger"],
+    ["start.trigger", "hollow2.trigger"],
+    ["start.trigger", "nerve.trigger"],
+    ["start.trigger", "side.trigger"],
+    ["start.trigger", "swell.trigger"],
+    ["start.trigger", "rasp.trigger"],
+    ["start.trigger", "fade.trigger"],
+    ["blow.out", "lungs.drive"],
+    ["lungs.pressure", "nose.pressure"],
+    ["lungs.pressure", "nose2.pressure"],
+    ["noise.out", "slow.in"],
+    ["slow.out", "shiver.a"],
+    ["nerve.out", "shiver.b"],
+    ["shiver.out", "small.in"],
+    ["shiver.out", "small2.in"],
+    ["small.out", "tube.a"],
+    ["hollow.out", "tube.b"],
+    ["small2.out", "tube2.a"],
+    ["hollow2.out", "tube2.b"],
+    ["tube.out", "nose.length"],
+    ["tube.out", "reach.in"],
+    ["reach.out", "nose.edge"],
+    ["tube2.out", "nose2.length"],
+    ["tube2.out", "reach2.in"],
+    ["reach2.out", "nose2.edge"],
+    ["side.out", "nose2.level"],
+    ["nose.left", "both.a"],
+    ["nose2.left", "both.b"],
+    ["start.trigger", "storm.trigger"],
+    ["noise.out", "rough.in"],
+    ["rough.out", "squall.a"],
+    ["storm.out", "squall.b"],
+    ["squall.out", "gale.in"],
+    ["gale.out", "torn.a"],
+    ["both.out", "torn.b"],
+    ["torn.out", "loud.in"],
+    ["swell.out", "loud.db"],
+    ["loud.out", "curl.a"],
+    ["loud.out", "curl.b"],
+    ["curl.out", "curled.in"],
+    ["rasp.out", "curled.db"],
+    ["curl.out", "curl3.a"],
+    ["loud.out", "curl3.b"],
+    ["curl3.out", "curled3.in"],
+    ["loud.out", "bend.a"],
+    ["curled.out", "bend.b"],
+    ["bend.out", "bend3.a"],
+    ["curled3.out", "bend3.b"],
+    ["bend3.out", "halo.in"],
+    ["halo.out", "floor.in"],
+    ["floor.out", "woods.left"],
+    ["woods.left", "wetcut.in"],
+    ["wetcut.out", "far.in"],
+    ["floor.out", "bus.a"],
+    ["far.out", "bus.b"],
+    ["bus.out", "trim.in"],
+    ["fade.out", "trim.db"],
+    ["trim.out", "lid.in"],
+    ["lid.out", "lid2.in"],
+    ["lid2.out", "trim2.in"],
+    ["trim2.out", "lid3.in"],
+    ["lid3.out", "floor2.in"],
+    ["floor2.out", "cap.left"],
+    ["cap.left", "out.left"],
+    ["cap.left", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "voices",
+ "family": "scream",
+ "ucs": "VOICES / SCREAM",
+ "title": "Scream",
+ "pattern": "physical-voices",
+ "description": "Single human screams: a child, a woman."
+}

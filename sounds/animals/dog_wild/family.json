@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "dog_wild",
+ "ucs": "ANIMALS / DOG WILD",
+ "title": "Wild dog",
+ "pattern": "physical-voices",
+ "description": "Wild members of the dog family and their kin: fox screams and hyena laughs."
+}

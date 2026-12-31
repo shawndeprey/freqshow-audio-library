@@ -1,0 +1,323 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Calf call",
+  "description": "A young calf calling its mother once. The mouth snaps open, the voice climbs and grows hoarse, and the call stops short after about 0.9 seconds.",
+  "tags": ["calf", "cow", "cattle", "call", "young-animal", "farm", "hoarse"],
+  "library_id": "animals/calf_call",
+  "library_version": 1,
+  "max_duration": 0.94,
+  "seed": 11,
+  "gain_db": 2.08,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.01, 1.282, 0],
+          [0.035, 0.2171, 0],
+          [0.06, 0.5122, 0],
+          [0.09, 0.2415, 0],
+          [0.13, 0.4264, 0],
+          [0.18, 0.3108, 0],
+          [0.24, 0.3411, 0],
+          [0.3, 0.3411, 0],
+          [0.36, 0.3492, 0],
+          [0.42, 0.3931, 0],
+          [0.48, 0.4262, 0],
+          [0.54, 0.4548, 0],
+          [0.6, 0.5358, 0],
+          [0.66, 0.4936, 0],
+          [0.7, 0.4497, 0],
+          [0.74, 0.471, 0],
+          [0.78, 0.4669, 0],
+          [0.82, 0.4875, 0],
+          [0.86, 0.436, 0],
+          [0.885, 0.2506, 0],
+          [0.905, 0.06623, 0],
+          [0.92, 0.01393, 0],
+          [0.94, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, 0.0204, 0],
+          [0.05, 0.2195, 0],
+          [0.09, 0.1627, 0],
+          [0.16, 0.22, 0],
+          [0.26, 0.2846, 0],
+          [0.36, 0.3307, 0],
+          [0.46, 0.3656, 0],
+          [0.56, 0.3975, 0],
+          [0.64, 0.4362, 0],
+          [0.7, 0.4601, 0],
+          [0.76, 0.4152, 0],
+          [0.8, 0.3914, 0],
+          [0.84, 0.06753, 0],
+          [0.88, 0.6031, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, 0.05, 0],
+          [0.04, 0.05, 0],
+          [0.07, 3.657, 0],
+          [0.12, 3.258, 0],
+          [0.4, 7.145, 0],
+          [0.7, 7.64, 0],
+          [0.8, 5.335, 0],
+          [0.88, 0.6202, 0]
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, 0.09923, 0],
+          [0.1, 0.06587, 0],
+          [0.4, 0.02289, 0],
+          [0.7, -0.05958, 0],
+          [0.88, 0.06143, 0]
+        ]
+      }
+    },
+    {
+      "id": "grit",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, 0.1645, 0],
+          [0.1, 0, 0],
+          [0.35, 0, 0],
+          [0.55, 0.03093, 0],
+          [0.68, 0.004457, 0],
+          [0.76, 0.2542, 0],
+          [0.8, 0.3358, 0],
+          [0.88, 0.5597, 0]
+        ]
+      }
+    },
+    {
+      "id": "haze",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, -26.42, 0],
+          [0.08, -5.973, 0],
+          [0.3, -17.13, 0],
+          [0.55, -15.33, 0],
+          [0.7, -5.778, 0],
+          [0.8, -2.242, 0],
+          [0.86, -16.31, 0],
+          [0.9, -17.43, 0]
+        ]
+      }
+    },
+    {
+      "id": "lips",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.01, 513.3, 0],
+          [0.04, 1319, 0],
+          [0.065, 3502, 0],
+          [0.1, 10140, 0],
+          [0.5, 10520, 0],
+          [0.8, 12940, 0],
+          [0.9, 7706, 0]
+        ]
+      }
+    },
+    {
+      "id": "hollow",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, 735.7, 0],
+          [0.15, 736.9, 0],
+          [0.4, 817.5, 0],
+          [0.68, 870.8, 0],
+          [0.76, 816, 0],
+          [0.8, 732.3, 0],
+          [0.87, 731.8, 0]
+        ]
+      }
+    },
+    {
+      "id": "hollowness",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, 9.513, 0],
+          [0.12, 16.27, 0],
+          [0.5, 18.64, 0],
+          [0.75, 13.79, 0],
+          [0.88, 15.08, 0]
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, 988.9, 0],
+          [0.08, 1080, 0],
+          [0.12, 1397, 0],
+          [0.4, 1491, 0],
+          [0.68, 1685, 0],
+          [0.78, 1576, 0],
+          [0.86, 1419, 0]
+        ]
+      }
+    },
+    {
+      "id": "early",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.02, 13.23, 0],
+          [0.08, 14.29, 0],
+          [0.2, 14.28, 0],
+          [0.32, 4.926, 0],
+          [0.42, 0.212, 0],
+          [0.9, 0.1141, 0]
+        ]
+      }
+    },
+    {"id": "early_ring", "type": "eq@1", "set": {"freq": 1104, "q": 4.15}},
+    {"id": "gust", "type": "noise@1"},
+    {"id": "soft", "type": "svf@1", "set": {"cutoff": 188.9, "q": 0.6}},
+    {"id": "shake", "type": "mul@1"},
+    {"id": "shake_push", "type": "scale@1", "set": {"mul": 11.36, "add": 1}},
+    {"id": "shake_ct", "type": "scale@1", "set": {"mul": 3.594}},
+    {"id": "shake_gap", "type": "scale@1", "set": {"mul": 3.047}},
+    {"id": "effort", "type": "mul@1"},
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "response": 0.004, "strength": 3438}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "trachea_length": 16.98,
+        "trachea_area": 1.642,
+        "larynx_length": 2.027,
+        "larynx_area": 0.434,
+        "wall": 0.6536,
+        "loss": 0.01083,
+        "ta": 0.159,
+        "convergence": 0.03247,
+        "chink": 0.6384,
+        "air": 0.9895,
+        "length": 18.75,
+        "bore": 1.711,
+        "mouth_length": 8.158,
+        "fold_length": 1.037,
+        "fold_thickness": 0.2135,
+        "fold_depth": 0.6242,
+        "level": -7.304,
+        "response": 0.003,
+        "width": 0
+      }
+    },
+    {
+      "id": "breathy",
+      "type": "airway@1",
+      "set": {
+        "gap": 3,
+        "ct": 0.3,
+        "ta": 0.2,
+        "chink": 0,
+        "wall": 1,
+        "trachea_length": 2,
+        "trachea_area": 0.5,
+        "air": 1.981,
+        "loss": 0.02638,
+        "length": 18.64,
+        "bore": 3.299,
+        "mouth_length": 8,
+        "fold_length": 1.05,
+        "fold_thickness": 0.22,
+        "fold_depth": 0.6,
+        "response": 0.003,
+        "width": 0
+      }
+    },
+    {"id": "cheeks", "type": "svf@1", "set": {"q": 0.7}},
+    {"id": "thin", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 98.31, "q": 0.7}},
+    {"id": "low", "type": "eq@1", "set": {"mode": "low_shelf", "freq": 303.9, "gain": 12.91, "q": 0.7}},
+    {"id": "throat_hollow", "type": "eq@1", "set": {"q": 3.795}},
+    {"id": "tongue", "type": "eq@1", "set": {"gain": 6.331, "q": 3.967}},
+    {"id": "dip", "type": "eq@1", "set": {"freq": 1887, "gain": 1.388, "q": 3.443}},
+    {"id": "gum", "type": "eq@1", "set": {"freq": 2563, "gain": 1.603, "q": 5.178}},
+    {"id": "palate", "type": "eq@1", "set": {"freq": 3157, "gain": 5.315, "q": 4.052}},
+    {"id": "crown", "type": "eq@1", "set": {"freq": 6507, "gain": -4.862, "q": 2.403}},
+    {"id": "teeth", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 4160, "gain": -13.14, "q": 0.7}},
+    {"id": "trim", "type": "gain@1", "set": {"db": 2}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "press.trigger"],
+    ["start.trigger", "grit.trigger"],
+    ["start.trigger", "haze.trigger"],
+    ["start.trigger", "lips.trigger"],
+    ["start.trigger", "hollow.trigger"],
+    ["start.trigger", "hollowness.trigger"],
+    ["start.trigger", "second.trigger"],
+    ["start.trigger", "early.trigger"],
+    ["early.out", "early_ring.gain"],
+    ["gust.out", "soft.in"],
+    ["soft.out", "shake.a"],
+    ["grit.out", "shake.b"],
+    ["shake.out", "shake_push.in"],
+    ["shake.out", "shake_ct.in"],
+    ["shake.out", "shake_gap.in"],
+    ["push.out", "effort.a"],
+    ["shake_push.out", "effort.b"],
+    ["effort.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["lungs.pressure", "breathy.pressure"],
+    ["stretch.out", "throat.ct"],
+    ["shake_ct.out", "throat.ct"],
+    ["jaw.out", "throat.mouth"],
+    ["jaw.out", "breathy.mouth"],
+    ["press.out", "throat.gap"],
+    ["shake_gap.out", "throat.gap"],
+    ["haze.out", "breathy.level"],
+    ["throat.left", "cheeks.in"],
+    ["breathy.left", "cheeks.in"],
+    ["lips.out", "cheeks.cutoff"],
+    ["cheeks.out", "thin.in"],
+    ["thin.out", "low.in"],
+    ["low.out", "throat_hollow.in"],
+    ["hollow.out", "throat_hollow.freq"],
+    ["hollowness.out", "throat_hollow.gain"],
+    ["throat_hollow.out", "tongue.in"],
+    ["second.out", "tongue.freq"],
+    ["tongue.out", "early_ring.in"],
+    ["early_ring.out", "dip.in"],
+    ["dip.out", "gum.in"],
+    ["gum.out", "palate.in"],
+    ["palate.out", "crown.in"],
+    ["crown.out", "teeth.in"],
+    ["teeth.out", "trim.in"],
+    ["trim.out", "out.left"],
+    ["trim.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

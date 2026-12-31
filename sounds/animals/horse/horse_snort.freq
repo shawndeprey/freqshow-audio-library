@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Horse snort",
+  "description": "A horse snorting once. A short, quiet breath gathers, then a hard blow makes the nostrils flutter. About 0.8 seconds, with no voice.",
+  "tags": ["horse", "snort", "breath", "animal", "stable", "farm", "short"],
+  "library_id": "animals/horse_snort",
+  "library_version": 1,
+  "max_duration": 0.81,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.02, 0],
+          [0.03828, 0.201, 0],
+          [0.1359, 0.1087, 0],
+          [0.2012, 0.5025, 0],
+          [0.2056, 0.6804, 0],
+          [0.238, 0.8716, 0],
+          [0.2895, 0.8274, 0],
+          [0.3461, 1, 0],
+          [0.4203, 0.5488, 0],
+          [0.4939, 0.5131, 0],
+          [0.6353, 0.3979, 0],
+          [0.6849, 0.6489, 0],
+          [0.7545, 0.1567, 0],
+          [0.86, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "beat",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 26.43, 0],
+          [0.75, 25.73, 0]
+        ]
+      }
+    },
+    {
+      "id": "depth",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.23, 0, 0],
+          [0.27, 0.4977, 0],
+          [0.4, 0.6922, 0],
+          [0.7, 0.5816, 0],
+          [0.8, 0.8062, 0]
+        ]
+      }
+    },
+    {
+      "id": "nostril",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.1736, 0],
+          [0.19, 0.5721, 0],
+          [0.25, 0.5331, 0],
+          [0.35, 0.6052, 0],
+          [0.6, 0.3581, 0],
+          [0.8, 0.6901, 0]
+        ]
+      }
+    },
+    {
+      "id": "jet",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.2, 0, 0],
+          [0.235, 3.868, 0],
+          [0.35, 1.823, 0],
+          [0.6, 0, 0],
+          [0.8, 0.8655, 0]
+        ]
+      }
+    },
+    {
+      "id": "airy",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.1466, 0],
+          [0.2, 0.08245, 0],
+          [0.25, 1.054, 0],
+          [0.35, 0.6175, 0],
+          [0.6, 1.122, 0],
+          [0.8, 0.343, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 5.632, 0],
+          [0.2, 2.672, 0],
+          [0.25, 11.56, 0],
+          [0.45, 4.404, 0],
+          [0.7, 1.587, 0]
+        ]
+      }
+    },
+    {"id": "flutter", "type": "lfo@1", "set": {"shape": "sine", "phase": 0.8838}},
+    {"id": "wave", "type": "mul@1"},
+    {"id": "ply", "type": "scale@1", "set": {"mul": 0.2246, "add": 0}},
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "response": 0.004, "capacity": 40, "strength": 6689}},
+    {"id": "wet", "type": "noise@1"},
+    {"id": "wetlow", "type": "svf@1", "set": {"cutoff": 329.6}},
+    {"id": "slap", "type": "scale@1", "set": {"mul": 0.09676}},
+    {"id": "gust", "type": "scale@1", "set": {"mul": 5.6, "add": 1}},
+    {"id": "force", "type": "mul@1"},
+    {"id": "gasp", "type": "scale@1", "set": {"mul": 1.1, "add": 0}},
+    {"id": "mic_l", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 99.61}},
+    {"id": "mic_r", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 100}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "response": 0.002,
+        "width": 0.03534,
+        "gap": 4.739,
+        "convergence": 0.1,
+        "level": -10.969,
+        "length": 42.47,
+        "bore": 3.289,
+        "mouth_length": 6.21,
+        "larynx_length": 0.3673,
+        "larynx_area": 1.115,
+        "loss": 0.005827,
+        "wall": 2.073,
+        "skin": 0.1,
+        "closure": 0.2606,
+        "place": 0.6968,
+        "velum": 0.2998,
+        "nose_length": 22.88,
+        "nose_area": 1.183,
+        "nose_place": 0.5385,
+        "fold_length": 3,
+        "fold_thickness": 0.6,
+        "fold_depth": 2,
+        "trachea_length": 34.99,
+        "trachea_area": 54.79
+      }
+    },
+    {"id": "top_l", "type": "svf@1", "set": {"cutoff": 12420}},
+    {"id": "top_r", "type": "svf@1", "set": {"cutoff": 13000}},
+    {"id": "recorder", "type": "limiter@1", "set": {"ceiling": -1.2, "release": 0.03}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "beat.trigger"],
+    ["beat.out", "flutter.freq"],
+    ["start.trigger", "depth.trigger"],
+    ["depth.out", "wave.b"],
+    ["start.trigger", "nostril.trigger"],
+    ["nostril.out", "throat.lips"],
+    ["start.trigger", "jet.trigger"],
+    ["jet.out", "throat.hiss"],
+    ["start.trigger", "airy.trigger"],
+    ["airy.out", "throat.air"],
+    ["start.trigger", "jaw.trigger"],
+    ["jaw.out", "throat.mouth"],
+    ["push.out", "lungs.drive"],
+    ["wet.out", "wetlow.in"],
+    ["wetlow.out", "slap.in"],
+    ["wetlow.out", "gust.in"],
+    ["slap.out", "throat.lips"],
+    ["lungs.pressure", "force.a"],
+    ["gust.out", "force.b"],
+    ["force.out", "throat.pressure"],
+    ["flutter.out", "wave.a"],
+    ["wave.out", "ply.in"],
+    ["ply.out", "throat.lips"],
+    ["throat.left", "mic_l.in"],
+    ["throat.right", "mic_r.in"],
+    ["mic_l.out", "top_l.in"],
+    ["mic_r.out", "top_r.in"],
+    ["top_l.out", "recorder.left"],
+    ["top_r.out", "recorder.right"],
+    ["wave.out", "gasp.in"],
+    ["gasp.out", "force.b"],
+    ["recorder.left", "out.left"],
+    ["recorder.right", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

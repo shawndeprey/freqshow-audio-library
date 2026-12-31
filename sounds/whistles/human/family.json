@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "whistles",
+ "family": "human",
+ "ucs": "WHISTLES / HUMAN",
+ "title": "Human whistle",
+ "pattern": "physical-voices",
+ "description": "Whistling with the lips: a wolf whistle."
+}

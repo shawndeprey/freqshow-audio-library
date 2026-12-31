@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "human",
+ "family": "breath_gear",
+ "ucs": "HUMAN / BREATH",
+ "title": "Breathing through gear",
+ "pattern": "physical-voices",
+ "description": "Breathing through masks and regulators: a respirator, a gas mask, a scuba regulator, a masked villain."
+}

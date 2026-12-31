@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "creatures",
+ "family": "humanoid",
+ "ucs": "CREATURES / HUMANOID",
+ "title": "Humanoid creature",
+ "pattern": "physical-voices",
+ "description": "Two-legged fantasy and horror creatures: goblins, orcs, trolls, ogres, werewolves, zombies and demons."
+}

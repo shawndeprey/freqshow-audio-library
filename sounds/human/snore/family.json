@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "human",
+ "family": "snore",
+ "ucs": "HUMAN / SNORE",
+ "title": "Snore",
+ "pattern": "physical-voices",
+ "description": "Snoring in sleep, one breath at a time."
+}

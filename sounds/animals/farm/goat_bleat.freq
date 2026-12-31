@@ -1,0 +1,269 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Goat bleat",
+  "description": "A goat bleating once. A weak catch in the voice is followed by six quick, bright pulses, the last lower and darker. About 0.8 seconds.",
+  "tags": ["goat", "bleat", "animal", "farm", "mountain", "bright", "short"],
+  "library_id": "animals/goat_bleat",
+  "library_version": 1,
+  "max_duration": 0.76,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "press",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, 0.1276, 0],
+          [0.1, 0.03089, 0],
+          [0.3, 0.03341, 0],
+          [0.5, -0.009814, 0],
+          [0.63, -0.02697, 0],
+          [0.75, 0.2616, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, 2.764, 0],
+          [0.12, 4.43, 0],
+          [0.32, 4.845, 0],
+          [0.5, 5.09, 0],
+          [0.61, 2.949, 0],
+          [0.7, 1.713, 0]
+        ]
+      }
+    },
+    {
+      "id": "ring",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, -3.732, 0],
+          [0.12, 7.413, 0],
+          [0.32, 4.666, 0],
+          [0.5, 6.52, 0],
+          [0.61, 2.773, 0],
+          [0.7, -0.7618, 0]
+        ]
+      }
+    },
+    {"id": "thin", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 532.6, "q": 0.8351}},
+    {"id": "bar", "type": "eq@1", "set": {"mode": "peak", "freq": 1408, "q": 3, "gain": 3}},
+    {"id": "dip", "type": "eq@1", "set": {"mode": "peak", "freq": 1614, "q": 3, "gain": -4}},
+    {"id": "thin2", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 532.1, "q": 0.8}},
+    {
+      "id": "sigh",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.09, 0.35, 0],
+          [0.2, 0.4181, 0],
+          [0.35, 0.395, 0],
+          [0.5, 0.4, 0],
+          [0.6, 0.4, 0],
+          [0.68, 0.35, 0],
+          [0.74, 0.18, 0],
+          [0.86, 0, 0]
+        ]
+      }
+    },
+    {"id": "chest", "type": "breath@1", "set": {"variation": 0, "response": 0.004, "strength": 2997}},
+    {
+      "id": "husk",
+      "type": "airway@1",
+      "set": {
+        "trachea_length": 12,
+        "trachea_area": 1.5,
+        "larynx_length": 1,
+        "larynx_area": 0.4,
+        "wall": 0.6,
+        "loss": 0.02,
+        "gap": 3,
+        "ta": 0.15,
+        "ct": 0.4,
+        "air": 1.045,
+        "length": 9.171,
+        "bore": 1.6,
+        "mouth_length": 3.5,
+        "mouth": 4,
+        "fold_length": 0.7,
+        "fold_thickness": 0.12,
+        "fold_depth": 0.4,
+        "response": 0.003,
+        "width": 0,
+        "level": -19.77
+      }
+    },
+    {"id": "horn", "type": "eq@1", "set": {"freq": 3406, "gain": 10.43, "q": 6.055}},
+    {"id": "hollow", "type": "eq@1", "set": {"freq": 1061, "gain": -24, "q": 4.14}},
+    {"id": "brow", "type": "eq@1", "set": {"mode": "peak", "freq": 2086, "q": 3, "gain": 3}},
+    {"id": "teeth", "type": "eq@1", "set": {"mode": "peak", "freq": 3819, "q": 2.5, "gain": 6}},
+    {"id": "shell", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 4520, "q": 0.8}},
+    {"id": "head", "type": "svf@1", "set": {"cutoff": 14340, "q": 0.7}},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.012, 3.589, 0],
+          [0.025, 1.612, 0],
+          [0.04, 0.05858, 0],
+          [0.055, 0.09199, 0],
+          [0.07, 0.001029, 0],
+          [0.095, 0.5371, 0],
+          [0.108, 0.7201, 0],
+          [0.12, 0.6172, 0],
+          [0.135, 0.9131, 0],
+          [0.142, 0.1923, 0],
+          [0.155, 0.0226, 0],
+          [0.185, 0.5889, 0],
+          [0.198, 0.5883, 0],
+          [0.213, 0.7058, 0],
+          [0.23, 1.228, 0],
+          [0.237, 0.002046, 0],
+          [0.25, 0.06278, 0],
+          [0.28, 0.4874, 0],
+          [0.293, 0.6737, 0],
+          [0.308, 0.819, 0],
+          [0.325, 1.087, 0],
+          [0.334, 0.1436, 0],
+          [0.348, 0.2035, 0],
+          [0.376, 0.391, 0],
+          [0.39, 0.7589, 0],
+          [0.405, 0.7721, 0],
+          [0.42, 1.167, 0],
+          [0.429, 0.02895, 0],
+          [0.445, 0.06452, 0],
+          [0.475, 0.4821, 0],
+          [0.488, 0.501, 0],
+          [0.503, 0.9099, 0],
+          [0.516, 0.9944, 0],
+          [0.526, 0.1541, 0],
+          [0.54, 0.08237, 0],
+          [0.575, 0.4042, 0],
+          [0.592, 0.3152, 0],
+          [0.608, 0.5602, 0],
+          [0.622, 0.7503, 0],
+          [0.63, 0.04454, 0],
+          [0.645, 0.1165, 0],
+          [0.68, 0.2942, 0],
+          [0.72, 0.1792, 0],
+          [0.76, 0.2607, 0],
+          [0.85, 0, 1]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.03, 0.2102, 0],
+          [0.1, 0.2982, 0],
+          [0.125, 0.5877, 0],
+          [0.145, 0.548, 0],
+          [0.18, 0.4267, 0],
+          [0.2, 0.4481, 0],
+          [0.225, 0.5504, 0],
+          [0.245, 0.4843, 0],
+          [0.275, 0.3713, 0],
+          [0.297, 0.4595, 0],
+          [0.322, 0.5786, 0],
+          [0.342, 0.5025, 0],
+          [0.37, 0.3463, 0],
+          [0.392, 0.5062, 0],
+          [0.415, 0.5831, 0],
+          [0.437, 0.4696, 0],
+          [0.467, 0.4206, 0],
+          [0.49, 0.4571, 0],
+          [0.513, 0.5726, 0],
+          [0.533, 0.4892, 0],
+          [0.565, 0.3566, 0],
+          [0.592, 0.1646, 0],
+          [0.615, 0.4679, 0],
+          [0.64, 0.3484, 0],
+          [0.7, 0.3597, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "mul@1"},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "trachea_length": 12.03,
+        "trachea_area": 1.574,
+        "larynx_length": 0.9027,
+        "larynx_area": 0.3793,
+        "wall": 0.1189,
+        "loss": 0.004924,
+        "ta": 0.236,
+        "convergence": 0.01156,
+        "chink": 0.1561,
+        "air": 1.045,
+        "length": 7.841,
+        "bore": 0.7986,
+        "mouth_length": 2.198,
+        "fold_length": 0.7119,
+        "fold_thickness": 0.1186,
+        "fold_depth": 0.3833,
+        "level": -2.998,
+        "response": 0.003,
+        "width": 0
+      }
+    },
+    {
+      "id": "bounce_left",
+      "type": "delay@1",
+      "set": {"feedback": 0, "damp": 20000, "mix": 1, "time": 0.001, "max_time": 0.02}
+    },
+    {
+      "id": "bounce_right",
+      "type": "delay@1",
+      "set": {"feedback": 0, "damp": 20000, "mix": 1, "time": 0.000974, "max_time": 0.02}
+    },
+    {"id": "near_right", "type": "gain@1", "set": {"db": 1.8}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "press.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "ring.trigger"],
+    ["ring.out", "shell.gain"],
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["throat.left", "thin.in"],
+    ["thin.out", "thin2.in"],
+    ["thin2.out", "horn.in"],
+    ["start.trigger", "sigh.trigger"],
+    ["sigh.out", "chest.drive"],
+    ["chest.pressure", "husk.pressure"],
+    ["husk.left", "thin2.in"],
+    ["horn.out", "hollow.in"],
+    ["hollow.out", "bar.in"],
+    ["bar.out", "dip.in"],
+    ["dip.out", "brow.in"],
+    ["brow.out", "teeth.in"],
+    ["teeth.out", "shell.in"],
+    ["shell.out", "head.in"],
+    ["push.out", "lungs.a"],
+    ["chest.pressure", "lungs.b"],
+    ["lungs.out", "throat.pressure"],
+    ["stretch.out", "throat.ct"],
+    ["jaw.out", "throat.mouth"],
+    ["press.out", "throat.gap"],
+    ["head.out", "bounce_left.in"],
+    ["head.out", "bounce_right.in"],
+    ["bounce_right.out", "near_right.in"],
+    ["bounce_left.out", "out.left"],
+    ["near_right.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "human",
+ "family": "breath",
+ "ucs": "HUMAN / BREATH",
+ "title": "Breath",
+ "pattern": "physical-voices",
+ "description": "Human breathing without a voice: gasps, sighs and panting."
+}

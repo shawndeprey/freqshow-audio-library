@@ -1,0 +1,223 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Sheep baa",
+  "description": "An adult sheep bleating once. A steady call flutters quickly in strength from start to end, beginning with the mouth nearly shut. About 1.4 seconds.",
+  "tags": ["sheep", "baa", "bleat", "animal", "farm", "pasture", "adult"],
+  "library_id": "animals/sheep_baa",
+  "library_version": 1,
+  "max_duration": 1.367,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.006, 0, 0],
+          [0.045, 0.5761, 0],
+          [0.14, 0.4503, 0],
+          [0.23, 0.5069, 0],
+          [0.32, 0.9609, 0],
+          [0.5, 0.8388, 0],
+          [0.7, 0.9566, 0],
+          [0.92, 0.9293, 0],
+          [1.1, 0.8848, 0],
+          [1.19, 0.722, 0],
+          [1.28, 0.6622, 0],
+          [1.339, 0, 1],
+          [1.36, 0, 1]
+        ]
+      }
+    },
+    {
+      "id": "rate",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 7.724, 0],
+          [0.23, 11.66, 0],
+          [0.45, 11.61, 0],
+          [0.6, 10.5, 0],
+          [0.72, 11.64, 0],
+          [0.88, 12.49, 0],
+          [1, 10.78, 0],
+          [1.15, 10.98, 0],
+          [1.3, 11.68, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.05, -0.006231, 0],
+          [0.23, 0.04214, 0],
+          [0.4, 0.06072, 0],
+          [0.68, 0.1469, 0],
+          [0.95, 0.0645, 0],
+          [1.28, -0.1496, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.05, 1.391, 0],
+          [0.14, 0.1, 0],
+          [0.21, 1.053, 0],
+          [0.25, 6.782, 0],
+          [0.32, 41.09, 0],
+          [0.6, 16.51, 0],
+          [0.95, 21.5, 0],
+          [1.28, 13.1, 0]
+        ]
+      }
+    },
+    {"id": "tremble", "type": "lfo@1", "set": {"phase": 0.067}},
+    {"id": "chew", "type": "lfo@1", "set": {"phase": 0.959}},
+    {"id": "chew_range", "type": "map@1", "set": {"in_lo": -0.8997, "in_hi": -0.1123, "out_lo": 0.8422, "out_hi": 1}},
+    {"id": "opening", "type": "mul@1"},
+    {"id": "arching", "type": "lfo@1", "set": {"phase": 0.057}},
+    {"id": "pulse", "type": "map@1", "set": {"in_lo": -0.9024, "in_hi": -0.04353, "out_hi": 1}},
+    {
+      "id": "rest",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.07261, 0],
+          [0.09, 0.07261, 0],
+          [0.2, 0.0342, 0],
+          [0.34, 0.07998, 0],
+          [0.8, 0.2, 0],
+          [1.28, 0.1124, 0]
+        ]
+      }
+    },
+    {"id": "effort", "type": "mul@1"},
+    {"id": "press", "type": "map@1", "set": {"in_lo": -0.2835, "in_hi": 0.1108, "out_lo": -0.05, "out_hi": 0.06359}},
+    {"id": "arch", "type": "scale@1", "set": {"mul": 0.3, "add": 0}},
+    {"id": "tight", "type": "add@1"},
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 3439, "response": 0.002284, "capacity": 20}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "trachea_length": 18.32,
+        "trachea_area": 4.311,
+        "larynx_length": 2,
+        "larynx_area": 0.1586,
+        "wall": 0.7838,
+        "loss": 0.00302,
+        "skin": 0.4103,
+        "ta": 0.1901,
+        "lc": 0.4963,
+        "convergence": 0.06212,
+        "chink": 1.062,
+        "air": 1.698,
+        "response": 0.00406,
+        "width": 0.63,
+        "length": 19.41,
+        "bore": 1.635,
+        "mouth_length": 7.88,
+        "fold_length": 1.005,
+        "fold_thickness": 0.1271,
+        "fold_depth": 0.6808,
+        "taper": 0.8934,
+        "level": -16.01
+      }
+    },
+    {
+      "id": "ground",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.0005662, 0],
+          [0.7, 0.0005289, 0],
+          [1.3, 0.000496, 0]
+        ]
+      }
+    },
+    {"id": "ground_right", "type": "scale@1", "set": {"mul": 0.9797, "add": 0}},
+    {"id": "bounce_left", "type": "delay@1", "set": {"feedback": 0, "damp": 20000, "mix": 0.4741, "max_time": 0.02}},
+    {"id": "bounce_right", "type": "delay@1", "set": {"feedback": 0, "damp": 20000, "mix": 0.2999, "max_time": 0.02}},
+    {"id": "air_left", "type": "svf@1", "set": {"cutoff": 8889, "q": 0.6}},
+    {"id": "air_right", "type": "svf@1", "set": {"cutoff": 8889, "q": 0.6}},
+    {
+      "id": "close_left",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.417, 0],
+          [1.335, 1.417, 0],
+          [1.366, 0, 1]
+        ]
+      }
+    },
+    {
+      "id": "close_right",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1, 0],
+          [1.335, 1, 0],
+          [1.366, 0, 1]
+        ]
+      }
+    },
+    {"id": "end_left", "type": "mul@1"},
+    {"id": "end_right", "type": "mul@1"},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "rest.trigger"],
+    ["rest.out", "pulse.out_lo"],
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "rate.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "ground.trigger"],
+    ["start.trigger", "close_left.trigger"],
+    ["start.trigger", "close_right.trigger"],
+    ["start.trigger", "tremble.reset"],
+    ["rate.out", "tremble.freq"],
+    ["tremble.out", "pulse.in"],
+    ["tremble.out", "press.in"],
+    ["arching.out", "arch.in"],
+    ["stretch.out", "tight.a"],
+    ["arch.out", "tight.b"],
+    ["push.out", "effort.a"],
+    ["pulse.out", "effort.b"],
+    ["effort.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["press.out", "throat.gap"],
+    ["tight.out", "throat.ct"],
+    ["jaw.out", "opening.a"],
+    ["chew.out", "chew_range.in"],
+    ["chew_range.out", "opening.b"],
+    ["opening.out", "throat.mouth"],
+    ["rate.out", "chew.freq"],
+    ["start.trigger", "chew.reset"],
+    ["rate.out", "arching.freq"],
+    ["start.trigger", "arching.reset"],
+    ["ground.out", "bounce_left.time"],
+    ["ground.out", "ground_right.in"],
+    ["ground_right.out", "bounce_right.time"],
+    ["throat.left", "bounce_left.in"],
+    ["throat.right", "bounce_right.in"],
+    ["bounce_left.out", "air_left.in"],
+    ["bounce_right.out", "air_right.in"],
+    ["air_left.out", "end_left.a"],
+    ["close_left.out", "end_left.b"],
+    ["air_right.out", "end_right.a"],
+    ["close_right.out", "end_right.b"],
+    ["end_left.out", "out.left"],
+    ["end_right.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

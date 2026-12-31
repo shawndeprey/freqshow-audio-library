@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "wild",
+ "ucs": "ANIMALS / WILD",
+ "title": "Wild animal",
+ "pattern": "physical-voices",
+ "description": "Wild mammals: elephant screams and trumpets, an elk's bugle, a boar's grunt."
+}

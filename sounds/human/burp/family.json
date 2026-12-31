@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "human",
+ "family": "burp",
+ "ucs": "HUMAN / BURP",
+ "title": "Burp",
+ "pattern": "physical-voices",
+ "description": "Human burps and belches, short and wet."
+}

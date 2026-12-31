@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "primate",
+ "ucs": "ANIMALS / PRIMATE",
+ "title": "Primate",
+ "pattern": "physical-voices",
+ "description": "Monkeys and apes: screeches and calls."
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "voices",
+ "family": "baby",
+ "ucs": "VOICES / BABY",
+ "title": "Baby",
+ "pattern": "physical-voices",
+ "description": "Baby and toddler voices without words: coos."
+}

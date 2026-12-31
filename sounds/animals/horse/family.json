@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "horse",
+ "ucs": "ANIMALS / HORSE",
+ "title": "Horse and donkey",
+ "pattern": "physical-voices",
+ "description": "The horse family: whinnies, snorts and a donkey's bray."
+}

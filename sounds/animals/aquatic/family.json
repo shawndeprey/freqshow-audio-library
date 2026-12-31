@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "aquatic",
+ "ucs": "ANIMALS / AQUATIC",
+ "title": "Sea animal",
+ "pattern": "physical-voices",
+ "description": "Animals that live in water: a seal's bark, a whale's breath."
+}

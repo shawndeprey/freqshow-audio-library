@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "songbird",
+ "ucs": "BIRDS / SONGBIRD",
+ "title": "Songbird",
+ "pattern": "physical-voices",
+ "description": "Singing and cooing birds: a wood pigeon's coo."
+}

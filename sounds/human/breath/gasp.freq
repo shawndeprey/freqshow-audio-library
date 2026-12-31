@@ -1,0 +1,260 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Gasp (woman)",
+  "description": "A woman's shocked gasp. Air is snatched in with a cry caught in it, then the last of the breath goes, in about 0.4 seconds.",
+  "tags": ["gasp", "woman", "female", "shock", "surprise", "breath", "short"],
+  "library_id": "human/gasp",
+  "library_version": 1,
+  "max_duration": 0.418,
+  "seed": 11,
+  "gain_db": 2.86,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.2202, 0],
+          [0.02, -0.5011, 0],
+          [0.06, -0.7688, 0],
+          [0.1, -0.7251, 0],
+          [0.15, -1.119, 0],
+          [0.19, -1.238, 0],
+          [0.23, -0.5732, 0],
+          [0.27, -0.5128, 0],
+          [0.32, -0.4259, 0],
+          [0.35, -0.1812, 0],
+          [0.38, -0.01067, 0],
+          [0.46, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.23, 0],
+          [0.06, 1.36, 0],
+          [0.12, 1.08, 0],
+          [0.31, 1.111, 0],
+          [0.36, 1.568, 0],
+          [0.46, 2.542, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.7488, 0],
+          [0.05, 0.6713, 0],
+          [0.08, 0.7397, 0],
+          [0.12, 0.7698, 0],
+          [0.17, 0.7866, 0],
+          [0.21, 0.7938, 0],
+          [0.24, 0.7535, 0],
+          [0.28, 0.7421, 0],
+          [0.32, 0.7151, 0],
+          [0.46, 0.6972, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.1728, 0],
+          [0.15, 0.5107, 0],
+          [0.3, 0.2873, 0],
+          [0.46, 0.325, 0]
+        ]
+      }
+    },
+    {
+      "id": "tongue",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.3905, 0],
+          [0.46, 0.3964, 0]
+        ]
+      }
+    },
+    {
+      "id": "height",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.57, 0],
+          [0.46, 0.5193, 0]
+        ]
+      }
+    },
+    {
+      "id": "sigh",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.0744, 0],
+          [0.05, -0.1963, 0],
+          [0.1, -0.4659, 0],
+          [0.2, -0.4111, 0],
+          [0.3, -0.4, 0],
+          [0.36, -0.3001, 0],
+          [0.42, -0.1979, 0],
+          [0.46, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "breathiness",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.1669, 0],
+          [0.46, 0.2597, 0]
+        ]
+      }
+    },
+    {
+      "id": "lungs",
+      "type": "breath@1",
+      "set": {"variation": 0, "response": 0.006, "capacity": 20, "strength": 4596, "initial": 0.1}
+    },
+    {"id": "twitch", "type": "wander@1", "set": {"rate": 50}},
+    {"id": "tension", "type": "scale@1", "set": {"mul": 0.02, "add": 0.1}},
+    {"id": "drift", "type": "wander@1", "set": {"rate": 4}},
+    {"id": "sway", "type": "scale@1", "set": {"mul": 0.01}},
+    {"id": "wet", "type": "noise@1"},
+    {"id": "slow", "type": "svf@1", "set": {"cutoff": 60}},
+    {"id": "size", "type": "scale@1", "set": {"mul": 0.4229, "add": 1}},
+    {"id": "gust", "type": "mul@1"},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "response": 0.006,
+        "throat": 0.2629,
+        "length": 16.29,
+        "hiss": 0,
+        "level": -9,
+        "fold_length": 1.2,
+        "fold_thickness": 0.25,
+        "convergence": 0.5,
+        "chink": 0.3395
+      }
+    },
+    {"id": "mixb", "type": "add@1"},
+    {"id": "hush", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 2532, "gain": -19.24}},
+    {
+      "id": "whisper",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "ta": 0.25,
+        "response": 0.006,
+        "throat": 0.3586,
+        "length": 13.79,
+        "gap": 2.687,
+        "ct": 0.1,
+        "hiss": 0.6,
+        "level": -27.62,
+        "fold_length": 1,
+        "fold_thickness": 0.22
+      }
+    },
+    {
+      "id": "sighing",
+      "type": "breath@1",
+      "set": {"variation": 0, "response": 0.006, "capacity": 20, "strength": 4500, "initial": 0.1}
+    },
+    {"id": "r1", "type": "eq@1", "set": {"freq": 396.7, "gain": 5.356, "q": 2.175}},
+    {"id": "r2", "type": "eq@1", "set": {"freq": 760.9, "gain": 3.477, "q": 2.689}},
+    {"id": "r3", "type": "eq@1", "set": {"freq": 1604, "gain": 12.63, "q": 1.966}},
+    {"id": "r4", "type": "eq@1", "set": {"freq": 1750, "gain": -12.7, "q": 4.961}},
+    {"id": "r6", "type": "eq@1", "set": {"freq": 661.8, "gain": -13.71, "q": 1.1}},
+    {"id": "r7", "type": "eq@1", "set": {"freq": 7230, "gain": -11.48, "q": 2.596}},
+    {"id": "r5", "type": "eq@1", "set": {"freq": 3603, "gain": 16.73, "q": 2.765}},
+    {
+      "id": "dark",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -5.816, 0],
+          [0.08, 0.5195, 0],
+          [0.15, 0.7206, 0],
+          [0.22, 2.746, 0],
+          [0.3, 2.73, 0],
+          [0.4, -6.38, 0]
+        ]
+      }
+    },
+    {"id": "veil", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 1800}},
+    {"id": "warm", "type": "eq@1", "set": {"mode": "low_shelf", "freq": 434.5, "gain": 8.505}},
+    {"id": "shade", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 2900, "gain": 10.6}},
+    {"id": "mic", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 11410}},
+    {"id": "rumble", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 60}},
+    {"id": "cap", "type": "limiter@1", "set": {"ceiling": -1.2, "release": 0.03}},
+    {"id": "trim", "type": "gain@1", "set": {"db": -0.1285}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["push.out", "gust.a"],
+    ["start.trigger", "press.trigger"],
+    ["press.out", "throat.gap"],
+    ["start.trigger", "stretch.trigger"],
+    ["stretch.out", "throat.ct"],
+    ["start.trigger", "jaw.trigger"],
+    ["jaw.out", "throat.jaw"],
+    ["jaw.out", "whisper.jaw"],
+    ["start.trigger", "tongue.trigger"],
+    ["tongue.out", "throat.tongue"],
+    ["tongue.out", "whisper.tongue"],
+    ["start.trigger", "height.trigger"],
+    ["height.out", "throat.height"],
+    ["height.out", "whisper.height"],
+    ["start.trigger", "sigh.trigger"],
+    ["sigh.out", "sighing.drive"],
+    ["start.trigger", "breathiness.trigger"],
+    ["breathiness.out", "throat.air"],
+    ["lungs.pressure", "throat.pressure"],
+    ["twitch.out", "tension.in"],
+    ["tension.out", "throat.ta"],
+    ["drift.out", "sway.in"],
+    ["sway.out", "throat.ct"],
+    ["wet.out", "slow.in"],
+    ["slow.out", "size.in"],
+    ["size.out", "gust.b"],
+    ["gust.out", "lungs.drive"],
+    ["throat.left", "mixb.a"],
+    ["sighing.pressure", "whisper.pressure"],
+    ["whisper.left", "hush.in"],
+    ["hush.out", "mixb.b"],
+    ["mixb.out", "r1.in"],
+    ["r1.out", "r2.in"],
+    ["r2.out", "r3.in"],
+    ["r3.out", "r4.in"],
+    ["r4.out", "r5.in"],
+    ["start.trigger", "dark.trigger"],
+    ["dark.out", "veil.gain"],
+    ["r5.out", "r6.in"],
+    ["r6.out", "r7.in"],
+    ["r7.out", "veil.in"],
+    ["veil.out", "warm.in"],
+    ["warm.out", "shade.in"],
+    ["shade.out", "mic.in"],
+    ["mic.out", "rumble.in"],
+    ["rumble.out", "trim.in"],
+    ["trim.out", "cap.left"],
+    ["cap.left", "out.left"],
+    ["cap.left", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

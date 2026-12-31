@@ -1,0 +1,246 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Burp",
+  "description": "A man burping once with his mouth open. The burp is low and wet, slows down and breaks up as the mouth shuts, in about 1.1 seconds.",
+  "tags": ["burp", "belch", "human", "man", "comedy", "gross", "tavern"],
+  "library_id": "human/burp",
+  "library_version": 1,
+  "max_duration": 1.13,
+  "seed": 5,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 1.3236854, 0],
+          [0.012, 1.198171, 0],
+          [0.05, 0.84362316, 0],
+          [0.15, 0.88240165, 0],
+          [0.3, 0.7807979, 0],
+          [0.4, 0.51908773, 0],
+          [0.5, 0.60724145, 0],
+          [0.6, 0.5560728, 0],
+          [0.7, 0.51635605, 0],
+          [0.8, 0.38097945, 0],
+          [0.88, 0.4705511, 0],
+          [0.94, 0.19981316, 0],
+          [1, 0.13041554, 0],
+          [1.06, 0.18908276, 0],
+          [1.11, 0, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 2000, "response": 0.002, "capacity": 20}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "length": 23.68,
+        "scale": 1,
+        "fold_length": 2.4,
+        "fold_thickness": 0.45,
+        "fold_depth": 1.5,
+        "trachea_length": 25,
+        "trachea_area": 3,
+        "chink": 0,
+        "convergence": 0.01,
+        "ct": 0.03,
+        "lc": 0.5,
+        "imbalance": 0.009652,
+        "width": 0,
+        "response": 0.004,
+        "level": -2.921,
+        "loss": 0.00147,
+        "wall": 0.4398,
+        "round": 0.01907,
+        "throat": 0.0211
+      }
+    },
+    {
+      "id": "tense",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.31567, 0],
+          [0.3, 0.59, 0],
+          [0.5, 0.64408904, 0],
+          [0.8, 0.87920004, 0],
+          [0.95, 1.02114, 0],
+          [1.1, 0.755763, 0]
+        ]
+      }
+    },
+    {
+      "id": "seal",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -0.791, 0],
+          [0.3, 0.19703001, 0],
+          [0.5, 0.03517, 0],
+          [0.8, -0.20419998, 0],
+          [1.1, -0.65243, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.6742, 0],
+          [0.4, 1.05289, 0],
+          [0.8, 0.862, 0],
+          [1.1, 0.28916898, 0]
+        ]
+      }
+    },
+    {
+      "id": "tongue",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.84781, 0],
+          [0.4, 0.87916994, 0],
+          [0.8, 0.82847303, 0],
+          [1.1, 0.70787996, 0]
+        ]
+      }
+    },
+    {
+      "id": "height",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.224182, 0],
+          [0.4, 0.069809996, 0],
+          [0.8, 0.52881, 0],
+          [1.1, 0.56706, 0]
+        ]
+      }
+    },
+    {"id": "twitch", "type": "wander@1", "set": {"rate": 50}},
+    {"id": "shake", "type": "scale@1", "set": {"mul": 0.06624, "add": 0}},
+    {"id": "pull", "type": "add@1"},
+    {"id": "teeth", "type": "eq@1", "set": {"mode": "peak", "freq": 3084, "gain": 8.064, "q": 9.747}},
+    {"id": "palate", "type": "eq@1", "set": {"mode": "peak", "freq": 5339, "gain": -0.671, "q": 2}},
+    {"id": "cheek", "type": "eq@1", "set": {"mode": "peak", "freq": 2468, "gain": -0.1319, "q": 3}},
+    {"id": "chest", "type": "eq@1", "set": {"mode": "low_shelf", "freq": 512.7, "q": 0.6}},
+    {
+      "id": "shut",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 5.3777, 0],
+          [0.4, -2.0730002, 0],
+          [0.6, -6.507, 0],
+          [0.8, -3.277, 0],
+          [0.92, -11.3519, 0],
+          [1.1, -9.307, 0]
+        ]
+      }
+    },
+    {
+      "id": "spit",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 2.2433, 0],
+          [0.4, 1.4810001, 0],
+          [0.7, 1.93, 0],
+          [0.95, 3.39089, 0]
+        ]
+      }
+    },
+    {
+      "id": "open",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.4, 1, 0],
+          [0.6, 4, 0],
+          [0.85, 7, 0],
+          [1, 4, 0]
+        ]
+      }
+    },
+    {"id": "edge", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 2300, "q": 0.7}},
+    {
+      "id": "swell",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0.025, 0.67046404, 0],
+          [0.075, 0.71447605, 0],
+          [0.125, 0.782496, 0],
+          [0.175, 0.99994904, 0],
+          [0.225, 0.92732, 0],
+          [0.275, 0.701715, 0],
+          [0.325, 0.68999285, 0],
+          [0.375, 1.152, 0],
+          [0.425, 0.75307566, 0],
+          [0.475, 0.962481, 0],
+          [0.525, 0.5978275, 0],
+          [0.575, 0.6532008, 0],
+          [0.625, 0.664754, 0],
+          [0.675, 0.7068, 0],
+          [0.725, 0.53071797, 0],
+          [0.775, 0.63474, 0],
+          [0.825, 0.53885484, 0],
+          [0.875, 0.485706, 0],
+          [0.925, 0.5539224, 0],
+          [0.975, 0.47578302, 0],
+          [1.025, 0.333053, 0],
+          [1.075, 0.6348316, 0],
+          [1.125, 0.23380001, 0]
+        ]
+      }
+    },
+    {"id": "rad", "type": "mul@1"},
+    {"id": "trim", "type": "gain@1", "set": {"db": -0.7}},
+    {"id": "guard", "type": "limiter@1", "set": {"ceiling": -1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["rad.out", "trim.in"],
+    ["trim.out", "guard.left"],
+    ["trim.out", "guard.right"],
+    ["start.trigger", "tense.trigger"],
+    ["tense.out", "pull.a"],
+    ["twitch.out", "shake.in"],
+    ["shake.out", "pull.b"],
+    ["pull.out", "throat.ta"],
+    ["start.trigger", "seal.trigger"],
+    ["start.trigger", "jaw.trigger"],
+    ["start.trigger", "tongue.trigger"],
+    ["start.trigger", "height.trigger"],
+    ["seal.out", "throat.gap"],
+    ["jaw.out", "throat.jaw"],
+    ["tongue.out", "throat.tongue"],
+    ["height.out", "throat.height"],
+    ["start.trigger", "push.trigger"],
+    ["push.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["start.trigger", "shut.trigger"],
+    ["start.trigger", "spit.trigger"],
+    ["spit.out", "throat.air"],
+    ["shut.out", "chest.gain"],
+    ["throat.left", "chest.in"],
+    ["chest.out", "cheek.in"],
+    ["cheek.out", "teeth.in"],
+    ["teeth.out", "palate.in"],
+    ["start.trigger", "swell.trigger"],
+    ["start.trigger", "open.trigger"],
+    ["open.out", "edge.gain"],
+    ["palate.out", "edge.in"],
+    ["edge.out", "rad.a"],
+    ["swell.out", "rad.b"],
+    ["guard.left", "out.left"],
+    ["guard.right", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

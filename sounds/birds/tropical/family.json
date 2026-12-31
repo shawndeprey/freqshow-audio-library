@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "tropical",
+ "ucs": "BIRDS / TROPICAL",
+ "title": "Tropical bird",
+ "pattern": "physical-voices",
+ "description": "Jungle birds: parrot and macaw squawks."
+}

@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Rat squeak",
+  "description": "A rat squeaking twice in a small, bare space. The very high voice starts clear, turns torn and breathy, and clears again at the end. About 0.6 seconds.",
+  "tags": ["rat", "mouse", "rodent", "squeak", "sewer", "dungeon", "high-pitched"],
+  "library_id": "animals/rat_squeak",
+  "library_version": 1,
+  "max_duration": 0.55,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.022, 0, 0],
+          [0.025, 0.9699, 0],
+          [0.05, 1.11, 0],
+          [0.08, 0.8802, 0],
+          [0.1, 1.06, 0],
+          [0.125, 0.7418, 0],
+          [0.138, 0.6655, 0],
+          [0.143, 0, 0],
+          [0.334, 0, 0],
+          [0.337, 1.076, 0],
+          [0.36, 0.937, 0],
+          [0.4, 0.8832, 0],
+          [0.43, 0.8719, 0],
+          [0.462, 0.7796, 0],
+          [0.472, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.7661, 0],
+          [0.03, 0.7709, 0],
+          [0.05, 0.7597, 0],
+          [0.0835, 0.7429, 0],
+          [0.085, 0.9632, 0],
+          [0.115, 0.9523, 0],
+          [0.125, 0.9698, 0],
+          [0.14, 0.976, 0],
+          [0.3, 0.9629, 0],
+          [0.338, 0.9731, 0],
+          [0.37, 0.9687, 0],
+          [0.39, 0.9538, 0],
+          [0.41, 0.9573, 0],
+          [0.425, 0.9441, 0],
+          [0.435, 0.9618, 0],
+          [0.45, 0.9719, 0],
+          [0.465, 0.9565, 0]
+        ]
+      }
+    },
+    {
+      "id": "torn",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.5141, 0],
+          [0.032, 0, 0],
+          [0.085, 0, 0],
+          [0.088, 1.651, 0],
+          [0.12, 1.066, 0],
+          [0.124, 0, 0],
+          [0.3, 0, 0],
+          [0.337, 1.571, 0],
+          [0.38, 0.2216, 0],
+          [0.41, 0.7957, 0],
+          [0.434, 0.5034, 0],
+          [0.438, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "uneven",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.04, 0, 0],
+          [0.044, 0.06, 0],
+          [0.08, 0.06, 0],
+          [0.084, 0, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 10000, "response": 0.001, "capacity": 10}},
+    {"id": "wet", "type": "noise@1"},
+    {"id": "flutter", "type": "svf@1", "set": {"cutoff": 635.4}},
+    {"id": "shake", "type": "mul@1"},
+    {"id": "wander", "type": "scale@1", "set": {"mul": 0.09817}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "level": -1.792,
+        "response": 0,
+        "length": 4.641,
+        "bore": 0.3,
+        "mouth": 0.2675,
+        "mouth_length": 1,
+        "larynx_length": 0,
+        "fold_length": 0.2,
+        "fold_thickness": 0.05,
+        "fold_depth": 0.25,
+        "trachea_length": 2.5,
+        "trachea_area": 0.08,
+        "gap": 0,
+        "convergence": 0.01,
+        "chink": 0.05,
+        "ta": 0.05,
+        "air": 0.1517
+      }
+    },
+    {
+      "id": "whisper",
+      "type": "airway@1",
+      "set": {
+        "width": 0.01756,
+        "level": -13.9,
+        "response": 0.001,
+        "length": 4.115,
+        "bore": 0.6,
+        "mouth": 0.7417,
+        "mouth_length": 1,
+        "gap": 3,
+        "ct": 0.3,
+        "chink": 2,
+        "hiss": 0.1728,
+        "loss": 0.002405,
+        "fold_length": 0.5,
+        "fold_thickness": 0.05,
+        "fold_depth": 0.25,
+        "trachea_length": 2,
+        "trachea_area": 0.3
+      }
+    },
+    {"id": "voice", "type": "gain@1", "set": {"db": 3.462}},
+    {"id": "sift", "type": "svf@1", "set": {"cutoff": 1749, "q": 0.7, "mode": "highpass"}},
+    {"id": "mix", "type": "add@1"},
+    {"id": "cut", "type": "svf@1", "set": {"cutoff": 1242, "q": 0.7, "mode": "highpass"}},
+    {"id": "e5", "type": "eq@1", "set": {"freq": 5144, "q": 2.091, "gain": 19.28}},
+    {"id": "e10", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 8607, "q": 0.8, "gain": 3.632}},
+    {"id": "h2", "type": "eq@1", "set": {"freq": 9903, "q": 0.4528, "gain": 16.59}},
+    {"id": "trim", "type": "scale@1", "set": {"mul": 0.2009}},
+    {"id": "ear_l", "type": "delay@1", "set": {"time": 0.001, "mix": 1, "feedback": 0, "damp": 20000}},
+    {"id": "ear_r", "type": "delay@1", "set": {"time": 0.001024, "mix": 1, "feedback": 0, "damp": 20000}},
+    {"id": "quiet", "type": "scale@1", "set": {"mul": 0.5456}},
+    {"id": "hall", "type": "reverb@1", "set": {"size": 0.2553, "decay": 0.2979, "damping": 0.2726, "mix": 0.08022}},
+    {"id": "rec", "type": "limiter@1", "set": {"ceiling": -1.2, "release": 0.03}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["push.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["lungs.pressure", "whisper.pressure"],
+    ["start.trigger", "stretch.trigger"],
+    ["stretch.out", "throat.ct"],
+    ["start.trigger", "torn.trigger"],
+    ["start.trigger", "uneven.trigger"],
+    ["uneven.out", "throat.imbalance"],
+    ["wet.out", "flutter.in"],
+    ["flutter.out", "shake.a"],
+    ["torn.out", "shake.b"],
+    ["shake.out", "wander.in"],
+    ["wander.out", "throat.ct"],
+    ["torn.out", "whisper.air"],
+    ["throat.left", "voice.in"],
+    ["voice.out", "mix.a"],
+    ["whisper.left", "sift.in"],
+    ["sift.out", "mix.b"],
+    ["mix.out", "cut.in"],
+    ["cut.out", "e5.in"],
+    ["e5.out", "e10.in"],
+    ["e10.out", "h2.in"],
+    ["h2.out", "trim.in"],
+    ["trim.out", "ear_l.in"],
+    ["trim.out", "ear_r.in"],
+    ["ear_l.out", "hall.left"],
+    ["ear_r.out", "quiet.in"],
+    ["quiet.out", "hall.right"],
+    ["hall.left", "rec.left"],
+    ["hall.right", "rec.right"],
+    ["rec.left", "out.left"],
+    ["rec.right", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

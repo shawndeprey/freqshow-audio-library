@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Sniff",
+  "description": "One short, bright sniff in through the nose. It has no voice and no room echo and lasts about 0.4 seconds.",
+  "tags": ["sniff", "nose", "inhale", "breath", "human", "smell", "short"],
+  "library_id": "human/sniff",
+  "library_version": 1,
+  "max_duration": 0.448,
+  "seed": 7,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "pull",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.01, -34.34, 0],
+          [0.03, -82.5, 0],
+          [0.05, -245, 0],
+          [0.07, -1027, 0],
+          [0.09, -1866, 0],
+          [0.11, -2633, 0],
+          [0.13, -2828, 0],
+          [0.15, -3450, 0],
+          [0.19, -3703, 0],
+          [0.23, -3551, 0],
+          [0.27, -3066, 0],
+          [0.31, -2466, 0],
+          [0.35, -1168, 0],
+          [0.37, -1095, 0],
+          [0.39, -382.4, 0],
+          [0.41, -448.7, 0],
+          [0.43, -95.38, 0],
+          [0.45, -83.61, 0],
+          [0.47, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "nose",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "lips": 1,
+        "gap": 5.086,
+        "chink": 0,
+        "response": 0.004,
+        "velum": 0.8686,
+        "nose_hiss": 1.414,
+        "air": 0.1581,
+        "air_onset": 0,
+        "nose_length": 10.25,
+        "nose_area": 0.8632,
+        "nose_place": 0.3778,
+        "length": 13.32,
+        "loss": 0.008475,
+        "wall": 1.173,
+        "level": 14.51
+      }
+    },
+    {"id": "rumble", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 110, "q": 0.7}},
+    {"id": "rumble2", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 120, "q": 0.7}},
+    {"id": "tone1", "type": "eq@1", "set": {"freq": 300, "gain": 7, "q": 0.7, "mode": "low_shelf"}},
+    {"id": "tone2", "type": "eq@1", "set": {"freq": 700, "gain": 6, "q": 0.8}},
+    {"id": "tone3", "type": "eq@1", "set": {"freq": 1142, "gain": 4.782, "q": 1.798}},
+    {"id": "tone4", "type": "eq@1", "set": {"freq": 2915, "gain": -11.47, "q": 1.293}},
+    {"id": "tone5", "type": "eq@1", "set": {"freq": 4699, "gain": 10.53, "q": 2.047}},
+    {"id": "tone6", "type": "eq@1", "set": {"freq": 7327, "gain": -2.336, "q": 2.289}},
+    {"id": "tone7", "type": "eq@1", "set": {"freq": 12530, "gain": 2.799, "q": 1.781, "mode": "high_shelf"}},
+    {"id": "cap", "type": "limiter@1", "set": {"ceiling": -1.5}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "pull.trigger"],
+    ["pull.out", "nose.pressure"],
+    ["nose.left", "rumble.in"],
+    ["rumble.out", "rumble2.in"],
+    ["rumble2.out", "tone1.in"],
+    ["tone1.out", "tone2.in"],
+    ["tone2.out", "tone3.in"],
+    ["tone3.out", "tone4.in"],
+    ["tone4.out", "tone5.in"],
+    ["tone5.out", "tone6.in"],
+    ["tone6.out", "tone7.in"],
+    ["tone7.out", "cap.left"],
+    ["cap.left", "out.left"],
+    ["cap.left", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Eagle call (bald eagle)",
+  "description": "One chirp from a bald eagle in the open air. The call rises, flips up much higher and falls away, in about 0.4 seconds.",
+  "tags": ["eagle", "bald-eagle", "bird", "bird-of-prey", "chirp", "mountain", "short"],
+  "library_id": "birds/eagle_call",
+  "library_version": 1,
+  "max_duration": 0.438,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.002, 0, 0],
+          [0.008, 1, 0],
+          [0.35, 1, 0],
+          [0.37, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.5, 0],
+          [0.02, 0.58, 0],
+          [0.036, 0.6816, 0],
+          [0.0468, 0.701, 0],
+          [0.0577, 0.7237, 0],
+          [0.0685, 0.7213, 0],
+          [0.0793, 0.7339, 0],
+          [0.0901, 0.728, 0],
+          [0.101, 0.7336, 0],
+          [0.1118, 0.7328, 0],
+          [0.1226, 0.7331, 0],
+          [0.1334, 0.7379, 0],
+          [0.1443, 0.7458, 0],
+          [0.1551, 0.7376, 0],
+          [0.1659, 0.747, 0],
+          [0.1768, 0.7352, 0],
+          [0.1876, 0.74, 0],
+          [0.1984, 0.7382, 0],
+          [0.2092, 0.7496, 0],
+          [0.2201, 0.7471, 0],
+          [0.2309, 0.7484, 0],
+          [0.2417, 0.7497, 0],
+          [0.2526, 0.7514, 0],
+          [0.2634, 0.7608, 0],
+          [0.274, 0.75, 0]
+        ]
+      }
+    },
+    {
+      "id": "vol",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -57.93, 0],
+          [0.018, -49.83, 0],
+          [0.026, -9.997, 0],
+          [0.036, -4.314, 0],
+          [0.0468, 1.364, 0],
+          [0.0577, 2.111, 0],
+          [0.0685, 7.156, 0],
+          [0.0793, 9.523, 0],
+          [0.0901, 6.761, 0],
+          [0.101, 9.22, 0],
+          [0.1118, 2.256, 0],
+          [0.1226, 6.611, 0],
+          [0.1334, 7.007, 0],
+          [0.1443, 10.06, 0],
+          [0.1551, 6.086, 0],
+          [0.1659, 5.341, 0],
+          [0.1768, 4.041, 0],
+          [0.1876, 8.6, 0],
+          [0.1984, 5.9, 0],
+          [0.2092, 3.136, 0],
+          [0.2201, 9.793, 0],
+          [0.2309, 11.78, 0],
+          [0.2417, 10.65, 0],
+          [0.2526, 9.592, 0],
+          [0.2634, 4.633, 0],
+          [0.274, -15.99, 0],
+          [0.28, -55, 0]
+        ]
+      }
+    },
+    {
+      "id": "rough",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.05, 0]
+        ]
+      }
+    },
+    {"id": "n", "type": "noise@1", "set": {"color": "white"}},
+    {"id": "nl", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 234, "q": 0.7}},
+    {"id": "ng", "type": "scale@1", "set": {"mul": 0.108, "add": 1}},
+    {"id": "np", "type": "mul@1"},
+    {"id": "nc", "type": "scale@1", "set": {"mul": 0, "add": 0}},
+    {"id": "cs", "type": "add@1"},
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 4763, "capacity": 20, "response": 0.003}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "wall": 0,
+        "loss": 0.006018,
+        "trachea_length": 3,
+        "trachea_area": 0.2,
+        "ta": 0.1,
+        "response": 0.001,
+        "fold_length": 0.2466,
+        "fold_thickness": 0.05,
+        "fold_depth": 0.25,
+        "chink": 0.2,
+        "length": 4.176,
+        "bore": 0.4748,
+        "mouth_length": 2.301,
+        "mouth": 1.355,
+        "gap": 0.05185,
+        "air": 0.2265
+      }
+    },
+    {
+      "id": "rvol",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -58.31, 0],
+          [0.015, -60, 0],
+          [0.024, -55.58, 0],
+          [0.04, -43.89, 0],
+          [0.1, -59.4, 0],
+          [0.25, -60, 0],
+          [0.27, -38.33, 0],
+          [0.33, -43.92, 0],
+          [0.37, -56.75, 0]
+        ]
+      }
+    },
+    {
+      "id": "rasp",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "wall": 0,
+        "loss": 0.0219,
+        "trachea_length": 2,
+        "trachea_area": 0.3,
+        "response": 0.001,
+        "fold_length": 0.5,
+        "fold_thickness": 0.09,
+        "fold_depth": 0.33,
+        "chink": 2,
+        "length": 4,
+        "bore": 1.11,
+        "mouth_length": 1,
+        "mouth": 3.155,
+        "gap": 2.6,
+        "air": 4
+      }
+    },
+    {
+      "id": "spitch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.6, 0],
+          [0.1, 0.7, 0],
+          [0.2, 0.815, 0],
+          [0.303, 0.812, 0],
+          [0.308, 0.785, 0],
+          [0.314, 0.775, 0],
+          [0.318, 0.745, 0],
+          [0.324, 0.735, 0],
+          [0.329, 0.64, 0],
+          [0.338, 0.6, 0],
+          [0.355, 0.54, 0]
+        ]
+      }
+    },
+    {
+      "id": "svol",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -59.17, 0],
+          [0.255, -60, 0],
+          [0.27, 1, 0],
+          [0.3, 2, 0],
+          [0.315, -0.7552, 0],
+          [0.322, -8.172, 0],
+          [0.335, -6.265, 0],
+          [0.345, -6.274, 0],
+          [0.355, -11.52, 0]
+        ]
+      }
+    },
+    {"id": "sp", "type": "scale@1", "set": {"mul": 1.26, "add": 0}},
+    {
+      "id": "side",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "wall": 0,
+        "loss": 0.05,
+        "trachea_length": 2,
+        "trachea_area": 2,
+        "ta": 0,
+        "response": 0.001,
+        "fold_length": 0.2,
+        "fold_thickness": 0.05,
+        "fold_depth": 0.25,
+        "chink": 0.05,
+        "length": 4,
+        "bore": 5.488,
+        "mouth_length": 1,
+        "mouth": 19.86,
+        "gap": 0,
+        "air": 0.04
+      }
+    },
+    {"id": "mv", "type": "add@1"},
+    {"id": "ml", "type": "add@1"},
+    {"id": "h1l", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 1101, "q": 0.8}},
+    {"id": "h2l", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 1101, "q": 0.8}},
+    {"id": "l1l", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 13880, "q": 0.8}},
+    {"id": "l2l", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 12340, "q": 0.8}},
+    {"id": "eal", "type": "eq@1", "set": {"freq": 1540, "q": 2.693, "gain": 4.664}},
+    {"id": "ebl", "type": "eq@1", "set": {"freq": 3016, "q": 2.997, "gain": 11.93}},
+    {"id": "ecl", "type": "eq@1", "set": {"freq": 5442, "q": 1.113, "gain": 1.647}},
+    {"id": "beak", "type": "eq@1", "set": {"freq": 4050, "q": 3, "gain": 5}},
+    {
+      "id": "trees",
+      "type": "reverb@1",
+      "set": {"size": 0.628, "decay": 0.364, "damping": 0.5866, "predelay": 0.008421, "low_cut": 600, "mix": 0.2084}
+    },
+    {"id": "trim", "type": "gain@1", "set": {"db": -0.7}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "vol.trigger"],
+    ["start.trigger", "rough.trigger"],
+    ["start.trigger", "rvol.trigger"],
+    ["push.out", "lungs.drive"],
+    ["n.out", "nl.in"],
+    ["nl.out", "ng.in"],
+    ["nl.out", "nc.in"],
+    ["lungs.pressure", "np.a"],
+    ["ng.out", "np.b"],
+    ["np.out", "throat.pressure"],
+    ["np.out", "rasp.pressure"],
+    ["stretch.out", "cs.a"],
+    ["nc.out", "cs.b"],
+    ["cs.out", "throat.ct"],
+    ["rough.out", "throat.imbalance"],
+    ["vol.out", "throat.level"],
+    ["rvol.out", "rasp.level"],
+    ["np.out", "sp.in"],
+    ["sp.out", "side.pressure"],
+    ["start.trigger", "spitch.trigger"],
+    ["start.trigger", "svol.trigger"],
+    ["spitch.out", "side.ct"],
+    ["svol.out", "side.level"],
+    ["throat.left", "mv.a"],
+    ["side.left", "mv.b"],
+    ["mv.out", "ml.a"],
+    ["rasp.left", "ml.b"],
+    ["ml.out", "h1l.in"],
+    ["h1l.out", "h2l.in"],
+    ["h2l.out", "eal.in"],
+    ["eal.out", "ebl.in"],
+    ["ebl.out", "ecl.in"],
+    ["ecl.out", "beak.in"],
+    ["beak.out", "l1l.in"],
+    ["l1l.out", "l2l.in"],
+    ["l2l.out", "trees.left"],
+    ["trees.left", "trim.in"],
+    ["trim.out", "out.left"],
+    ["trim.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

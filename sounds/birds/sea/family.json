@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "sea",
+ "ucs": "BIRDS / SEA",
+ "title": "Sea bird",
+ "pattern": "physical-voices",
+ "description": "Birds of the shore: gull cries."
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "voices",
+ "family": "male",
+ "ucs": "VOICES / MALE",
+ "title": "Male voice",
+ "pattern": "physical-voices",
+ "description": "A man's voice: single spoken words."
+}

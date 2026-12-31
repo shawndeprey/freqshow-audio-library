@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "bird_of_prey",
+ "ucs": "BIRDS / BIRD OF PREY",
+ "title": "Bird of prey",
+ "pattern": "physical-voices",
+ "description": "Eagles, hawks and owls: calls, screeches and hoots."
+}

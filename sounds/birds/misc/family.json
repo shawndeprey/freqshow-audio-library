@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "misc",
+ "ucs": "BIRDS / MISC",
+ "title": "Other bird",
+ "pattern": "physical-voices",
+ "description": "Bird calls that fit no other family: a cuckoo's call."
+}

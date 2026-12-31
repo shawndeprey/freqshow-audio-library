@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "9de5dfc06eab181191fd717de3d95a2c9c45f4323074c2cb87b13b40451a1196",
- "generated": "2026-12-28T02:20:22Z",
- "count": 141,
+ "version": "700e79a9a8a17af47503e15eb43f28841059279b95e36d2e9f77d163b71a9981",
+ "generated": "2026-12-31T01:57:41Z",
+ "count": 260,
  "files": [
   {
    "path": "README.md",
@@ -525,6 +525,461 @@
    "sha256": "f2835b889880b88d6182c1167ae1597a8f78a4987307ff51af5e3137e88b6b8c"
   },
   {
+   "path": "sounds/animals/aquatic/family.json",
+   "bytes": 232,
+   "sha256": "965830f834c89435e69bb70d364b86eafca86db1f2393f17b799d07adb5b5b79"
+  },
+  {
+   "path": "sounds/animals/aquatic/seal_bark.freq",
+   "bytes": 7568,
+   "sha256": "856f7816e0f740e549cf6fd9086706f9d4d6e3061e4367289f67a1717bf012f7"
+  },
+  {
+   "path": "sounds/animals/aquatic/whale_breath.freq",
+   "bytes": 6632,
+   "sha256": "fcf5aa9017337760f83ac7ffe44dc26285ad42519cb308b73b97df6d2753bddd"
+  },
+  {
+   "path": "sounds/animals/cat_domestic/cat_hiss.freq",
+   "bytes": 5559,
+   "sha256": "faadcc5e5c6c037f751fe157ebdcd5b119164fcc0bcd7460fab53a612bb0dec2"
+  },
+  {
+   "path": "sounds/animals/cat_domestic/cat_purr.freq",
+   "bytes": 7850,
+   "sha256": "38e7c4df2fd4f69548c4698e44bfb03dce842d2dfaf0d532f658e51b2db1fe4b"
+  },
+  {
+   "path": "sounds/animals/cat_domestic/cat_yowl.freq",
+   "bytes": 19198,
+   "sha256": "0c740ae6a8c62619f25621e5289ced4bfd8db1decadc79a7201349e282506ec3"
+  },
+  {
+   "path": "sounds/animals/cat_domestic/family.json",
+   "bytes": 238,
+   "sha256": "4b4cbdd732e0ba89f5a3b4bae6b2b5214e95f9a1f39b4ddc4990a40d0dee3e10"
+  },
+  {
+   "path": "sounds/animals/cat_domestic/kitten_mew.freq",
+   "bytes": 5912,
+   "sha256": "13a747e12ba6a46de9a44ca51a27df043842dc526c11ae30c1247ea58d897130"
+  },
+  {
+   "path": "sounds/animals/cat_wild/family.json",
+   "bytes": 199,
+   "sha256": "c5abda8dbfafe193a8063c409644c0f077b5aa54ab8eeedfdce46734c1a4de99"
+  },
+  {
+   "path": "sounds/animals/cat_wild/lion_roar.freq",
+   "bytes": 13480,
+   "sha256": "23cde3ff872d8ac0f5368835d8a62f4437cbfafe9b941ee11c8cd7faf6b52c2c"
+  },
+  {
+   "path": "sounds/animals/dog/dog_bark_large.freq",
+   "bytes": 7447,
+   "sha256": "df341af2bdf68d3cd68b18d2d148d5c05daf200262904954e9929e8ef68d29e2"
+  },
+  {
+   "path": "sounds/animals/dog/dog_howl.freq",
+   "bytes": 12178,
+   "sha256": "b5fd1d9c51dfb2386b21ffd64ab81582bfa92bca4d74386fc18ae5be03a19533"
+  },
+  {
+   "path": "sounds/animals/dog/dog_pant.freq",
+   "bytes": 7943,
+   "sha256": "b51771e7b677a0901f1eb28e23ef16ed17e9f48478a50876ea836ef7799d1e66"
+  },
+  {
+   "path": "sounds/animals/dog/dog_whine.freq",
+   "bytes": 6322,
+   "sha256": "de8905fb543fee2ec01a3bff0d02a33fe37eac63995216da129b6de44c12af11"
+  },
+  {
+   "path": "sounds/animals/dog/dog_yap.freq",
+   "bytes": 8140,
+   "sha256": "0b780092b645602419b81a93727f704d923ab21e777ca7256b3805aa7dc7a835"
+  },
+  {
+   "path": "sounds/animals/dog/family.json",
+   "bytes": 216,
+   "sha256": "ccc277ca3a2017fc2cccc7b3ea4df11b5c1872471bbf3b56e64483a57017ca62"
+  },
+  {
+   "path": "sounds/animals/dog_wild/family.json",
+   "bytes": 247,
+   "sha256": "1f3e7540424067f7ab24cc4b13a2660a730702c5e03b40775d28614bbf95ebaa"
+  },
+  {
+   "path": "sounds/animals/dog_wild/fox_scream.freq",
+   "bytes": 8602,
+   "sha256": "8cbef8a3643cdbb7244ba5b780e7204b76ea8a115c68d40773b099d9f860edde"
+  },
+  {
+   "path": "sounds/animals/dog_wild/hyena_laugh.freq",
+   "bytes": 17050,
+   "sha256": "4a7ffd82c56d62fb48c0953ecb1c447c00b05f16d065e19bec79f8e04eb1e21d"
+  },
+  {
+   "path": "sounds/animals/farm/bull_bellow.freq",
+   "bytes": 11641,
+   "sha256": "c992737d3f5004909a8140f6adfa8930c191a2035ec8643edafcb65a86779a76"
+  },
+  {
+   "path": "sounds/animals/farm/calf_call.freq",
+   "bytes": 8933,
+   "sha256": "1ac86c796263e7394c65b8e6fe6a782e9ef7f2ea67647867aa8be14de3216acc"
+  },
+  {
+   "path": "sounds/animals/farm/cow_moo.freq",
+   "bytes": 11418,
+   "sha256": "b3f9221ccda6070ba7e79577448eca1f8b2338d723a79cdb004b4eb7bcf98ccc"
+  },
+  {
+   "path": "sounds/animals/farm/family.json",
+   "bytes": 240,
+   "sha256": "ffa36e996e7de8d6d5ee8488f94a29369231e30da9473c5f041ae015d1bbc675"
+  },
+  {
+   "path": "sounds/animals/farm/goat_bleat.freq",
+   "bytes": 7716,
+   "sha256": "70e582c4f6fbde3acbe8a551df312f3a71343243bdd8e77a1dc9ed4674a796bb"
+  },
+  {
+   "path": "sounds/animals/farm/lamb_bleat.freq",
+   "bytes": 6259,
+   "sha256": "6e185fc0ff07f7dcd18d7798c7ecd14e5fc7681ad313b99d158900ee3d58c3fc"
+  },
+  {
+   "path": "sounds/animals/farm/pig_exhale.freq",
+   "bytes": 6071,
+   "sha256": "f66f6adfd70a10d8db0ea1de00145ac3e6d5a1c4b1427431ed4557e095282020"
+  },
+  {
+   "path": "sounds/animals/farm/pig_grunt.freq",
+   "bytes": 7701,
+   "sha256": "bf9e61449580f5e3468bdb1da9ac4dc939ca9a6e98ab6c1a26624bd25507cb40"
+  },
+  {
+   "path": "sounds/animals/farm/pig_squeal.freq",
+   "bytes": 9140,
+   "sha256": "ffc11e27de8add855616ea5b79ad5e3535d1aeffbedab422ea9bda2f52c11a78"
+  },
+  {
+   "path": "sounds/animals/farm/sheep_baa.freq",
+   "bytes": 6556,
+   "sha256": "e64c535fd2228dc686e073f76d47f10d9ac058bca1ecadadfc3b0bca5acaec96"
+  },
+  {
+   "path": "sounds/animals/horse/donkey_bray.freq",
+   "bytes": 17312,
+   "sha256": "b0cf1e69fd20ceb916baafce53a20fcba4fa36e210559c23abcdb0f73a99a1bc"
+  },
+  {
+   "path": "sounds/animals/horse/family.json",
+   "bytes": 229,
+   "sha256": "51ad1e813ae730cf239254a512efb5a4e0133bf2478194c4e455e4ee4c39b1e9"
+  },
+  {
+   "path": "sounds/animals/horse/horse_snort.freq",
+   "bytes": 5503,
+   "sha256": "3c9cb5b14db6d357f0a6342b9584fe524d740f17943b65faf1f236d2a811145d"
+  },
+  {
+   "path": "sounds/animals/horse/horse_whinny.freq",
+   "bytes": 15942,
+   "sha256": "418c4698353984b3e24f1592ea7e6852e665ba70b12e32914c383928adc3506b"
+  },
+  {
+   "path": "sounds/animals/primate/family.json",
+   "bytes": 207,
+   "sha256": "6c301ed59d231e1bf464adc47ac1bc501859031c1cfb76c3333371f99e598d1b"
+  },
+  {
+   "path": "sounds/animals/primate/monkey_screech.freq",
+   "bytes": 13161,
+   "sha256": "fd9323d02e7e142ad2bdf8ec3718953099c7cd61108be01d643ee728db3ccc17"
+  },
+  {
+   "path": "sounds/animals/reptile/alligator_growl.freq",
+   "bytes": 12245,
+   "sha256": "976dfe4862c3c6de03fac3c768bc7d62a4e76ac0953cc5296fc488750ae19a07"
+  },
+  {
+   "path": "sounds/animals/reptile/family.json",
+   "bytes": 230,
+   "sha256": "af528040f39cb85c52aa080ab200ffbb18b285f900a5b9690489a6e3f0d929ee"
+  },
+  {
+   "path": "sounds/animals/reptile/snake_hiss.freq",
+   "bytes": 4839,
+   "sha256": "e96468a61969f2a5863cc1d0710e894ee10f3af6efdcba393526adfece44723c"
+  },
+  {
+   "path": "sounds/animals/rodent/family.json",
+   "bytes": 204,
+   "sha256": "0778d11efe2067792c7cbd9feb9843c26f8fd4722ad86d94e35680d4d6f47e25"
+  },
+  {
+   "path": "sounds/animals/rodent/rat_squeak.freq",
+   "bytes": 5951,
+   "sha256": "75d88ca655f93a57f48ce1f2155c103b1c43ac678fa46889ca8621300522068c"
+  },
+  {
+   "path": "sounds/animals/wild/boar_grunt.freq",
+   "bytes": 6113,
+   "sha256": "e3a34bd686dca9ff1c28f004b3d4cd963f720cb2119e42d6fae4c973bda3fa37"
+  },
+  {
+   "path": "sounds/animals/wild/elephant_scream.freq",
+   "bytes": 7911,
+   "sha256": "9c4599fe5fcdc7efab17045c277de5768eb4421edd74e712442754d0016726e9"
+  },
+  {
+   "path": "sounds/animals/wild/elephant_trumpet.freq",
+   "bytes": 6661,
+   "sha256": "e972b575b04389ce29080c13e7aa141b7f215da5d479b359b4adfd33a293f570"
+  },
+  {
+   "path": "sounds/animals/wild/elk_bugle.freq",
+   "bytes": 10385,
+   "sha256": "49a3989fc96d2d454b59a00752361a41bb9cce5afe927abb63c9b9def59d71d7"
+  },
+  {
+   "path": "sounds/animals/wild/family.json",
+   "bytes": 243,
+   "sha256": "08caf41bb761eb1edfd0a1f4442d889150e5e1439247803da92ffa4df5846039"
+  },
+  {
+   "path": "sounds/birds/bird_of_prey/eagle_call.freq",
+   "bytes": 8123,
+   "sha256": "55cd50c42e0f9ad95b958391d38ff6f10cec1e671b5c6fc2990353aa2db3ddfd"
+  },
+  {
+   "path": "sounds/birds/bird_of_prey/family.json",
+   "bytes": 231,
+   "sha256": "7eb1313809b3fb89a86087a50b5728ab6f214bcd149e8553a2fd0701a524ffcc"
+  },
+  {
+   "path": "sounds/birds/bird_of_prey/hawk_screech.freq",
+   "bytes": 6518,
+   "sha256": "3978edd1396959f5b703d52f68a6d00f420b8bd25d4ca8c28531f26bee8632ac"
+  },
+  {
+   "path": "sounds/birds/bird_of_prey/owl_hoot.freq",
+   "bytes": 6709,
+   "sha256": "a1bc17525e339b4995197a5ff5b3e65a4739edaa25e19697a0ef783aeb9af7cb"
+  },
+  {
+   "path": "sounds/birds/bird_of_prey/owl_screech.freq",
+   "bytes": 10194,
+   "sha256": "ceb1050cc3897cc149be060a7a1270ab989bf86ea556f684076b822c2424c46e"
+  },
+  {
+   "path": "sounds/birds/crow/crow_caw.freq",
+   "bytes": 6283,
+   "sha256": "218c6cdb0c1a176448d8bae082ebb6483f4b446e41d50897aa8fef7e6e1b402e"
+  },
+  {
+   "path": "sounds/birds/crow/family.json",
+   "bytes": 190,
+   "sha256": "c315ff6df2b69a0e33ec4c3a46ef081f4ae6bf3138963bcb5bdf43db8df2a323"
+  },
+  {
+   "path": "sounds/birds/fowl/duck_quack.freq",
+   "bytes": 8024,
+   "sha256": "2f4ffdd0e69f2d501ff23dda4c64eae3c6f7ffdd07e82a3c534a816ba7a9afa7"
+  },
+  {
+   "path": "sounds/birds/fowl/family.json",
+   "bytes": 241,
+   "sha256": "4be5d0d92876b0481285f9c5c3608097f2efec350510ee7bc8dcb5b012cfd4f4"
+  },
+  {
+   "path": "sounds/birds/fowl/goose_honk.freq",
+   "bytes": 10435,
+   "sha256": "e8a4ec2c2e9d487e6edd8cb633937d1f4b9fc811c4cff4a8973a56cb2abfb623"
+  },
+  {
+   "path": "sounds/birds/fowl/hen_cluck.freq",
+   "bytes": 14558,
+   "sha256": "07cadb8100a3dad65dcf922f6f6e1bb6ca90166a6ec3dac803edc0bab09fa11f"
+  },
+  {
+   "path": "sounds/birds/fowl/loon_wail.freq",
+   "bytes": 7232,
+   "sha256": "809a44d408eb6dfbef2c6a31323de93b0c98e440f1c20fcb533791cbdf4bf3ef"
+  },
+  {
+   "path": "sounds/birds/fowl/turkey_gobble.freq",
+   "bytes": 12802,
+   "sha256": "99cba1569f290f2a812e2272b34ff8a3b777848301f2adebfbc2e77ba8233a15"
+  },
+  {
+   "path": "sounds/birds/misc/cuckoo_call.freq",
+   "bytes": 6643,
+   "sha256": "7cb44bfd0a31cf8626536bd3c0f2c8ed0c02f984c8a8dca96b99854f6de190c3"
+  },
+  {
+   "path": "sounds/birds/misc/family.json",
+   "bytes": 215,
+   "sha256": "ee5f9d7a04a3a00da5a986c9a2d47b28e708d66c1c2f872eb6f355570285aaab"
+  },
+  {
+   "path": "sounds/birds/sea/family.json",
+   "bytes": 189,
+   "sha256": "06b5f8d46c0f5ce252f410f8ef17788917b00494cc045b8c38f99b5e18799190"
+  },
+  {
+   "path": "sounds/birds/sea/seagull_call.freq",
+   "bytes": 8147,
+   "sha256": "faccd91977439407826c6f85fb02fb7ad7ca54b902a5bd940511aeda7556f004"
+  },
+  {
+   "path": "sounds/birds/songbird/family.json",
+   "bytes": 214,
+   "sha256": "56794669d93951ac535ce27a512064287314ecb3e37ef96a4638ca5df7832ab0"
+  },
+  {
+   "path": "sounds/birds/songbird/pigeon_coo.freq",
+   "bytes": 9896,
+   "sha256": "1cceec862b2e11584c913bd989d8065056fc5353faee714faa00fe9b98da925c"
+  },
+  {
+   "path": "sounds/birds/tropical/family.json",
+   "bytes": 212,
+   "sha256": "4075ff5e04a2ce97d6732e14fca70bfd4560de701b8a2f8736bdfee1f2f9b186"
+  },
+  {
+   "path": "sounds/birds/tropical/parrot_squawk.freq",
+   "bytes": 6530,
+   "sha256": "5caf5f72511931c349e17e3b1ed8ae26a7d707efd0bbdbd82cdb4d5e0aea8013"
+  },
+  {
+   "path": "sounds/creatures/dragon/dragon_growl.freq",
+   "bytes": 10182,
+   "sha256": "9cb23dc808d882ea6157dba68505b07e8820e491609e978b41e2a094cc3f0918"
+  },
+  {
+   "path": "sounds/creatures/dragon/family.json",
+   "bytes": 196,
+   "sha256": "2e51cfb9e68da820fa165e49493f7e852d7925197f33b24f6477090287c8e232"
+  },
+  {
+   "path": "sounds/creatures/ethereal/family.json",
+   "bytes": 227,
+   "sha256": "5443e52c8656c3217ca364eb4417c84a6583c3f2c619e98b1dc4993cee2afcd5"
+  },
+  {
+   "path": "sounds/creatures/ethereal/ghost_breathe.freq",
+   "bytes": 8089,
+   "sha256": "90ca3669e9449b15c025cf529ee97903a739b971e493db87504fe6cdf500c60a"
+  },
+  {
+   "path": "sounds/creatures/humanoid/demon_laugh.freq",
+   "bytes": 12511,
+   "sha256": "152faf54996eabb4e1747e890e9b945a50ad2248bb53abf2c054bbea650b4a39"
+  },
+  {
+   "path": "sounds/creatures/humanoid/family.json",
+   "bytes": 287,
+   "sha256": "2e808f8d4ac04b74751d9248aa5ce2cd9874684a2f961b73d47ae117ffd5d41b"
+  },
+  {
+   "path": "sounds/creatures/humanoid/goblin_cackle.freq",
+   "bytes": 12379,
+   "sha256": "a8a9dded2961c4cef46ee07fac6c2396bd2466c4a754c94953d62411b0ebc1ff"
+  },
+  {
+   "path": "sounds/creatures/humanoid/ogre_roar.freq",
+   "bytes": 10733,
+   "sha256": "dc501e84fa4d668c602b11bdf734d7f56f5ae38d08f9313850bdcef99e696f60"
+  },
+  {
+   "path": "sounds/creatures/humanoid/orc_shout.freq",
+   "bytes": 12137,
+   "sha256": "fbda49202410120af38999ff6fa069dc8d75a208b7ab125b697473f0103938a1"
+  },
+  {
+   "path": "sounds/creatures/humanoid/troll_grunt.freq",
+   "bytes": 10028,
+   "sha256": "be196dbea4500c1de72349c60f7968f0e153a594c8510151bbb087b9bf941b23"
+  },
+  {
+   "path": "sounds/creatures/humanoid/werewolf_howl.freq",
+   "bytes": 10589,
+   "sha256": "e4bc51e7e66be8ec959f02ec8b5a356770bad33246825ef10ff13f897767d426"
+  },
+  {
+   "path": "sounds/creatures/humanoid/zombie_growl.freq",
+   "bytes": 5703,
+   "sha256": "44463033a9691b719ab1c5a983863d7371268a766ba2fa21ba9307e76616ca92"
+  },
+  {
+   "path": "sounds/creatures/humanoid/zombie_moan.freq",
+   "bytes": 10617,
+   "sha256": "b30e25b8b6a9caba1206c7f4cd61034e5612960fb2580287b51ac0e8e64b5653"
+  },
+  {
+   "path": "sounds/creatures/humanoid/zombie_scream.freq",
+   "bytes": 12302,
+   "sha256": "f9accf9c98d988e899da099e9e9791d7ce3920a537125a33700d20cc985afe44"
+  },
+  {
+   "path": "sounds/creatures/insectoid/family.json",
+   "bytes": 233,
+   "sha256": "581d54a6972a615eb23fe30031a1069b6fabe6ae7a0cae1b6c8d867bb19eabe9"
+  },
+  {
+   "path": "sounds/creatures/insectoid/insect_hiss.freq",
+   "bytes": 4876,
+   "sha256": "945b1ce5568ef0481c6e0e0208ad09852eef78317e6a473d61154b786e5cd28b"
+  },
+  {
+   "path": "sounds/creatures/monster/creature_death.freq",
+   "bytes": 8782,
+   "sha256": "33ec252649e0b54cbfc1d7675642210ceeb1afdb77b63eed1a0ec5f0668c3ead"
+  },
+  {
+   "path": "sounds/creatures/monster/creature_pain.freq",
+   "bytes": 8648,
+   "sha256": "bad813ed407da070aa19ecacbdf33bdea40ea03e242cf8f16626be91d575e810"
+  },
+  {
+   "path": "sounds/creatures/monster/family.json",
+   "bytes": 254,
+   "sha256": "2cdb298167193a568f8075291d7fa1e49112bc8fa7aee1b43a3698f226f7a5e8"
+  },
+  {
+   "path": "sounds/creatures/monster/monster_roar_1.freq",
+   "bytes": 12439,
+   "sha256": "632a8299cac8a3ea13544d263038513c1b77b173f99527993dd3af4cfc11b12e"
+  },
+  {
+   "path": "sounds/creatures/monster/monster_roar_2.freq",
+   "bytes": 8979,
+   "sha256": "100af26012cfe2980ce0abce59ff0e53e05b72f522f27489321fd09714478779"
+  },
+  {
+   "path": "sounds/creatures/monster/monster_roar_3.freq",
+   "bytes": 10166,
+   "sha256": "ce3d15c4767ee02ef7cb156c0cdf95ffad1a08a878d9d4cb272544a01f4726c7"
+  },
+  {
+   "path": "sounds/creatures/monster/monster_roar_5.freq",
+   "bytes": 10079,
+   "sha256": "4ee85573c52880d2ff2c596d9e3603b41579781b0ad244723f18216ed991a736"
+  },
+  {
+   "path": "sounds/creatures/monster/monster_roar_6.freq",
+   "bytes": 11452,
+   "sha256": "23c18731086c598273d43df168ee861ea8c61a5f4e0cde8bf596981545e37e35"
+  },
+  {
+   "path": "sounds/creatures/monster/roar_low.freq",
+   "bytes": 10237,
+   "sha256": "fd3e2c98e7da063bd8e91834377824814e25c468edbd52be90b8523bc832631d"
+  },
+  {
    "path": "sounds/fight/scifi/blaster_shot_01.freq",
    "bytes": 21601,
    "sha256": "05d8e613be2e47f32b788609bab3dfa80bbe7cc8624c5ecbf6c37d9746bc8827"
@@ -543,6 +998,81 @@
    "path": "sounds/fire/general/fire_01.freq",
    "bytes": 21714,
    "sha256": "7c94b35ee1328561efd76817ae59e8d15806963dfd041a5148a1319df2df7fbd"
+  },
+  {
+   "path": "sounds/human/breath/family.json",
+   "bytes": 220,
+   "sha256": "3534600f2a67c25c579a929bdaefce8c076ada5e558bd1cd428b15ddcbc32bdb"
+  },
+  {
+   "path": "sounds/human/breath/gasp.freq",
+   "bytes": 7461,
+   "sha256": "7f64da5a605bbcfa3a71722f84fc431bd70f3ac871548aafbc82a7e22283c056"
+  },
+  {
+   "path": "sounds/human/breath/panting.freq",
+   "bytes": 13223,
+   "sha256": "23f20927aaa0e3219dd3a69ab3c1643ccee5975815bad76acdfdcdbb0e892d47"
+  },
+  {
+   "path": "sounds/human/breath/sigh.freq",
+   "bytes": 4525,
+   "sha256": "6f25615fc85ed79f3e6e4c29f13a6c262216cb232caa7c4048a9cf1005d3c989"
+  },
+  {
+   "path": "sounds/human/breath_gear/family.json",
+   "bytes": 285,
+   "sha256": "e610a792b33d52f4aeaa6c5a4d30a4b633911a154b9bd5a984354ce88ce4edf0"
+  },
+  {
+   "path": "sounds/human/breath_gear/gas_mask.freq",
+   "bytes": 8986,
+   "sha256": "fd86292997e5ec21e380257592426636043b62866635bdde1a0293556c138917"
+  },
+  {
+   "path": "sounds/human/breath_gear/masked_breathing.freq",
+   "bytes": 11501,
+   "sha256": "0561abf8810c52de59e8276a65a2f552bd5becad26ab7b48c84296e1448078d3"
+  },
+  {
+   "path": "sounds/human/breath_gear/respirator.freq",
+   "bytes": 8627,
+   "sha256": "e823987c3d86a6d4a662f39ba514e2e2b2061637014e12cb26b4e8d7d74a6079"
+  },
+  {
+   "path": "sounds/human/breath_gear/scuba_regulator.freq",
+   "bytes": 16451,
+   "sha256": "9a76f093df1a6bc97dfdff48ddc31d65789f67bce53937770b17620ed77bb6c7"
+  },
+  {
+   "path": "sounds/human/burp/burp.freq",
+   "bytes": 6657,
+   "sha256": "9401a1408718e1bfcfa2c383561c78c9b89878c4282483e420dbe750acdada14"
+  },
+  {
+   "path": "sounds/human/burp/family.json",
+   "bytes": 195,
+   "sha256": "5c2c8ff143183a27d9c5df83b15a86c4fe358caf8bf393a258a05ffdb475aa22"
+  },
+  {
+   "path": "sounds/human/sniff/family.json",
+   "bytes": 186,
+   "sha256": "8f82b2e8307405a967650d42d0565fd62b4f339df9f62a07ea6e75fbda068138"
+  },
+  {
+   "path": "sounds/human/sniff/sniff.freq",
+   "bytes": 2983,
+   "sha256": "cc782caa10f7f96e6a9ecd391ba8decdde752bbcfd82a2610c4caa7423f234d9"
+  },
+  {
+   "path": "sounds/human/snore/family.json",
+   "bytes": 198,
+   "sha256": "a67f53e5246f3f5d072b2a1b374e38681ea75c1cae1cb95a338252a1f24d6eee"
+  },
+  {
+   "path": "sounds/human/snore/snore.freq",
+   "bytes": 9864,
+   "sha256": "f50f4baec10f0626c12f8f197c92726fa1cf260ba66f33720daca123580e3a44"
   },
   {
    "path": "sounds/ice/tonal/family.json",
@@ -673,6 +1203,71 @@
    "path": "sounds/metal/whoosh/metal_whoosh_01.freq",
    "bytes": 3948,
    "sha256": "356aa8fc982c4a50ee149312ef106c43ab187989ab0dd1802ae7deb48213c749"
+  },
+  {
+   "path": "sounds/voices/alien/alien_screech.freq",
+   "bytes": 13014,
+   "sha256": "c7c589570a9e6246dbeb1d159aa6f685fa444e294d4bd65b84070ab6f732b15f"
+  },
+  {
+   "path": "sounds/voices/alien/family.json",
+   "bytes": 191,
+   "sha256": "f8f7d1c12fb425ede47d0bba7349202c036a603bcbedcb6317677e0e4e125c42"
+  },
+  {
+   "path": "sounds/voices/baby/baby_coo.freq",
+   "bytes": 13342,
+   "sha256": "799e9516b092839beb2148da0a524097d173167b2faa282349daa958dea58cb9"
+  },
+  {
+   "path": "sounds/voices/baby/family.json",
+   "bytes": 202,
+   "sha256": "85f29aa762e03c5d0c3696668238ce3ae05d75b4758e01c481c524f6276cb9df"
+  },
+  {
+   "path": "sounds/voices/laugh/family.json",
+   "bytes": 194,
+   "sha256": "60d831bbbe0a087b016548019d6e2787231f3072a6dc4fe0730ef616d67254b8"
+  },
+  {
+   "path": "sounds/voices/laugh/giggle.freq",
+   "bytes": 14741,
+   "sha256": "0a0a7b99f9a446a69a108e3693405e6cc5f11334f5f4f81573b85b36c2412529"
+  },
+  {
+   "path": "sounds/voices/male/family.json",
+   "bytes": 199,
+   "sha256": "91e1b10be8554fa59721bbe2c09dac0daa724707c65a08d7a4d70b1f4e05ef8a"
+  },
+  {
+   "path": "sounds/voices/male/whod.freq",
+   "bytes": 20435,
+   "sha256": "97852dc93b5b1bb3d735a2f26519c27999943f8946c38ee70196d22f92994794"
+  },
+  {
+   "path": "sounds/voices/scream/child_scream.freq",
+   "bytes": 7909,
+   "sha256": "df7b6540f61abd801eee27f86bf1ec9be4816b3e2a55cb9eb8a485c042142e41"
+  },
+  {
+   "path": "sounds/voices/scream/family.json",
+   "bytes": 203,
+   "sha256": "4c748e70201470c00b036059b8f936f66e4b9edf0198e1cc26e9c58ede396a27"
+  },
+  {
+   "path": "sounds/voices/scream/scream_female.freq",
+   "bytes": 10829,
+   "sha256": "74625684b7a04892ab845bbb72de7d38588e7fe9ff17eb41e85627c5cdaebf61"
+  },
+  {
+   "path": "sounds/whistles/human/family.json",
+   "bytes": 213,
+   "sha256": "3ae8ee6ab21834baaa1b510ba401e2e51b957d1c0f1e154de0e92238a1bdc7eb"
+  },
+  {
+   "path": "sounds/whistles/human/whistle_human.freq",
+   "bytes": 7799,
+   "sha256": "7bd79ca6390d9d86e21af2b737e48f89491ecd181af3766a4f2e457e8f16f68f"
   },
   {
    "path": "sounds/wind/general/family.json",

@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "birds",
+ "family": "fowl",
+ "ucs": "BIRDS / FOWL",
+ "title": "Fowl and waterfowl",
+ "pattern": "physical-voices",
+ "description": "Farm and water birds: quacks, honks, clucks, gobbles and a loon's wail."
+}

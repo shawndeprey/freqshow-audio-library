@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "human",
+ "family": "sniff",
+ "ucs": "HUMAN / SNIFF",
+ "title": "Sniff",
+ "pattern": "physical-voices",
+ "description": "Sniffs in through the nose."
+}

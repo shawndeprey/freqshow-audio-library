@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Whale breath",
+  "description": "A whale breathing out once through its blowhole. A hard, bright burst of air dies away over a deep rush from the chest, in about 1.4 seconds.",
+  "tags": ["whale", "blowhole", "breath", "exhale", "animal", "ocean", "sea"],
+  "library_id": "animals/whale_breath",
+  "library_version": 1,
+  "max_duration": 1.42,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.021, 0, 0],
+          [0.022, 0.7799, 0],
+          [0.03, 1.721, 0],
+          [0.07, 0.8832, 0],
+          [0.2, 0.9008, 0],
+          [0.45, 0.7458, 0],
+          [0.65, 0.7142, 0],
+          [0.88, 0.7259, 0],
+          [0.96, 0.3919, 0],
+          [1.03, 0.1882, 0],
+          [1.1, 0.1694, 0],
+          [1.25, 0.2355, 0],
+          [1.35, 0.06031, 0],
+          [1.45, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "narrow",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.7478, 0],
+          [0.12, 0.7073, 0],
+          [0.35, 0.6825, 0],
+          [0.6, 0.7158, 0],
+          [0.9, 0.6635, 0],
+          [1.2, 0.6587, 0]
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 6.815, 0],
+          [0.12, 4.826, 0],
+          [0.35, 4.613, 0],
+          [0.6, 3.211, 0],
+          [0.9, 6.038, 0],
+          [1.2, 8.598, 0]
+        ]
+      }
+    },
+    {
+      "id": "jet",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.6259, 0],
+          [0.12, 2.203, 0],
+          [0.35, 1.828, 0],
+          [0.6, 1.958, 0],
+          [0.9, 1.805, 0],
+          [1.2, 0.3052, 0]
+        ]
+      }
+    },
+    {
+      "id": "rush",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 2.679, 0],
+          [0.12, 0.8669, 0],
+          [0.35, 0.01194, 0],
+          [0.6, 0.2226, 0],
+          [0.9, 2.177, 0],
+          [1.2, 2.321, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 2288, "response": 0.001, "capacity": 100}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "gap": 2.767,
+        "ct": 0.6,
+        "ta": 0.3,
+        "lc": 0.5,
+        "convergence": 0,
+        "chink": 23.37,
+        "place": 0.7323,
+        "response": 0.006,
+        "width": 0,
+        "level": -20.91,
+        "length": 13,
+        "bore": 6.573,
+        "mouth_length": 4.844,
+        "larynx_length": 1.735,
+        "larynx_area": 5.091,
+        "wall": 1.203,
+        "skin": 0.4357,
+        "loss": 0.007206,
+        "fold_length": 3.025,
+        "fold_thickness": 0.8316,
+        "fold_depth": 1.536,
+        "taper": 0.8062,
+        "bow": 1,
+        "trachea_length": 29.33,
+        "trachea_area": 18.14
+      }
+    },
+    {"id": "rumble", "type": "noise@1", "set": {"color": "white"}},
+    {"id": "floor", "type": "svf@1", "set": {"cutoff": 119.9, "q": 0.8, "mode": "highpass"}},
+    {"id": "cave", "type": "svf@1", "set": {"cutoff": 222.2, "q": 1.613, "mode": "bandpass"}},
+    {
+      "id": "swell",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.021, 0, 0],
+          [0.0225, 0.2496, 0],
+          [0.1, 0.1577, 0],
+          [0.2, 0.2125, 0],
+          [0.4, 1.618, 0],
+          [0.55, 1.402, 0],
+          [0.7, 1.71, 0],
+          [0.8, 1.45, 0],
+          [0.9, 1.293, 0],
+          [1, 0.637, 0],
+          [1.1, 2.24, 0],
+          [1.2, 1.779, 0],
+          [1.35, 0.7151, 0],
+          [1.44, 0, 0]
+        ]
+      }
+    },
+    {"id": "hollow", "type": "svf@1", "set": {"cutoff": 1091, "q": 0.5634, "mode": "bandpass"}},
+    {
+      "id": "ease",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.3399, 0],
+          [0.1, 0.06319, 0],
+          [0.3, 0.3322, 0],
+          [0.5, 0.2268, 0],
+          [0.7, 0.1066, 0],
+          [0.9, 0.01427, 0],
+          [1.1, 0.09264, 0],
+          [1.4, 0.04194, 0]
+        ]
+      }
+    },
+    {"id": "force2", "type": "mul@1"},
+    {"id": "middle", "type": "mul@1"},
+    {"id": "flow", "type": "scale@1", "set": {"mul": 0.000596882}},
+    {"id": "force", "type": "mul@1"},
+    {"id": "chest", "type": "mul@1"},
+    {"id": "sum", "type": "add@1"},
+    {"id": "low", "type": "eq@1", "set": {"freq": 694, "gain": -4.749, "q": 0.8}},
+    {"id": "mid", "type": "eq@1", "set": {"freq": 566.2, "gain": 1.132, "q": 0.8}},
+    {"id": "top", "type": "eq@1", "set": {"freq": 5515, "gain": 3.457, "q": 0.8}},
+    {"id": "air2", "type": "svf@1", "set": {"cutoff": 8469, "q": 0.7}},
+    {"id": "air", "type": "svf@1", "set": {"cutoff": 5454, "q": 0.75}},
+    {
+      "id": "hall",
+      "type": "reverb@1",
+      "set": {"size": 0.426, "decay": 1.48, "damping": 0.318, "predelay": 0.01, "modulation": 0, "low_cut": 60}
+    },
+    {"id": "damp", "type": "svf@1", "set": {"cutoff": 5526, "q": 0.6}},
+    {"id": "wet", "type": "scale@1", "set": {"mul": 0.6255}},
+    {"id": "mix", "type": "add@1"},
+    {"id": "trim", "type": "scale@1", "set": {"mul": 1.25}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["rumble.out", "hollow.in"],
+    ["start.trigger", "ease.trigger"],
+    ["ease.out", "force2.b"],
+    ["flow.out", "force2.a"],
+    ["force2.out", "middle.b"],
+    ["hollow.out", "middle.a"],
+    ["middle.out", "sum.b"],
+    ["start.trigger", "push.trigger"],
+    ["push.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["start.trigger", "narrow.trigger"],
+    ["narrow.out", "throat.closure"],
+    ["start.trigger", "jaw.trigger"],
+    ["jaw.out", "throat.mouth"],
+    ["start.trigger", "jet.trigger"],
+    ["jet.out", "throat.hiss"],
+    ["start.trigger", "rush.trigger"],
+    ["rush.out", "throat.air"],
+    ["start.trigger", "swell.trigger"],
+    ["rumble.out", "cave.in"],
+    ["cave.out", "chest.a"],
+    ["lungs.pressure", "flow.in"],
+    ["flow.out", "force.a"],
+    ["swell.out", "force.b"],
+    ["force.out", "chest.b"],
+    ["throat.left", "sum.a"],
+    ["chest.out", "floor.in"],
+    ["floor.out", "sum.b"],
+    ["sum.out", "hall.left"],
+    ["sum.out", "hall.right"],
+    ["sum.out", "air.in"],
+    ["hall.left", "damp.in"],
+    ["damp.out", "wet.in"],
+    ["air.out", "air2.in"],
+    ["air2.out", "mix.a"],
+    ["wet.out", "mix.b"],
+    ["mix.out", "low.in"],
+    ["low.out", "mid.in"],
+    ["mid.out", "top.in"],
+    ["top.out", "trim.in"],
+    ["trim.out", "out.left"],
+    ["trim.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

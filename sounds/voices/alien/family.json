@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "voices",
+ "family": "alien",
+ "ucs": "VOICES / ALIEN",
+ "title": "Alien voice",
+ "pattern": "physical-voices",
+ "description": "Alien vocals: screeches."
+}

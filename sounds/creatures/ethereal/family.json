@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "creatures",
+ "family": "ethereal",
+ "ucs": "CREATURES / ETHEREAL",
+ "title": "Ghost and spirit",
+ "pattern": "physical-voices",
+ "description": "Ghosts and spirits: airy breaths and wails."
+}

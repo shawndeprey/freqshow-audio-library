@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "creatures",
+ "family": "monster",
+ "ucs": "CREATURES / MONSTER",
+ "title": "Monster",
+ "pattern": "physical-voices",
+ "description": "Large monsters and beasts: roars, and a small creature's cries of pain and death."
+}

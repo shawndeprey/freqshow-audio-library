@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "dog",
+ "ucs": "ANIMALS / DOG",
+ "title": "Dog",
+ "pattern": "physical-voices",
+ "description": "Pet and guard dogs: barks, yaps, howls, whines and panting."
+}

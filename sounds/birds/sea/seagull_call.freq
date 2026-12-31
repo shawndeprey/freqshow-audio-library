@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Seagull call",
+  "description": "A gull's long, falling cry on the shore. One rough, wavering call slides steadily down in pitch over 1.6 seconds.",
+  "tags": ["seagull", "gull", "bird", "cry", "beach", "harbor", "ocean"],
+  "library_id": "birds/seagull_call",
+  "library_version": 1,
+  "max_duration": 1.6,
+  "seed": 11,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0, 0],
+          [0.008, 0, 0],
+          [0.02, 0.8906, 0],
+          [0.03, 0.6655, 0],
+          [0.04, 0.4642, 0],
+          [0.05, 0.5669, 0],
+          [0.08, 0.6886, 0],
+          [0.13, 0.618, 0],
+          [0.18, 0.5796, 0],
+          [0.23, 0.5409, 0],
+          [0.28, 0.5116, 0],
+          [0.33, 0.5245, 0],
+          [0.38, 0.4387, 0],
+          [0.43, 0.4727, 0],
+          [0.48, 0.5704, 0],
+          [0.53, 0.5638, 0],
+          [0.58, 0.5484, 0],
+          [0.63, 0.6666, 0],
+          [0.68, 0.5522, 0],
+          [0.73, 0.5408, 0],
+          [0.78, 0.5477, 0],
+          [0.83, 0.5606, 0],
+          [0.88, 0.5606, 0],
+          [0.93, 0.4864, 0],
+          [0.98, 0.5116, 0],
+          [1.03, 0.4549, 0],
+          [1.08, 0.6655, 0],
+          [1.13, 0.5166, 0],
+          [1.18, 0.511, 0],
+          [1.23, 0.5232, 0],
+          [1.28, 0.5515, 0],
+          [1.33, 0.5042, 0],
+          [1.38, 0.4232, 0],
+          [1.43, 0.4698, 0],
+          [1.48, 0.4344, 0],
+          [1.52, 0.3281, 0],
+          [1.545, 0.2829, 0],
+          [1.565, 0, 0],
+          [1.64, 0, 0]
+        ]
+      }
+    },
+    {
+      "id": "stretch",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.7028, 0],
+          [0.008, 0.7001, 0],
+          [0.02, 0.6019, 0],
+          [0.03, 0.6446, 0],
+          [0.04, 0.6771, 0],
+          [0.05, 0.6715, 0],
+          [0.08, 0.695, 0],
+          [0.13, 0.6968, 0],
+          [0.18, 0.687, 0],
+          [0.23, 0.6869, 0],
+          [0.28, 0.6734, 0],
+          [0.33, 0.6633, 0],
+          [0.38, 0.6134, 0],
+          [0.43, 0.6163, 0],
+          [0.48, 0.6012, 0],
+          [0.53, 0.5949, 0],
+          [0.58, 0.5813, 0],
+          [0.63, 0.5643, 0],
+          [0.68, 0.5515, 0],
+          [0.73, 0.5414, 0],
+          [0.78, 0.533, 0],
+          [0.83, 0.5218, 0],
+          [0.88, 0.5203, 0],
+          [0.93, 0.5259, 0],
+          [0.98, 0.5243, 0],
+          [1.03, 0.5256, 0],
+          [1.08, 0.5145, 0],
+          [1.13, 0.5058, 0],
+          [1.18, 0.4976, 0],
+          [1.23, 0.4869, 0],
+          [1.28, 0.4712, 0],
+          [1.33, 0.4658, 0],
+          [1.38, 0.441, 0],
+          [1.43, 0.4437, 0],
+          [1.48, 0.4116, 0],
+          [1.52, 0.3696, 0],
+          [1.545, 0.3518, 0],
+          [1.565, 0.3993, 0],
+          [1.64, 0.4004, 0]
+        ]
+      }
+    },
+    {
+      "id": "beatrate",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 94.98, 0],
+          [0.7, 95, 0],
+          [1, 96.04, 0],
+          [1.15, 93.82, 0],
+          [1.3, 87.08, 0],
+          [1.6, 84.37, 0]
+        ]
+      }
+    },
+    {"id": "shake", "type": "wander@1", "set": {"rate": 40}},
+    {
+      "id": "shakesize",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 25, 0],
+          [0.4, 25, 0],
+          [0.7, 8, 0],
+          [0.8, 2, 0],
+          [1.2, 2, 0],
+          [1.4, 8, 0],
+          [1.6, 8, 0]
+        ]
+      }
+    },
+    {"id": "sm", "type": "mul@1"},
+    {"id": "sr", "type": "add@1"},
+    {"id": "beat", "type": "lfo@1"},
+    {
+      "id": "depth",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.1818, 0],
+          [0.5, 0.1906, 0],
+          [0.8, 0.1889, 0],
+          [1.2, 0.1255, 0],
+          [1.6, 0.222, 0]
+        ]
+      }
+    },
+    {"id": "bd", "type": "mul@1"},
+    {"id": "one", "type": "scale@1", "set": {"mul": 1.6, "add": 1}},
+    {"id": "effort", "type": "mul@1"},
+    {
+      "id": "fdepth",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.006992, 0],
+          [0.5, 0.01362, 0],
+          [0.8, 0.01457, 0],
+          [1.2, 0.01157, 0],
+          [1.6, 0.009439, 0]
+        ]
+      }
+    },
+    {"id": "fd", "type": "mul@1"},
+    {"id": "tight", "type": "add@1"},
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 8500, "capacity": 20, "response": 0.001}},
+    {
+      "id": "throat",
+      "type": "airway@1",
+      "set": {
+        "width": 0,
+        "wall": 0.3,
+        "loss": 0.004,
+        "trachea_length": 3,
+        "trachea_area": 0.3,
+        "ta": 0.1,
+        "response": 0.001,
+        "fold_length": 0.2656,
+        "fold_thickness": 0.058,
+        "fold_depth": 0.3,
+        "chink": 0.1,
+        "length": 4.634,
+        "bore": 0.8,
+        "mouth_length": 4,
+        "mouth": 3.599,
+        "gap": -0.04652,
+        "air": 1.103,
+        "level": -1.4136
+      }
+    },
+    {"id": "wl", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 10230, "q": 0.7}},
+    {"id": "cl", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 472.3, "q": 0.8}},
+    {"id": "e1", "type": "eq@1", "set": {"freq": 1419, "q": 2.674, "gain": 18.03}},
+    {"id": "e2", "type": "eq@1", "set": {"q": 2.299}},
+    {"id": "e3", "type": "eq@1", "set": {"freq": 3418, "q": 1.499, "gain": -0.7628}},
+    {"id": "e4", "type": "eq@1", "set": {"freq": 5486, "q": 1.446, "gain": 10.57}},
+    {"id": "e5", "type": "eq@1", "set": {"freq": 7554, "q": 2.588, "gain": 22.6}},
+    {
+      "id": "shore",
+      "type": "reverb@1",
+      "set": {"size": 0.4305, "decay": 0.138, "damping": 0.04778, "predelay": 0.002, "low_cut": 500, "mix": 0.361}
+    },
+    {"id": "bl", "type": "gain@1", "set": {"db": -4.309}},
+    {"id": "br", "type": "gain@1", "set": {"db": 2.537}},
+    {"id": "micl", "type": "delay@1", "set": {"time": 0.001, "feedback": 0, "damp": 20000, "mix": 1, "max_time": 0.01}},
+    {
+      "id": "micr",
+      "type": "delay@1",
+      "set": {"time": 0.001021, "feedback": 0, "damp": 20000, "mix": 1, "max_time": 0.01}
+    },
+    {
+      "id": "neck",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 2343, 0],
+          [0.5, 2222, 0],
+          [0.75, 2023, 0],
+          [0.9, 1907, 0],
+          [1.1, 1868, 0],
+          [1.25, 1772, 0],
+          [1.4, 1592, 0],
+          [1.55, 1411, 0]
+        ]
+      }
+    },
+    {
+      "id": "open",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -6.205, 0],
+          [0.5, -2.821, 0],
+          [0.7, 3.395, 0],
+          [0.8, 8.106, 0],
+          [1.2, 12.24, 0],
+          [1.35, 11.66, 0],
+          [1.55, 10.6, 0]
+        ]
+      }
+    },
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "neck.trigger"],
+    ["start.trigger", "open.trigger"],
+    ["neck.out", "e2.freq"],
+    ["open.out", "e2.gain"],
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "stretch.trigger"],
+    ["start.trigger", "beatrate.trigger"],
+    ["start.trigger", "shakesize.trigger"],
+    ["start.trigger", "depth.trigger"],
+    ["start.trigger", "fdepth.trigger"],
+    ["start.trigger", "beat.reset"],
+    ["shake.out", "sm.a"],
+    ["shakesize.out", "sm.b"],
+    ["sm.out", "sr.a"],
+    ["beatrate.out", "sr.b"],
+    ["sr.out", "beat.freq"],
+    ["beat.out", "bd.a"],
+    ["depth.out", "bd.b"],
+    ["bd.out", "one.in"],
+    ["one.out", "effort.a"],
+    ["push.out", "effort.b"],
+    ["effort.out", "lungs.drive"],
+    ["lungs.pressure", "throat.pressure"],
+    ["beat.out", "fd.a"],
+    ["fdepth.out", "fd.b"],
+    ["fd.out", "tight.a"],
+    ["stretch.out", "tight.b"],
+    ["tight.out", "throat.ct"],
+    ["throat.left", "cl.in"],
+    ["cl.out", "e1.in"],
+    ["e1.out", "e2.in"],
+    ["e2.out", "e3.in"],
+    ["e3.out", "e4.in"],
+    ["e4.out", "e5.in"],
+    ["e5.out", "wl.in"],
+    ["wl.out", "shore.left"],
+    ["shore.left", "bl.in"],
+    ["shore.right", "br.in"],
+    ["bl.out", "micl.in"],
+    ["br.out", "micr.in"],
+    ["micl.out", "out.left"],
+    ["micr.out", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}

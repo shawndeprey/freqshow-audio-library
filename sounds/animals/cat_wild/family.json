@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "cat_wild",
+ "ucs": "ANIMALS / CAT WILD",
+ "title": "Wild cat",
+ "pattern": "physical-voices",
+ "description": "Big cats: roars and growls."
+}

@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "creatures",
+ "family": "insectoid",
+ "ucs": "CREATURES / INSECTOID",
+ "title": "Insect creature",
+ "pattern": "physical-voices",
+ "description": "Giant insects and insect-like creatures: hisses."
+}

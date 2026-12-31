@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "creatures",
+ "family": "dragon",
+ "ucs": "CREATURES / DRAGON",
+ "title": "Dragon",
+ "pattern": "physical-voices",
+ "description": "Dragons: growls and roars."
+}

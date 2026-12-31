@@ -1,0 +1,9 @@
+{
+ "kind": "sounds",
+ "category": "animals",
+ "family": "rodent",
+ "ucs": "ANIMALS / RODENT",
+ "title": "Rodent",
+ "pattern": "physical-voices",
+ "description": "Rats, mice and other rodents: squeaks."
+}

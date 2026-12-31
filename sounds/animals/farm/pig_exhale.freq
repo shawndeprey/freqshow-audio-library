@@ -1,0 +1,211 @@
+{
+  "format": 1,
+  "type": "synth",
+  "name": "Pig exhale",
+  "description": "A pig breathing out hard through its snout. It is all air and no voice, with a dull puff from the chest behind it, in about half a second.",
+  "tags": ["pig", "exhale", "breath", "snout", "animal", "farm", "short"],
+  "library_id": "animals/pig_exhale",
+  "library_version": 1,
+  "max_duration": 0.47,
+  "seed": 7,
+  "units": [
+    {"id": "start", "type": "start@1"},
+    {
+      "id": "push",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.25, 0],
+          [0.02, 0.35, 0],
+          [0.06, 0.6, 0],
+          [0.13, 1, 0],
+          [0.25, 0.95, 0],
+          [0.35, 0.7, 0],
+          [0.42, 0.4, 0],
+          [0.47, 0.3, 0]
+        ]
+      }
+    },
+    {
+      "id": "cvol",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 2.65, 0],
+          [0.02, 4.26, 0],
+          [0.04, 4.7, 0],
+          [0.08, 3.51, 0],
+          [0.12, 1.95, 0],
+          [0.16, 4.14, 0],
+          [0.2, 5.79, 0],
+          [0.24, 5.81, 0],
+          [0.28, 0.67, 0],
+          [0.32, 2.32, 0],
+          [0.36, -7.71, 0],
+          [0.4, -17.39, 0],
+          [0.44, -12.92, 0],
+          [0.46, -17.46, 0]
+        ]
+      }
+    },
+    {
+      "id": "vol",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -16.47, 0],
+          [0.02, 0.13, 0],
+          [0.04, 12.85, 0],
+          [0.08, 19.81, 0],
+          [0.12, 19.58, 0],
+          [0.16, 21.55, 0],
+          [0.2, 22.72, 0],
+          [0.24, 22.63, 0],
+          [0.28, 18.24, 0],
+          [0.32, 16.18, 0],
+          [0.36, 12.9, 0],
+          [0.4, 16.12, 0],
+          [0.44, 2.02, 0],
+          [0.46, -12.9, 0]
+        ]
+      }
+    },
+    {
+      "id": "jet",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.496, 0],
+          [0.03, 2.678, 0],
+          [0.1, 1.224, 0],
+          [0.2, 0.9555, 0],
+          [0.35, 1.187, 0],
+          [0.47, 0.3805, 0]
+        ]
+      }
+    },
+    {
+      "id": "palate",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 0.6853, 0],
+          [0.47, 0.6853, 0]
+        ]
+      }
+    },
+    {
+      "id": "bodyg",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, -18.56, 0],
+          [0.04, -12.42, 0],
+          [0.1, 1.886, 0],
+          [0.2, -2.759, 0],
+          [0.35, -0.1321, 0],
+          [0.4, 1, 0],
+          [0.47, 1, 0]
+        ]
+      }
+    },
+    {
+      "id": "topg",
+      "type": "envelope@1",
+      "set": {
+        "points": [
+          [0, 8.694, 0],
+          [0.04, 8.879, 0],
+          [0.1, 11.47, 0],
+          [0.2, 9.221, 0],
+          [0.35, 13.85, 0],
+          [0.47, -9.168, 0]
+        ]
+      }
+    },
+    {"id": "lungs", "type": "breath@1", "set": {"variation": 0, "strength": 3500, "response": 0.003, "capacity": 30}},
+    {"id": "wet", "type": "noise@1", "set": {"color": "white"}},
+    {"id": "wetlow", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 381.3, "q": 0.7}},
+    {"id": "gust", "type": "scale@1", "set": {"mul": 0.2, "add": 1}},
+    {"id": "force", "type": "mul@1"},
+    {
+      "id": "snout",
+      "type": "airway@1",
+      "set": {
+        "length": 12.21,
+        "bore": 5.935,
+        "mouth_length": 5,
+        "mouth": 4,
+        "lips": 1,
+        "gap": 6,
+        "chink": 0,
+        "air": 0,
+        "loss": 0.02405,
+        "wall": 0.2,
+        "nose_length": 11.21,
+        "nose_area": 1.763,
+        "nose_place": 0.5469,
+        "fold_length": 1.2,
+        "fold_thickness": 0.3,
+        "trachea_length": 4,
+        "width": 0,
+        "response": 0.002
+      }
+    },
+    {"id": "rumble", "type": "noise@1", "set": {"color": "white"}},
+    {"id": "chesttop", "type": "svf@1", "set": {"mode": "lowpass", "cutoff": 1185, "q": 0.7}},
+    {"id": "chestlow", "type": "svf@1", "set": {"mode": "highpass", "cutoff": 163.2, "q": 0.7}},
+    {"id": "heave", "type": "mul@1"},
+    {"id": "pa", "type": "scale@1", "set": {"mul": 0.0002, "add": 0}},
+    {"id": "chest", "type": "gain@1"},
+    {"id": "both", "type": "add@1"},
+    {"id": "dull", "type": "svf@1", "set": {"cutoff": 2300, "q": 0.7}},
+    {"id": "dull2", "type": "svf@1", "set": {"cutoff": 2300, "q": 0.7}},
+    {"id": "body", "type": "eq@1", "set": {"mode": "peak", "freq": 882.4, "q": 0.4}},
+    {"id": "top", "type": "eq@1", "set": {"mode": "peak", "freq": 3918, "q": 0.8967}},
+    {"id": "low", "type": "eq@1", "set": {"mode": "low_shelf", "freq": 120, "q": 0.7, "gain": -7.717}},
+    {"id": "high", "type": "eq@1", "set": {"mode": "high_shelf", "freq": 4000, "q": 0.4526, "gain": 16.52}},
+    {"id": "recorder", "type": "limiter@1", "set": {"ceiling": -1.2, "release": 0.03}},
+    {"id": "out", "type": "output@1"}
+  ],
+  "wires": [
+    ["start.trigger", "push.trigger"],
+    ["start.trigger", "vol.trigger"],
+    ["start.trigger", "jet.trigger"],
+    ["start.trigger", "palate.trigger"],
+    ["start.trigger", "bodyg.trigger"],
+    ["start.trigger", "topg.trigger"],
+    ["push.out", "lungs.drive"],
+    ["wet.out", "wetlow.in"],
+    ["wetlow.out", "gust.in"],
+    ["gust.out", "force.a"],
+    ["lungs.pressure", "force.b"],
+    ["force.out", "snout.pressure"],
+    ["vol.out", "snout.level"],
+    ["jet.out", "snout.nose_hiss"],
+    ["palate.out", "snout.velum"],
+    ["bodyg.out", "body.gain"],
+    ["topg.out", "top.gain"],
+    ["rumble.out", "chesttop.in"],
+    ["chesttop.out", "chestlow.in"],
+    ["chestlow.out", "heave.a"],
+    ["force.out", "pa.in"],
+    ["pa.out", "heave.b"],
+    ["heave.out", "chest.in"],
+    ["start.trigger", "cvol.trigger"],
+    ["cvol.out", "chest.db"],
+    ["chest.out", "dull.in"],
+    ["dull.out", "dull2.in"],
+    ["dull2.out", "body.in"],
+    ["body.out", "both.a"],
+    ["snout.left", "top.in"],
+    ["top.out", "both.b"],
+    ["both.out", "low.in"],
+    ["low.out", "high.in"],
+    ["high.out", "recorder.left"],
+    ["high.out", "recorder.right"],
+    ["recorder.left", "out.left"],
+    ["recorder.right", "out.right"]
+  ],
+  "variation": {"pitch": 1.5}
+}
